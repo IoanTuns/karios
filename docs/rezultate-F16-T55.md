@@ -39,4 +39,6 @@ Go stabil 1.27.4 verificat la go.dev, identic cu toolchain. `npm outdated`: făr
 
 Restante din audit: reorganizarea clasificărilor/precompletării Schimburilor, gruparea parametrilor rapoartelor, terminologia și domeniul previzualizării AI, căutarea backend a Jurnalului, simplificarea verificărilor configurării și controale pentru volume mari. Nu sunt declarate rezolvate doar prin resetările locale. General, calendarul și micile nomenclatoare nu primesc căutări suplimentare fără justificarea volumului; criteriile unei reguli rămân date de configurare, separate de afișare.
 
+Build desktop complet din commitul local `d907256`, prin `build.ps1` și Wails CLI 2.17.1 exact (funcție PowerShell temporară cu `go run`, fără instalare globală). Pachet local: `build/bin/pontix-1.0.6-20261113-161217-48856194a3284aeea8b0d57b701000f3.zip`. Directorul cu același nume conține executabilul și manualele MD/HTML/PDF 1.0.6, ediția 1.80. Scriptul a verificat produsul/versiunea Windows, versiunea și commitul manualelor și sumele fișierelor. Manifest complet; arbore Git curat după build.
+
 Pas următor: proba operatorului și lotul 6 (lizibilitate, DPI Windows, învățare). Listele de recomandări parțiale rămân în analize. Fără push, merge sau publicare.
