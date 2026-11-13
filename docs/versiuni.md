@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.5 - 2026-11-13
+
+F16-T54. Luna de lucru este păstrată între Pontaj, Planificare și Rapoarte și afișată în antet. Verificarea lunii deschide persoana sau configurația relevantă, cu revenire și recitirea rezultatelor salvate. Navigarea aplică destinația numai după confirmarea modificărilor nesalvate; copia editabilă a raportului permite salvarea și reluarea după eroare. Evidența Absențelor poate fi filtrată pe lună. Explicații locale pentru sincronizare, anulare, redeschidere și regenerarea documentelor. Texte ro/en, manual ediția 1.79. Fără schimbări de calcul, conținut al rapoartelor sau bază de date.
+
 ## 1.0.4 - 2026-11-13
 
 F16-T53. Planificarea folosește spațiul ferestrei pentru grila lunară: perioadă/salvare/publicare vizibile, filtre și editarea selecției în panouri retractabile, rezumat al filtrelor active și comenzi Mai multe grupate. Antetul și numele rămân fixe la derularea în grilă. Densitatea normală elimină spațiile verticale inutile fără micșorarea fonturilor. Shift+Săgeată păstrează selecția extinsă când se mută focusul. Manual ediția 1.78; fără modificări de calcul, rapoarte sau bază de date.

@@ -10,10 +10,10 @@ function denumire(s: datebaza.Sarbatoare, limba: string) {
     return s.denumire[limba] || s.denumire.ro || Object.values(s.denumire).find(Boolean) || '';
 }
 
-export function Sarbatori() {
+export function Sarbatori({anInitial=2026}:{anInitial?:number}) {
     const {t, i18n} = useTranslation();
-    const [an, setAn] = useState(2026);
-    const [anText, setAnText] = useState('2026');
+    const [an, setAn] = useState(anInitial);
+    const [anText, setAnText] = useState(String(anInitial));
     const [calendar, setCalendar] = useState<datebaza.CalendarAn | null>(null);
     const [incarcare, setIncarcare] = useState(true);
     const [ocupat, setOcupat] = useState(false);

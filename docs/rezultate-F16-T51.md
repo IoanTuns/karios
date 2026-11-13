@@ -47,7 +47,7 @@ Primul build complet a folosit CLI-ul global 2.17.0. Încercarea de compilare lo
 | 1. Domeniul selecției/publicării/închiderii | gata | Proba operatorului și integrare numai cu aprobarea omului. |
 | 2. Filtre Absențe și criterii ale regulilor | gata, F16-T52, 1.0.3 | [Rezultate și verificări](rezultate-F16-T52.md); proba operatorului. |
 | 3. Compactarea Planificării | gata, F16-T53, 1.0.4 | [Cinci persoane la 1024×640, zece la 1440×900](rezultate-F16-T53.md); proba operatorului. |
-| 4. Continuitatea între ecrane | de făcut | Perioadă explicită, sincronizare și acces din verificări la corecturi. |
+| 4. Continuitatea între ecrane | gata, F16-T54, 1.0.5 | [Perioadă comună, corecturi și reverificare](rezultate-F16-T54.md); proba operatorului și limitele rămase. |
 | 5. Meniuri și filtre consecvente | de făcut | Navigarea Setări, gruparea comenzilor, resetarea și căutarea. |
 | 6. Lizibilitate și învățare | de făcut | Probe la DPI Windows și cu operatori. |
 

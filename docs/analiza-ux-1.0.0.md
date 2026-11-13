@@ -8,7 +8,13 @@ Lotul 2: [F16-T52, 1.0.3](rezultate-F16-T52.md) clarifică filtrele între veder
 
 - [x] UX100-01: domeniul existent al publicării este explicit înainte de previzualizare și în confirmare, cu perioadă/secțiune și persoane ascunse; F16-T51, 1.0.1.
 - [x] UX100-02: sinteza închiderii precizează efectul asupra întregii luni și etichetează numărul ca persoane vizibile; F16-T51, 1.0.1.
-- [ ] UX100-03–10: rămân de făcut; nu sunt incluse în primul lot.
+- [x] UX100-03: luna comună în sesiune pentru Pontaj, Planificare și Rapoarte, etichetată în antet și în rezultatul raportului; F16-T54, 1.0.5.
+- [x] UX100-06: legături din verificare către persoana/configurația relevantă, revenire și recitire; fără zile sau reguli inventate din constatări agregate; F16-T54, 1.0.5.
+- [x] UX100-09: efectul închiderii și pașii după redeschidere explicați în aplicație, cu regenerarea documentelor; F16-T54, 1.0.5. Înțelegerea de către operator rămâne de probat.
+- [ ] UX100-04/08: parțial F16-T54 — explicații ale salvării/publicării, retragerii și anulării absenței. Accesul la ziua exactă din rezultatul fiecărei anulări și toate mecanismele de recuperare rămân deschise.
+- [ ] UX100-05/07/10: rămân de făcut.
+
+Lotul 4: [rezultate, probe și limite F16-T54](rezultate-F16-T54.md). Criteriile cu operatori reali nu sunt validate de probele automate.
 
 Implementare și probe: [rezultate F16-T51](rezultate-F16-T51.md). Constatările de mai jos descriu versiunea auditată 1.0.0.
 

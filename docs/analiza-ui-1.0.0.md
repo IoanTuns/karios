@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+Lotul 4, 1.0.5: [perioadă explicită și legături de corectare](rezultate-F16-T54.md). Ajută orientarea și recuperarea; niciun criteriu vizual restant nu este declarat complet numai pe baza acestui lot.
+
 - [x] UI100-01: Planificare compactă, cinci persoane vizibile la 1024×640 și zece la 1440×900, cu categorii și programe afișate; F16-T53, 1.0.4. [Rezultate și limite](rezultate-F16-T53.md).
 - [ ] UI100-02–10: rămân deschise sau parțiale. UI100-08 are data inspecției Planificării corectată, dar textele fixe restante nu sunt rezolvate integral.
 

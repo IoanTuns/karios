@@ -1,3 +1,4 @@
+import {simulareContinuitateLunara,verificaContinuitateLunara} from './continuitate-lunara-scenarii.mjs';
 import {verificaProgrameMultiple} from './programe-multiple-scenarii.mjs';
 import {verificaRapoarteFlexibile} from './rapoarte-flexibile-scenarii.mjs';
 import {fonturiPdfmeTest,simularePdfme,verificaRapoartePdfme} from './rapoarte-pdfme-scenarii.mjs';
@@ -25,6 +26,7 @@ import assert from 'node:assert/strict';
 const radacina = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const domeniuOperatii = process.argv.includes('--domeniu-operatii');
 const filtreAbsenteCriterii = process.argv.includes('--filtre-absente-criterii');
+const continuitateLunara = process.argv.includes('--continuitate-lunara');
 const planificareCompacta = process.argv.includes('--planificare-compacta');
 const dist = join(radacina, 'frontend', 'dist');
 const capturi = join(radacina, 'build', 'bin', `verificare-ui-${new Date().toISOString().replace(/[:.]/g, '-')}`);
@@ -448,18 +450,20 @@ try {
     await cdp('Page.enable'); await cdp('Runtime.enable');
     await cdp('Emulation.setDeviceMetricsOverride', {width: 1440, height: 960, deviceScaleFactor: 1, mobile: false});
     const injectat = await cdp('Page.addScriptToEvaluateOnNewDocument', {source: `(${simulare})(${JSON.stringify(demo)},${JSON.stringify(cataloage)},'ro',${JSON.stringify(calendarSursa)},${JSON.stringify(versiuneAplicatie)},${JSON.stringify(schimburiSursa)},${JSON.stringify(rapoarteSursa)})`});
-    if (planificareCompacta || filtreAbsenteCriterii || domeniuOperatii || process.argv.includes('--capturi-ux') || process.argv.includes('--programe-multiple') || process.argv.includes('--rapoarte-flexibile') || process.argv.includes('--rapoarte-pdfme') || process.argv.includes('--ux30') || process.argv.includes('--stergere-admin') || process.argv.includes('--pontaj-absente') || process.argv.includes('--ajutor') || process.argv.includes('--focus') || process.argv.includes('--nomenclatoare')) {
+    if (continuitateLunara || planificareCompacta || filtreAbsenteCriterii || domeniuOperatii || process.argv.includes('--capturi-ux') || process.argv.includes('--programe-multiple') || process.argv.includes('--rapoarte-flexibile') || process.argv.includes('--rapoarte-pdfme') || process.argv.includes('--ux30') || process.argv.includes('--stergere-admin') || process.argv.includes('--pontaj-absente') || process.argv.includes('--ajutor') || process.argv.includes('--focus') || process.argv.includes('--nomenclatoare')) {
         const limba=process.argv.includes('--en')?'en':'ro';
         await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:640,deviceScaleFactor:1,mobile:false});
         await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareAjutor})(${JSON.stringify(catalogAjutor)},${JSON.stringify(cataloage)},${JSON.stringify(versiuneAplicatie)},${JSON.stringify(limba)})`});
     }
     if(process.argv.includes('--stergere-admin')) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareStergereConfigurari})()`});
-    if(planificareCompacta||filtreAbsenteCriterii||domeniuOperatii||process.argv.includes('--capturi-ux')||process.argv.includes('--programe-multiple')||process.argv.includes('--nomenclatoare')||process.argv.includes('--ux30')||process.argv.includes('--rapoarte-flexibile')||process.argv.includes('--rapoarte-pdfme')) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareNomenclatoare})()`});
+    if(continuitateLunara||planificareCompacta||filtreAbsenteCriterii||domeniuOperatii||process.argv.includes('--capturi-ux')||process.argv.includes('--programe-multiple')||process.argv.includes('--nomenclatoare')||process.argv.includes('--ux30')||process.argv.includes('--rapoarte-flexibile')||process.argv.includes('--rapoarte-pdfme')) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareNomenclatoare})()`});
     if(process.argv.includes('--rapoarte-pdfme')) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simularePdfme})(${JSON.stringify(fonturiPdfmeTest())})`});
     if(filtreAbsenteCriterii) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareFiltreAbsenteCriterii})()`});
     if(planificareCompacta) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simularePlanificareCompacta})()`});
+    if(continuitateLunara) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareContinuitateLunara})()`});
     await cdp('Page.navigate', {url});
-    if(planificareCompacta){const m=await verificaPlanificareCompacta({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});writeFileSync(join(capturi,'masuri-planificare.json'),JSON.stringify(m,null,2));assert.deepEqual(erori,[],'Erori JS');console.log('Planificare compacta verificata: '+capturi);}
+    if(continuitateLunara){await verificaContinuitateLunara({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});assert.deepEqual(erori,[],'Erori JS');console.log('Continuitate lunara verificata: '+capturi);}
+    else if(planificareCompacta){const m=await verificaPlanificareCompacta({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});writeFileSync(join(capturi,'masuri-planificare.json'),JSON.stringify(m,null,2));assert.deepEqual(erori,[],'Erori JS');console.log('Planificare compacta verificata: '+capturi);}
     else if(filtreAbsenteCriterii){await verificaFiltreAbsenteCriterii({evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});assert.deepEqual(erori,[],'Erori JS');console.log('Filtre absente si criterii verificate: '+capturi);}
     else if(domeniuOperatii){await verificaDomeniuOperatii({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});assert.deepEqual(erori,[],'Erori JS');console.log('Domeniul operatiilor verificat: '+capturi);}
     else if(process.argv.includes('--rapoarte-pdfme')){const masuri=await verificaRapoartePdfme({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',salveazaPdf:b64=>writeFileSync(join(capturi,'raport-pdfme.pdf'),Buffer.from(b64,'base64')),captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});writeFileSync(join(capturi,'masuratori-pdfme.json'),JSON.stringify({masuri,erori},null,2));assert.deepEqual(erori,[],'Erori JS');console.log('Rapoarte pdfme verificate: '+capturi);}

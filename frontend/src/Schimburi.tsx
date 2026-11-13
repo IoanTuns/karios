@@ -10,7 +10,7 @@ import {Dialog, durata} from './Formulare';
 export function oraText(minute: number) { return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`; }
 
 
-export function Schimburi({date,onDate}:{date:datebaza.Date;onDate:(date:datebaza.Date)=>void}) {
+export function Schimburi({date,onDate,codInitial=''}:{date:datebaza.Date;onDate:(date:datebaza.Date)=>void;codInitial?:string}) {
  const categorii=date.categorii_schimburi??[];
  const tipuri=date.tipuri_program??[], regimuri=date.regimuri_program??[];
     const {t, i18n} = useTranslation();
@@ -32,7 +32,7 @@ export function Schimburi({date,onDate}:{date:datebaza.Date;onDate:(date:datebaz
     }
     useEffect(() => {
         let activ = true;
-        ListaSchimburi().then(r => { if (activ) aplica(r); }).catch(() => { if (activ) setEroare(t('date.eroare')); }).finally(() => { if (activ) setIncarcare(false); });
+        ListaSchimburi().then(r => { if (activ) {aplica(r);if(codInitial){const gasit=r.schimburi?.find(s=>s.cod===codInitial);if(gasit)setEditare(gasit);else if(!r.eroare)setMesaj(t('continuitate.program_absent',{cod:codInitial}));}} }).catch(() => { if (activ) setEroare(t('date.eroare')); }).finally(() => { if (activ) setIncarcare(false); });
         return () => { activ = false; };
     }, []);
 

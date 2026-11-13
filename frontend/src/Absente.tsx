@@ -38,7 +38,7 @@ function interval(deLa: string, panaLa: string): string[] {
     return zile[0] === deLa && zile[zile.length - 1] === panaLa ? zile : [];
 }
 
-export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}: {date: datebaza.Date; filtruInitial?: {an: number; angajatId: string} | null;
+export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}: {date: datebaza.Date; filtruInitial?: {an:number;angajatId:string;luna?:number;aprobare?:string} | null;
     cerereConcediu?: CerereConcediu | null; onCerereDeschisa?: () => void}) {
     const {t, i18n} = useTranslation();
  const [stareLista,setStareLista]=useState<StareLista>('ACTIVE');
@@ -48,7 +48,8 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
     const [angajat, setAngajat] = useState(filtruInitial?.angajatId ?? '');
     const [angajatSumar, setAngajatSumar] = useState(filtruInitial?.angajatId ?? '');
     const [categorie, setCategorie] = useState('');
-    const [filtruAprobare, setFiltruAprobare] = useState('');
+    const [filtruAprobare, setFiltruAprobare] = useState(filtruInitial?.aprobare??'');
+    const [lunaEvidenta,setLunaEvidenta]=useState(filtruInitial?.luna??0);
     const [cautareAbsente, setCautareAbsente] = useState('');
     const [stareTipuri,setStareTipuri]=useState<StareLista>('ACTIVE');
     const [sectiuneActiva, setSectiuneActivaStare] = useState<Sectiune>(() => citestePreferinta('pontix-absente-sectiune', SECTIUNI, 'zile'));
@@ -84,6 +85,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
         setAnText(String(filtruInitial.an));
         setAngajat(filtruInitial.angajatId);
         setAngajatSumar(filtruInitial.angajatId);
+        setLunaEvidenta(filtruInitial.luna??0);setFiltruAprobare(filtruInitial.aprobare??'');
         setSelectate(new Set());
         setSectiuneActiva('zile');
     }, [filtruInitial]);
@@ -161,6 +163,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
     const persoane = date.angajati.filter(a => !angajatSumar || a.id === angajatSumar);
     const textCautat = normalizat(cautareAbsente.trim());
     const vizibile = (dateAbsente?.zile??[]).filter(z => {
+        if(lunaEvidenta&&!z.data.startsWith(`${an}-${String(lunaEvidenta).padStart(2,'0')}-`))return false;
         if(!corespundeStare(z.activ,stareLista))return false;
         if (angajat && z.angajat_id !== angajat) return false;
         const tip = tipPentru(z.cod);
@@ -178,7 +181,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
     const angajatFormular = sectiuneActiva === 'sumar' ? angajatSumar : sectiuneActiva === 'zile' || sectiuneActiva === 'toate' ? angajat : '';
     function schimbaFiltru(actiune: () => void) { actiune(); setSelectate(new Set()); }
     function anuleaza(lista: datebaza.ZiAbsenta[]) {
-        if (!lista.filter(z=>z.activ).length || !window.confirm(t('absente.confirma_anulare', {numar: lista.length}))) return;
+        if (!lista.filter(z=>z.activ).length || !window.confirm(t('absente.confirma_anulare', {numar: lista.length})+' '+t('continuitate.anulare_absenta'))) return;
         executa(() => SalveazaAbsente(lista.filter(z=>z.activ).map(z => new datebaza.ZiAbsenta({...z, activ: false})), an));
     }
 
@@ -222,12 +225,13 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
             <h2>{t('absente.evidenta')}</h2>
             <p className="nota-calendar">{t('filtre_absente.evidenta_indiciu')}</p>
             <div className="unelte filtre-absente" role="group" aria-label={t('filtre_absente.evidenta_titlu')}><label>{t('ui.angajat')}<select aria-label={t('ui.angajat')} name="angajat_evidenta" value={angajat} disabled={ocupat} onChange={e => schimbaFiltru(() => setAngajat(e.target.value))}><option value="">{t('absente.toti_angajatii')}</option>{date.angajati.map(a => <option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>)}</select></label>
+                <label>{t('pontaj.luna')}<select name="luna_evidenta" value={lunaEvidenta} disabled={ocupat} onChange={e=>schimbaFiltru(()=>setLunaEvidenta(Number(e.target.value)))}><option value={0}>{t('continuitate.tot_anul')}</option>{Array.from({length:12},(_,i)=><option key={i} value={i+1}>{t('rapoarte.luna_'+String(i+1).padStart(2,'0'))}</option>)}</select></label>
                 <label>{t('absente.categorie')}<select aria-label={t('absente.categorie')} disabled={ocupat} name="categorie_evidenta" value={categorie} onChange={e => schimbaFiltru(() => setCategorie(e.target.value))}><option value="">{t('absente.toate_categoriile')}</option>{categorii.map(c => <option key={c} value={c}>{numeCategorie(c)}</option>)}</select></label>
                 <label>{t('absente.aprobare')}<select aria-label={t('absente.aprobare')} disabled={ocupat} name="aprobare_evidenta" value={filtruAprobare} onChange={e => schimbaFiltru(() => setFiltruAprobare(e.target.value))}><option value="">{t('absente.toate_starile')}</option>{stariAprobare.map(s => <option key={s} value={s}>{t(`absente.aprobare_${s}`)}</option>)}</select></label>
                 <label>{t('absente.cauta')}<input name="cautare_absente" aria-label={t('absente.cauta')} placeholder={t('absente.cauta_indiciu')} disabled={ocupat} value={cautareAbsente} onChange={e => schimbaFiltru(() => setCautareAbsente(e.target.value))}/></label>
-                <button type="button" className="buton secundar" disabled={ocupat} onClick={()=>schimbaFiltru(()=>{setAngajat('');setCategorie('');setFiltruAprobare('');setCautareAbsente('');setStareLista('ACTIVE');})}>{t('filtre_absente.reseteaza_evidenta')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={()=>schimbaFiltru(()=>{setAngajat('');setCategorie('');setFiltruAprobare('');setCautareAbsente('');setStareLista('ACTIVE');setLunaEvidenta(0);})}>{t('filtre_absente.reseteaza_evidenta')}</button>
                 <button className="legatura" disabled={ocupat} onClick={() => setReincarcare(x => x + 1)}>{t('absente.reincarca')}</button></div>
-            <p className="nota-calendar" role="status" data-filtre-evidenta>{t('filtre_absente.evidenta_rezumat',{an,angajat:angajat?numeAngajat(date.angajati.find(a=>a.id===angajat)):t('absente.toti_angajatii'),categorie:categorie?numeCategorie(categorie):t('absente.toate_categoriile'),aprobare:filtruAprobare?t('absente.aprobare_'+filtruAprobare):t('absente.toate_starile'),stare:t('ui.filtru_stare_'+stareLista),cautare:cautareAbsente||t('filtre_absente.fara_cautare'),numar:vizibile.length})}</p>
+            <p className="nota-calendar" role="status" data-filtre-evidenta>{t('filtre_absente.evidenta_rezumat',{an,luna:lunaEvidenta?t('rapoarte.luna_'+String(lunaEvidenta).padStart(2,'0')):t('continuitate.tot_anul'),angajat:angajat?numeAngajat(date.angajati.find(a=>a.id===angajat)):t('absente.toti_angajatii'),categorie:categorie?numeCategorie(categorie):t('absente.toate_categoriile'),aprobare:filtruAprobare?t('absente.aprobare_'+filtruAprobare):t('absente.toate_starile'),stare:t('ui.filtru_stare_'+stareLista),cautare:cautareAbsente||t('filtre_absente.fara_cautare'),numar:vizibile.length})}</p>
             <div className="unelte-calendar">
                 <p className="nota-calendar">{t('absente.zile_inregistrate', {numar:vizibile.length})}</p><FiltruStare nume="zile_absenta" valoare={stareLista} schimba={s=>{setStareLista(s);setSelectate(new Set());}} disabled={ocupat}/>
                 <div className="actiuni-calendar">

@@ -6,6 +6,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I140 | 2026-11-13 | Lotul 4: lună comună în sesiune, legături din verificare către corecturi, revenire/reverificare și explicații ale sincronizării și documentelor după corecturi. Copia raportului participă la salvarea înainte de navigare. | Utilizator, Codex | transformată | [F16-T54, 1.0.5](rezultate-F16-T54.md); D112 propusă. Precizia la zi și mecanismele complete de recuperare rămân parțiale. |
 | I139 | 2026-11-13 | Lotul 3: Planificare compactă cu minimum cinci persoane vizibile, panouri pentru filtre/editare, meniu grupat și grilă cu derulare internă; corectarea selecției Shift+Săgeată găsită în proba de tastatură. | Utilizator, Codex | transformată | [F16-T53, 1.0.4](rezultate-F16-T53.md); D111 propusă. |
 | I138 | 2026-11-13 | Lotul 2: filtre locale explicite pentru evidența Absențelor, selector independent în Sumar, domeniu/resetare în Gantt și prezentarea criteriilor drept „Cui se aplică regula”, fără schimbări de calcul. | Utilizator, Codex | transformată | [F16-T52, 1.0.3](rezultate-F16-T52.md); D110 propusă. |
 | I137 | 2026-11-13 | Primul lot comun analizelor: persoane ascunse explicite la atribuirea în lot, domeniul întregii secțiuni la publicare și efectul întregii luni la închidere. | Utilizator, Codex | transformată | [F16-T51 gata, 1.0.1](rezultate-F16-T51.md); restul recomandărilor I134–I136 rămân deschise. |

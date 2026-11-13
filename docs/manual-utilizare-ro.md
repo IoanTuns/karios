@@ -49,7 +49,7 @@ Meniul principal conține **Angajați**, **Pontaj**, **Planificare**, **Concedii
 
 În Setări găsești și zilele libere, schimburile, categoriile de program, configurarea pontajului, definițiile rapoartelor, jurnalul modificărilor și, pentru administrator, conturile. În unele ecrane denumirile sunt grupate în file sau subsecțiuni.
 
-- **Anul și luna** stabilesc perioada ecranului curent. Nu presupune că toate ecranele au rămas pe aceeași perioadă.
+- **Anul și luna** stabilesc luna de lucru comună în sesiune pentru Pontaj, Planificare și Rapoarte. Navigarea între acestea păstrează perioada afișată în antet. Raportul anual indică separat anul; filtrele persoanelor rămân locale. Verifică perioada înaintea fiecărei operații.
 - **Căutarea și filtrele** restrâng persoanele afișate. Dacă lipsește un angajat, golește mai întâi căutarea și filtrele.
 - **Tema** poate urma inițial Windows. După ce alegi manual tema luminoasă sau întunecată, alegerea este păstrată.
 - **Zoomul grilei** schimbă densitatea afișării, fără să schimbe datele.
@@ -321,6 +321,10 @@ Deschide **Plan nou / verificare**, alege persoanele, perioada și zilele și fo
 Sunt disponibile operațiile pentru care aplicația a păstrat instantanee, nu orice acțiune istorică sau mesaj din conversație. O editare ulterioară ori o lună închisă poate bloca anularea integrală. Nu forța restaurarea prin copierea manuală a unor fișiere vechi peste baza deschisă. Jurnalul operației rămâne păstrat.
 
 ## 13. Închiderea și redeschiderea lunii
+
+În **Pontaj → Mai multe → Verifică luna**, constatările oferă legături către Pontaj, Absențe, calendar, schimburi sau reguli. Când exemplul identifică o marcă existentă, poți deschide direct persoana; în Pontaj apare un filtru explicit, eliminabil prin **Arată toate persoanele**. În Absențe se aleg luna și, pentru cererile neaprobate, starea **În așteptare**. Filtrul lunii privește evidența, nu Sumarul anual sau Gantt-ul.
+
+Rezultatele sunt agregate pe lună; legătura nu identifică automat ziua sau regula exactă și nu modifică date. După corectare și salvare, folosește **Reverifică luna** din banda de revenire: se recitesc datele pentru luna verificării inițiale. **Încheie verificarea** elimină banda. Verificarea folosește numai date salvate și avertizează dacă ai modificări nesalvate. Anularea navigării sau eșecul salvării păstrează ecranul și corecturile. Aceeași protecție se aplică textelor editate în copia raportului; aplicarea lor nu exportă automat PDF-ul.
 
 1. Salvează schița și verifică persoanele, absențele, planificarea și rapoartele.
 2. Creează un backup.

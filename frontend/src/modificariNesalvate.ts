@@ -5,6 +5,8 @@ import {SeteazaModificariNesalvate} from '../wailsjs/go/main/App';
 
 const surse = new Set<string>();
 
+export function areModificariNesalvate(): boolean { return surse.size > 0; }
+
 // semnaleazaModificari se folosește într-un useEffect; curățarea retrage sursa.
 export function semnaleazaModificari(sursa: string, da: boolean): () => void {
     actualizeaza(sursa, da);

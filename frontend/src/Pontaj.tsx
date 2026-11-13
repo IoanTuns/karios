@@ -20,12 +20,12 @@ import {notifica} from './Toast';
 import {formatData, dataAfisata} from './formatare';
 import {AsistentAI} from './AsistentAI';
 import {DialogExportSalarizare} from './ExportSalarizare';
-import {DialogVerificaLuna} from './VerificaLuna';
 import {limbaRapoarte} from './limba';
 
 type Pozitie = {rand: number; zi: number};
 type Selectie = {inceput: Pozitie; sfarsit: Pozitie};
 export type ContextPontaj = {
+    angajatId?: string; stareInitiala?: StareLista;
     an: number; luna: number; sectie: string; departament: string; categorieProgram: string; cautare: string; filtruRanduri: string;
     selectie: {inceput: {angajatId: string; data: string}; sfarsit: {angajatId: string; data: string}} | null;
     derulareX: number; derulareY: number;
@@ -131,14 +131,15 @@ const RandPontaj = memo(function RandPontaj({a, r, zile, weekend, sarbatori, sel
         {totaluri.map(c => {const v=valori?.[c],regula=reguli?.find(r=>r.coloana===c),titluTotal=!v?.definita?textMotiv(t,motivTotal(v,regula?.sursa),v?.motiv_cod):regula?.sursa==='ORE_NORMA'?t('pontaj.ore_norm_explicatie'):t(v.unitate==='ZILE'?'pontaj.unitate_zile':'pontaj.unitate_ore');return <td key={c} className={`${!v?.definita?'total-necalculat':''} ${c==='OL'?'fix-total-t':''}`.trim()} title={titluTotal}>{calculare?'…':v?valoareText(v):areCalcul&&regula?.sursa!=='NEDEFINITA'?'0':'—'}</td>;})}</tr>;
 });
 
-export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente, onAjutor}: {date: datebaza.Date; context: RefObject<ContextPontaj | null>; onModificari: (modificat: boolean) => void; onOcupat: (ocupat: boolean) => void; onDeschideAbsente?: (an: number, angajatId: string) => void; onAjutor?: (id: string, versiune?: string) => void}) {
+export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente, onAjutor,onPerioada,onVerificaLuna}: {date: datebaza.Date; context: RefObject<ContextPontaj | null>; onModificari: (modificat: boolean) => void; onOcupat: (ocupat: boolean) => void; onDeschideAbsente?: (an: number, angajatId: string) => void; onAjutor?: (id: string, versiune?: string) => void;onPerioada?:(p:{an:number;luna:number})=>void;onVerificaLuna:(an:number,luna:number)=>void}) {
     const {t, i18n} = useTranslation();
     const acum = useRef(new Date());
     const initial = useRef(context.current);
     const restaurare = useRef(Boolean(initial.current));
     const primulFiltru = useRef(true);
     const stareCurenta = useRef(context.current);
-    const [stareLista,setStareLista]=useState<StareLista>('ACTIVE');
+    const [stareLista,setStareLista]=useState<StareLista>(initial.current?.stareInitiala??'ACTIVE');
+    const [angajatVerificare,setAngajatVerificare]=useState(initial.current?.angajatId??'');
     const [an, setAn] = useState(initial.current?.an ?? acum.current.getFullYear());
     const [luna, setLuna] = useState(initial.current?.luna ?? acum.current.getMonth() + 1);
     const [anText, setAnText] = useState(String(an));
@@ -175,7 +176,6 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     const [incarcare, setIncarcare] = useState(true);
     const [ocupat, setOcupat] = useState(false);
     const [exportSalarizare, setExportSalarizare] = useState(false);
-    const [verificaLuna, setVerificaLuna] = useState(false);
     const [eroare, setEroare] = useState('');
     const [mesaj, setMesaj] = useState('');
     const [reincarcare, setReincarcare] = useState(0);
@@ -204,6 +204,8 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
             window.removeEventListener('keydown', laTasta);
         };
     }, [meniuCtx]);
+
+    useEffect(()=>onPerioada?.({an,luna}),[an,luna,onPerioada]);
 
     // Numai contextul de navigare rămâne în sesiune; schița se reîncarcă din baza de date.
     useEffect(() => () => { context.current = stareCurenta.current; }, [context]);
@@ -276,6 +278,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     const randuri = useMemo(() => {
         const termen = normalizat(cautare.trim());
         return date.angajati.filter(a => {
+            if(angajatVerificare&&a.id!==angajatVerificare)return false;
  if(!corespundeProfesional(a,filtruProfesional))return false;
             if (!corespundeStare(a.activ,stareLista) || (sectie && a.sectie_id !== sectie) || (departament && a.departament_id !== departament)) return false;
             if(categorieProgram && (categorieProgram==='__fara__'?Boolean(a.categorie_program_id):a.categorie_program_id!==categorieProgram))return false;
@@ -292,7 +295,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
             }
             return true;
         });
-    }, [stareLista,filtruProfesional,date.angajati, schita, calculat, sectie, departament, categorieProgram, cautare, filtruRanduri, modificari, inlocuiri, totaluriCalculate, oreCalculate, absente, originale, zile]);
+    }, [angajatVerificare,stareLista,filtruProfesional,date.angajati, schita, calculat, sectie, departament, categorieProgram, cautare, filtruRanduri, modificari, inlocuiri, totaluriCalculate, oreCalculate, absente, originale, zile]);
     const sarbatori = useMemo(() => new Map((calendar?.sarbatori ?? []).map(s => [s.data, s.denumire[i18n.language] || s.denumire.ro || Object.values(s.denumire).find(Boolean) || ''])), [calendar, i18n.language]);
     const acoperireZile = useMemo(() => {
         return zile.map((data, z) => {
@@ -671,7 +674,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                 setSchita(prev => prev ? new datebaza.SchitaLuna({...prev, stare: resp.stare.stare}) : null);
                 setStareLuna(resp.stare);
                 setDialogLuna(false);
-                setMesaj(t(esteInchisa ? 'pontaj.luna_redeschisa' : 'pontaj.luna_inchisa_succes'));
+                setMesaj(t(esteInchisa ? 'pontaj.luna_redeschisa' : 'pontaj.luna_inchisa_succes')+(esteInchisa?' '+t('continuitate.dupa_redeschidere'):''));
             }
         } catch {
             setEroareLuna(t('date.eroare'));
@@ -796,7 +799,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     const peste24hActiva = (calcActiva?.minute ?? 0) > 1440;
     const avertismentActiv = [dupaG24Activa ? t('pontaj.avertisment_dupa_g24') : '', peste24hActiva ? t('pontaj.avertisment_peste_24h', {ore: oreText(calcActiva!.minute)}) : ''].filter(Boolean).join(' · ');
 
-    stareCurenta.current = {
+    stareCurenta.current = {angajatId:angajatVerificare,stareInitiala:stareLista,
         an, luna, sectie, departament, categorieProgram, cautare, filtruRanduri,
         selectie: schita && !restaurare.current && randuri[selectie.inceput.rand] && randActiv
             ? {inceput: {angajatId: randuri[selectie.inceput.rand].id, data: zile[selectie.inceput.zi]}, sfarsit: {angajatId: randActiv.id, data: dataActiva}}
@@ -804,11 +807,10 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
         derulareX: grila.current?.scrollLeft ?? stareCurenta.current?.derulareX ?? 0,
         derulareY: grila.current?.scrollTop ?? stareCurenta.current?.derulareY ?? 0,
     };
-    const numarFiltre = [sectie, departament, categorieProgram, cautare.trim(), filtruRanduri, stareLista !== 'ACTIVE' ? stareLista : ''].filter(Boolean).length + Object.values(filtruProfesional).filter(Boolean).length;
+    const numarFiltre = [angajatVerificare,sectie, departament, categorieProgram, cautare.trim(), filtruRanduri, stareLista !== 'ACTIVE' ? stareLista : ''].filter(Boolean).length + Object.values(filtruProfesional).filter(Boolean).length;
 
     useSalvareParasire('pontaj',modificari.size,()=>salveaza(),()=>{setModificari(new Map());setIstoricInapoi([]);setIstoricInainte([]);});
     return <section className="pontaj-lunar">
-        {verificaLuna && <DialogVerificaLuna an={an} luna={luna} nesalvate={modificari.size} inchide={() => setVerificaLuna(false)}/>}
         {exportSalarizare && <DialogExportSalarizare an={an} luna={luna} sectie={sectie} numeSectie={sectie ? numeSectie(sectie) : ''} inchide={() => setExportSalarizare(false)}/>}
         <div className="unelte-calendar unelte-perioada"><form onSubmit={async e => { e.preventDefault(); const nou = Number(anText); if (!Number.isInteger(nou) || nou < 1 || nou > 9999) { setEroare(t('sarbatori.an_invalid')); return; } if (nou !== an) { if (await poateAbandona()) setAn(nou); else setAnText(String(an)); } }}>
             <label>{t('sarbatori.an')}<input aria-label={t('sarbatori.an')} type="number" min="1" max="9999" required disabled={ocupat} value={anText} onChange={e => setAnText(e.target.value)}/></label>
@@ -836,6 +838,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
         {dialogLuna && <Dialog titlu={t(lunaBlocata ? 'pontaj.redeschide_luna' : 'pontaj.inchide_luna')} ocupat={ocupat} inchide={() => setDialogLuna(false)}>
             <div className="corp-dialog">
                 <p>{t(lunaBlocata ? 'pontaj.confirmare_redeschidere' : 'pontaj.confirmare_inchidere')}</p>
+                <p className="text-discret">{t(lunaBlocata?'continuitate.dupa_redeschidere':'continuitate.inchidere_efect')}</p>
                 <p data-domeniu="luna"><strong>{t('domeniu.luna_intreaga', {perioada: `${String(luna).padStart(2, '0')}.${an}`})}</strong></p>
                 {lunaBlocata && stareLuna?.amprenta && <p className="text-discret">{t('pontaj.redeschidere_amprenta', {amprenta: stareLuna.amprenta})}</p>}
                 {!lunaBlocata && (
@@ -880,7 +883,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                         <button type="button" className="buton secundar" disabled={ocupat||!randuri.length} onClick={()=>void previzualizeazaCategorii(false)}>{t('program.precompleteaza')}</button>
                         <button type="button" className="buton secundar" title={t('pontaj.export_excel_titlu')} disabled={ocupat||!randuri.length} onClick={exportaExcel}>📊 {t('pontaj.export_excel')}</button>
                         {/* F12-T06: constatarile lunii inainte de inchidere. */}
-                        <button type="button" className="buton secundar" disabled={ocupat} onClick={() => setVerificaLuna(true)}>{t('verifica_luna.buton')}</button>
+                        <button type="button" className="buton secundar" disabled={ocupat} onClick={() => onVerificaLuna(an,luna)}>{t('verifica_luna.buton')}</button>
                         {/* F10-T03 (D108): exportul pentru salarizare, dupa un model; foloseste datele salvate. */}
                         <button type="button" className="buton secundar" title={modificari.size ? t('export_salarizare.salvati_intai') : t('export_salarizare.titlu')} disabled={ocupat||!randuri.length||modificari.size>0} onClick={() => setExportSalarizare(true)}>{t('export_salarizare.titlu')}</button>
                         <button type="button" className={`buton secundar buton-drawer-ai ${drawerAI ? 'panou-activ' : ''}`} title={t('pontaj.asistent_drawer_titlu')} onClick={() => setDrawerAI(v => !v)}>
@@ -896,7 +899,8 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                     </div>
                 </details>
                 <span className="stare-modificari" aria-live="polite">{t('pontaj.modificate', {numar: modificari.size})}</span>
-                <div id="pontaj-panou-filtre" className="panou-unelte" hidden={panou !== 'filtre'}>
+                {angajatVerificare&&<p className="tinta-verificare" role="status">{t('continuitate.persoana_tinta',{nume:numeAngajatFaraPrefix(date.angajati.find(a=>a.id===angajatVerificare)),marca:date.angajati.find(a=>a.id===angajatVerificare)?.marca||''})} <button type="button" className="legatura" onClick={()=>setAngajatVerificare('')}>{t('continuitate.elimina_tinta')}</button></p>}
+            <div id="pontaj-panou-filtre" className="panou-unelte" hidden={panou !== 'filtre'}>
                 <FiltruStare nume="angajati_pontaj" eticheta="ui.filtru_stare_angajati" valoare={stareLista} schimba={s=>{setStareLista(s);setSelectie({inceput:{rand:0,zi:0},sfarsit:{rand:0,zi:0}});}} disabled={ocupat}/>
                 <FiltreProfesionale numarRezultate={randuri.length} date={date} value={filtruProfesional} onChange={f=>{setFiltruProfesional(f);setSelectie({inceput:{rand:0,zi:0},sfarsit:{rand:0,zi:0}});}}/>
                 <select aria-label={t('ui.sectie')} value={sectie} disabled={ocupat} onChange={e => { setSectie(e.target.value); setDepartament(''); }}><option value="">{t('ui.toate_sectiile')}</option>
@@ -910,7 +914,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                     <option value="inlocuitori">{t('pontaj.doar_inlocuitori')}</option>
                 </select>
                 <select name="filtru_categorie_program" aria-label={t('program.categorie')} value={categorieProgram} disabled={ocupat} onChange={e=>setCategorieProgram(e.target.value)}><option value="">{t('program.toate_categoriile')}</option><option value="__fara__">{t('program.fara_categorie')}</option>{(date.categorii_program??[]).map(c=><option key={c.id} value={c.id}>{c.denumire[i18n.language]||c.denumire.ro}</option>)}</select>
-                <button type="button" className="legatura" disabled={ocupat || !numarFiltre} onClick={() => { setSectie(''); setDepartament(''); setCategorieProgram(''); setCautare(''); setFiltruRanduri(''); }}>{t('pontaj.reseteaza_filtre')}</button>
+                <button type="button" className="legatura" disabled={ocupat || !numarFiltre} onClick={() => { setAngajatVerificare('');setSectie(''); setDepartament(''); setCategorieProgram(''); setCautare(''); setFiltruRanduri(''); }}>{t('pontaj.reseteaza_filtre')}</button>
                 </div>
                 <div id="pontaj-panou-completare" className="panou-unelte" hidden={panou !== 'completare'}>
                 <select aria-label={t('pontaj.program_completare')} value={programCompletare} disabled={ocupat} onChange={e=>setProgramCompletare(e.target.value)}><option value="">{t('pontaj.program_completare')}</option>{schimburi.filter(s=>s.activ).map(s=><option key={s.id} value={s.cod}>{s.denumire[i18n.language]||s.denumire.ro} {date.regimuri_program?.find(r=>r.id===(s.regim_id||s.regim))?.denumire[i18n.language]||date.regimuri_program?.find(r=>r.id===(s.regim_id||s.regim))?.denumire.ro||t(`schimburi.regim_${s.regim||'LUCRATOARE'}`)} · {s.ora_start<0?t('pontaj.fara_ora'): `${String(Math.floor(s.ora_start/60)).padStart(2,'0')}:${String(s.ora_start%60).padStart(2,'0')}`} · {t('pontaj.durata_ore',{ore:oreText(s.durata_minute)})}</option>)}</select>

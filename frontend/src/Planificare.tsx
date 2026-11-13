@@ -370,7 +370,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
             const r=await PublicaPlanificare(publicare.cerere);
             if(r.eroare){setEroare(t(r.eroare.cod,r.eroare.param??{}));setPublicare(null);return;}
             if(!r.publicare){setEroare(t('date.eroare'));return;}
-            setPublicare(null);setMesaj(t('planificare.publicata',{publicate:r.publicare.publicabile,identice:r.publicare.identice,blocate:r.publicare.blocate}));
+            setPublicare(null);setMesaj(t('planificare.publicata',{publicate:r.publicare.publicabile,identice:r.publicare.identice,blocate:r.publicare.blocate})+' '+t('continuitate.dupa_publicare'));
             const p=await CitestePlanificare(an,luna);if(p.eroare)setEroare(t(p.eroare.cod,p.eroare.param??{}));else if(p.planificare)setPlan(p.planificare);
             setReincarcare(x=>x+1);
         }catch{setEroare(t('date.eroare'));}finally{blocat.current=false;setOcupat(false);onOcupat(false);}
@@ -521,6 +521,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                 <p className="nota-calendar">{t('plan_compact.reset_indiciu')}</p>
             </div>
             <div id="plan-panou-editare" className="panou-unelte plan-panou" role="region" aria-label={t('plan_compact.panou_editare')} hidden={panou!=='editare'||mod!=='grila'}>
+                <p className="nota-calendar">{t('continuitate.sincronizare')}</p>
                 <SelectieRezumat persoane={randuri.slice(inceputRand,sfarsitRand+1)} deLa={zile[inceputZi]} panaLa={zile[sfarsitZi]} inline/>
         <div className="paleta-planificare" role="toolbar" aria-label={t('planificare.paleta_titlu')}>
             <button type="button" className="buton secundar" disabled={ocupat||!randuri.length} onClick={()=>void deschideAbsente()}>{t('absente.din_planificare')}</button>
@@ -792,7 +793,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                             <td>{p.data}{sarbatori.has(p.data)&&<small>{sarbatori.get(p.data)}</small>}</td>
                             <td>{textSchimb(p.schimb_id)}</td>
                             <td><span className={`stare-plan stare-plan-${p.stare}`}>{t(`planificare.stare_${p.stare}`)}</span>{p.publicat_la&&<small>{formateazaDataSigura(p.publicat_la, i18n.language, {dateStyle:'short',timeStyle:'short'})}</small>}</td>
-                            <td><div className="actiuni-rand"><button className="legatura" disabled={ocupat||!p.activ} onClick={()=>{setEroare('');setEditare(p);}}>{t('ui.editeaza')}</button><button className="legatura discreta" disabled={ocupat} onClick={()=>{if(window.confirm(t(p.activ?'planificare.confirma_retragerea':'planificare.confirma_reactivarea')))void salveazaPozitiiLista([new datebaza.PozitiePlanificare({...p,activ:!p.activ})]);}}>{t(p.activ?'planificare.retrage':'ui.reactiveaza')}</button></div></td>
+                            <td><div className="actiuni-rand"><button className="legatura" disabled={ocupat||!p.activ} onClick={()=>{setEroare('');setEditare(p);}}>{t('ui.editeaza')}</button><button className="legatura discreta" disabled={ocupat} onClick={()=>{if(window.confirm(t(p.activ?'planificare.confirma_retragerea':'planificare.confirma_reactivarea')+(p.activ?' '+t('continuitate.retragere_plan'):'')))void salveazaPozitiiLista([new datebaza.PozitiePlanificare({...p,activ:!p.activ})]);}}>{t(p.activ?'planificare.retrage':'ui.reactiveaza')}</button></div></td>
                         </tr>)}
                     </tbody>
                 </table>
