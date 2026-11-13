@@ -6,7 +6,8 @@
 - [x] P1 Planificare: domeniul publicării declarat înainte de operație și în previzualizare; F16-T51, 1.0.1.
 - [x] P1 Absențe: filtre locale explicite pentru evidență, Sumar și Gantt, cu rezumat și resetare; F16-T52, 1.0.3.
 - [x] P1 Configurare pontaj: „Cui se aplică regula”, domeniu și efectul eliminării criteriilor; F16-T52, 1.0.3.
-- [ ] Recomandările P2/P3, inclusiv resetarea globală — de făcut.
+- [x] P2 Planificare: panouri retractabile, valori active vizibile, resetare locală și Mai multe grupat; F16-T53, 1.0.4. [Rezultate](rezultate-F16-T53.md).
+- [ ] Restul recomandărilor P2/P3, inclusiv resetarea globală, căutarea uniformă și navigarea Setărilor — de făcut.
 
 Implementare și probe: [rezultate F16-T51](rezultate-F16-T51.md). Inventarul de mai jos descrie 1.0.0.
 

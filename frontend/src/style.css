@@ -1607,6 +1607,50 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
     cursor: pointer;
 }
 
+/* F16-T53: Planificare cu grila in fereastra si panouri locale. */
+.continut-planificare:has(.vedere-grila) { height: calc(100vh / var(--zoom-interfata, 1)); display: flex; flex-direction: column; padding-bottom: 12px; }
+.continut-planificare:has(.vedere-grila) > .antet { flex-shrink: 0; }
+.modul-planificare.vedere-grila > :not(.grila-container) { flex-shrink: 0; }
+.modul-planificare.vedere-grila .grila-container { min-height: 120px; }
+.modul-planificare .unelte-perioada { justify-content: space-between; }
+.modul-planificare .unelte-perioada .buton { padding-inline: 9px; }
+.modul-planificare .comutator-mod { align-self: flex-start; flex-shrink: 0; margin-bottom: 5px; }
+.modul-planificare > .ui28-etapes { margin: 0 0 5px; }
+.plan-domeniu-publicare { font-size: 11px; line-height: 1.4; color: var(--discret); margin: 0 0 5px; }
+.plan-rezumat-filtre { font-size: 11px; line-height: 1.4; margin: 0 0 5px; color: var(--text); overflow-wrap: anywhere; }
+.bara-planificare { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
+.bara-planificare > input { width: 175px; min-width: 100px; flex: 1; }
+.bara-planificare > select { max-width: 170px; }
+.bara-planificare > .buton, .bara-planificare summary.buton { min-height: 36px; padding: 8px 10px; }
+.plan-panou { position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 25; padding: 12px; border: 1px solid var(--linie); border-radius: 8px; background: var(--suprafata); box-shadow: 0 8px 24px #0002; max-height: min(440px, calc(65vh / var(--zoom-interfata, 1))); overflow: auto; }
+.plan-panou[hidden] { display: none; }
+.plan-panou .bara-filtre-comuna { display: flex; flex-wrap: wrap; }
+.plan-panou > select { margin: 5px; max-width: 45%; }
+.plan-panou .paleta-planificare { border: 0; padding: 6px 0; }
+.bara-planificare .lista-mai-multe { left: auto; right: 0; max-height: calc(65vh / var(--zoom-interfata, 1)); overflow: auto; }
+.lista-mai-multe > [role="group"]:not(.grup-zoom-grila) { display: grid; gap: 4px; }
+.titlu-grup-meniu { font-size: 11px; color: var(--discret); padding: 5px 3px 0; }
+.modul-planificare .grila-planificare { width: max-content; table-layout: fixed; }
+.modul-planificare .grila-planificare td { padding: 0; border-right: 1px solid var(--linie); }
+.modul-planificare .grila-planificare thead th:not(.fix-nume):not(.fix-marca):not(.fix-total-ture) { min-width: var(--plan-col-zi, 52px); width: var(--plan-col-zi, 52px); padding-inline: 0; }
+.modul-planificare .zoom-compact { --plan-col-zi: 44px; }
+.modul-planificare .zoom-extins { --plan-col-zi: 62px; }
+.modul-planificare .grila-planificare thead th { padding-block: 4px; }
+.modul-planificare .zoom-normal .grila-planificare tbody .fix-nume { padding-block: 2px; }
+.modul-planificare .zoom-normal .grila-planificare .categorie-angajat { margin-top: 0; }
+.modul-planificare .zoom-compact .grila-planificare tbody .fix-nume { padding-block: 1px; }
+.modul-planificare .zoom-compact .grila-planificare .categorie-angajat { margin-top: 0; }
+.modul-planificare .legenda-programe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 11px; line-height: 1.4; margin: 0 0 4px; }
+.modul-planificare .inspectie-celula .ux30-selectie { flex-basis: 100%; font-size: 11px; color: var(--discret); }
+.modul-planificare.vedere-grila > .indiciu-grila { margin: 4px 0 0; }
+@media (max-width: 1150px) {
+    .continut-planificare { padding-top: 16px; }
+    .continut-planificare .antet .fir-navigare, .continut-planificare .antet .descriere { display: none; }
+    .continut-planificare .titlu-antet { flex-basis: 150px; }
+    .modul-planificare .unelte-perioada input { width: 68px; }
+    .modul-planificare .unelte-perioada select { max-width: 130px; }
+}
+
 /* F07-T42 (D097): culorile programelor. */
 .mostra-program { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, .25); border-radius: 3px; }
 .culoare-program { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }

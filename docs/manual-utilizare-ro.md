@@ -193,6 +193,12 @@ Planificarea păstrează programul intenționat. Pontajul păstrează schița de
 6. Verifică valorile dinainte/după și celulele excluse. Dacă dorești înlocuirea unor valori existente, alege explicit această opțiune.
 7. Confirmă publicarea și verifică aceeași persoană și aceeași zi în Pontaj.
 
+În vederea **Grilă lunară**, perioada, **Salvează planul** și **Previzualizează și publică** rămân deasupra grilei. **Filtre** deschide starea persoanelor, structura profesională, secția și compartimentul; valorile active sunt rezumate în afara panoului. **Resetează filtrele de afișare** păstrează anul, luna și secțiunea de programe folosită la publicare.
+
+Selectează persoanele și zilele, apoi deschide **Editare selecție** pentru programe, concedii, adăugarea altui program pe zi și anulare/refacere. Rezumatul persoanelor și perioadei apare și în panou. **Escape** închide panoul și revine pe butonul său; clicul în afara barei îl închide. Shift+Săgeată extinde selecția fără pierderea celulei de început.
+
+**Mai multe** grupează rapoartele, verificările, navigarea/reîncărcarea și afișarea. Densitățile **Compact / Normal / Aerisit** schimbă dimensiunile grilei. Grila lunară derulează în interiorul ferestrei, cu antetul și numele fixe; celelalte vederi își păstrează derularea paginii. Pe ferestre mici, antetul este redus pentru a lăsa loc datelor.
+
 **Filtrele de persoane și selecția din grilă nu restrâng publicarea.** Sunt verificate toate pozițiile active din secțiunea de programe și luna alese. Previzualizarea arată perioada, secțiunea, numărul pozițiilor și persoanelor, inclusiv câte persoane sunt ascunse de filtre. Citește rezultatul fiecărei poziții înainte de confirmare.
 
 O tură nu poate suprascrie o absență sau o înregistrare incompatibilă. Programele trebuie permise de categoria angajatului. Dacă datele s-au schimbat după previzualizare, reia verificarea.

@@ -56,6 +56,17 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
     const [sectie,setSectie]=useState('');
     const [departament,setDepartament]=useState('');
     const [cautare,setCautare]=useState('');
+    const [panou,setPanou]=useState<'filtre'|'editare'|''>('');
+    const unelteRef=useRef<HTMLDivElement>(null);
+    const butoanePanouri=useRef<Record<string,HTMLButtonElement|null>>({});
+    useEffect(()=>{setPanou('');},[mod]);
+    useEffect(()=>{
+        if(!panou)return;
+        const inchide=(e:PointerEvent)=>{if(!unelteRef.current?.contains(e.target as Node))setPanou('');};
+        document.addEventListener('pointerdown',inchide);
+        const cadru=requestAnimationFrame(()=>unelteRef.current?.querySelector<HTMLElement>(`#plan-panou-${panou} select:not(:disabled), #plan-panou-${panou} button:not(:disabled)`)?.focus());
+        return()=>{document.removeEventListener('pointerdown',inchide);cancelAnimationFrame(cadru);};
+    },[panou]);
     const [starePozitii,setStarePozitii]=useState<StareLista>('ACTIVE');
     const [stareLista,setStareLista]=useState<StareLista>('ACTIVE');
     const [plan,setPlan]=useState<datebaza.PlanificareLuna|null>(null);
@@ -94,6 +105,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
     const [incalcariReguli, setIncalcariReguli] = useState<calcul.IncalcareRegula[]>([]);
     const [dialogReguli, setDialogReguli] = useState<boolean>(false);
     const grilaRef=useRef<HTMLDivElement>(null);
+    const ignoraFocusGrila=useRef(false);
     const blocat=useRef(false);
 
     const nume=(id:string)=>{const a=date.angajati.find(a=>a.id===id);return a?`${numeAngajatFaraPrefix(a)}`:id;};
@@ -274,7 +286,9 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
         const urmator={rand:Math.max(0,Math.min(randuri.length-1,p.rand)),zi:Math.max(0,Math.min(numarZile-1,p.zi))};
         setSelectie(s=>extinde?{...s,sfarsit:urmator}:{inceput:urmator,sfarsit:urmator});
         const input=grilaRef.current?.querySelector<HTMLInputElement>(`input[data-rand="${urmator.rand}"][data-zi="${urmator.zi}"]`);
-        input?.focus();
+        // Focusul mutat de tastatura nu trebuie sa reduca selectia extinsa la o celula.
+        ignoraFocusGrila.current=true;
+        try { input?.focus(); } finally { ignoraFocusGrila.current=false; }
         input?.scrollIntoView({block:'nearest',inline:'nearest'});
     }
 
@@ -439,7 +453,22 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
  }catch{setEroare(t('date.eroare'));}finally{setOcupat(false);}
  }
  async function salveazaAbsentePlan(zile:datebaza.ZiAbsenta[]){setOcupat(true);setEroare('');try{const r=await SalveazaAbsente(zile,an);if(r.eroare){setEroare(t(r.eroare.cod,r.eroare.param||{}));return;}setCerereAbsente(null);setReincarcare(v=>v+1);}catch{setEroare(t('date.eroare'));}finally{setOcupat(false);}}
-    return <section className="modul-planificare"><div className="bara-filtre-comuna"><FiltruStare nume="angajati_planificare" eticheta="ui.filtru_stare_angajati" valoare={stareLista} schimba={s=>{setStareLista(s);setSelectateLista(new Set());setSelectie({inceput:{rand:0,zi:0},sfarsit:{rand:0,zi:0}});}} disabled={ocupat}/><FiltreProfesionale numarRezultate={randuri.length} disabled={ocupat} date={date} value={filtruProfesional} onChange={f=>{setFiltruProfesional(f);setSelectateLista(new Set());setSelectie({inceput:{rand:0,zi:0},sfarsit:{rand:0,zi:0}});}}/></div><SelectieRezumat persoane={randuri.slice(inceputRand,sfarsitRand+1)} deLa={zile[inceputZi]} panaLa={zile[sfarsitZi]} inline/>
+    const numarFiltre=Number(Boolean(sectie))+Number(Boolean(departament))+Number(Boolean(cautare.trim()))+Number(stareLista!=='ACTIVE')+Number(mod==='lista'&&starePozitii!=='ACTIVE')+Object.values(filtruProfesional).filter(Boolean).length;
+    const denumireProfesionala=(cheie:string,valoare:string)=>{
+        if(cheie==='pozitie')return t(valoare==='CONDUCERE'?'structura.conducere':'structura.executie');
+        if(cheie==='garda')return t(valoare==='DA'?'structura.garda':'ui.garda_fara_principal');
+        const element=(cheie==='grup_id'?date.grupuri_profesionale:cheie==='functie_id'?date.functii:date.tipuri_contract)?.find(e=>e.id===valoare);
+        return element?.denumire[i18n.language]||element?.denumire.ro||valoare;
+    };
+    const filtreActive=[
+        cautare.trim()&&`${t('ui.cautare')}: ${cautare.trim()}`,
+        sectie&&`${t('ui.sectie')}: ${date.sectii.find(s=>s.id===sectie)?denumireSectie(date.sectii.find(s=>s.id===sectie)!,i18n.language):sectie}`,
+        departament&&`${t('ui.departament')}: ${date.departamente?.find(d=>d.id===departament)?denumireDepartament(date.departamente.find(d=>d.id===departament)!,i18n.language):departament}`,
+        stareLista!=='ACTIVE'&&`${t('ui.filtru_stare_angajati')}: ${t('ui.filtru_stare_'+stareLista)}`,
+        mod==='lista'&&starePozitii!=='ACTIVE'&&`${t('ui.filtru_stare_pozitii')}: ${t('ui.filtru_stare_'+starePozitii)}`,
+        ...Object.entries(filtruProfesional).filter(([,v])=>v).map(([k,v])=>`${t(({grup_id:'structura.grup',functie_id:'ui.functie',contract_id:'ui.contract',pozitie:'structura.pozitie',garda:'structura.garda'} as Record<string,string>)[k])}: ${denumireProfesionala(k,v)}`)
+    ].filter(Boolean);
+    return <section className={`modul-planificare ${mod==='grila'?'vedere-grila':''}`}>
         <div className="unelte-calendar unelte-perioada">
             <form onSubmit={async e=>{e.preventDefault();const a=Number(anText);if(Number.isInteger(a)&&a>=1&&a<=9999){if(!modificari.size||await confirmaParasire())setAn(a);}else setEroare(t('sarbatori.an_invalid'));}}>
                 <label>{t('sarbatori.an')}<input name="an_planificare" type="number" min="1" max="9999" required value={anText} disabled={ocupat} onChange={e=>setAnText(e.target.value)}/></label>
@@ -450,25 +479,36 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                 </select></label>
                 <button type="button" className="buton secundar buton-luna-nav" aria-label={t('planificare.luna_urmatoare')} disabled={ocupat} onClick={()=>schimbaLunaRelativ(1)}>▶</button>
             </form>
-            <div className="comutator-mod" role="group" aria-label={t('planificare.mod_grila')}>
-                <button type="button" className={mod==='grila'?'activ':''} onClick={()=>setMod('grila')}>{t('planificare.mod_grila')}</button>
-                <button type="button" className={mod==='comparativ'?'activ':''} onClick={()=>setMod('comparativ')}>{t('planificare.mod_comparativ')}</button>
-                <button type="button" className={mod==='sumar'?'activ':''} onClick={()=>setMod('sumar')}>{t('planificare.mod_sumar_angajat')}</button>
-                <button type="button" className={mod==='acoperire'?'activ':''} onClick={()=>setMod('acoperire')}>{t('planificare.mod_acoperire')}</button>
-                <button type="button" className={mod==='lista'?'activ':''} onClick={()=>setMod('lista')}>{t('planificare.mod_lista')}</button>
-            </div>
-            <div className="ui28-etapes" role="status">
-                <span className="etapa-nesalvata">{sumarModificat?t('ui28.sumar_nesalvat'):t('ui28.etapa_nesalvata',{numar:modificari.size})}</span>
-                <span className="etapa-plan">{t('ui28.etapa_plan',{numar:dePublicatTotal.length})}</span>
-                <span className="etapa-publicata">{t('ui28.etapa_publicata',{numar:plan?.pozitii.filter(p=>p.activ&&p.stare==='PUBLICATA').length||0})}</span>
-            </div>
             {mod==='grila'&&<button className="buton primar" disabled={ocupat||!modificari.size} onClick={salveazaPlanGrila}>{t('planificare.salveaza_grila')}</button>}
             <button className="buton secundar" disabled={ocupat||!dePublicatTotal.length} title={!dePublicatTotal.length ? t('motiv.nimic_de_publicat') : undefined} onClick={()=>void previzualizeazaPublicare()}>{t('planificare.previzualizeaza')}</button>
         </div>
-        <p className="nota-calendar">{t('domeniu.publicare_indiciu')}</p>
+        <p className="plan-domeniu-publicare">{t('plan_compact.domeniu_publicare')}</p>
 
-        <div className="unelte-grila filtre-planificare">
-            <select aria-label={t('ui.sectie')} value={sectie} disabled={ocupat} onChange={e=>{setSectie(e.target.value);setDepartament('');}}>
+        <div className="bara-planificare" ref={unelteRef} onKeyDown={e=>{if(e.key==='Escape'&&panou){e.preventDefault();e.stopPropagation();const vechi=panou;setPanou('');butoanePanouri.current[vechi]?.focus();}}}>
+            <input name="cautare_planificare" aria-label={t('ui.cautare')} placeholder={t('ui.cautare_indiciu')} value={cautare} disabled={ocupat} onChange={e=>setCautare(e.target.value)}/>
+            <select aria-label={t('planificare.sectiuni')} value={sectiune} disabled={ocupat} onChange={e=>setSectiune(e.target.value)}>
+                <option value="TOATE">{t('planificare.toate_sectiunile')}</option>
+                <option value="GARZI">{t('planificare.sectiune_GARZI')}</option>
+                <option value="DUPA_AMIAZA">{t('planificare.sectiune_DUPA_AMIAZA')}</option>
+            </select>
+            {(['filtre','editare'] as const).filter(p=>p==='filtre'||mod==='grila').map(p=><button key={p} ref={e=>{butoanePanouri.current[p]=e;}} type="button" className={`buton secundar ${panou===p?'panou-activ':''}`} disabled={ocupat} aria-expanded={panou===p} aria-controls={`plan-panou-${p}`} onClick={()=>{unelteRef.current?.querySelector('details[open]')?.removeAttribute('open');setPanou(panou===p?'':p);}}>{t('plan_compact.panou_'+p)}{p==='filtre'&&numarFiltre>0?` (${numarFiltre})`:''}</button>)}
+            <details className="meniu-mai-multe" onToggle={e=>{if(e.currentTarget.open)setPanou('');}} onKeyDown={e => { if (e.key === 'Escape' && e.currentTarget.open) { e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}>
+                <summary className="buton secundar">{t('ui.mai_multe')}</summary>
+                <div className="lista-mai-multe" onClick={e => { const tinta = e.target as HTMLElement; if (tinta.closest('button') && !tinta.closest('.grup-zoom-grila')) (e.currentTarget.parentElement as HTMLDetailsElement).open = false; }}>
+                    <div role="group" aria-label={t('plan_compact.rapoarte')}><strong className="titlu-grup-meniu">{t('plan_compact.rapoarte')}</strong><button type="button" className="buton secundar" disabled={ocupat} onClick={deschideRaportGarzi}>{t('planificare.raport_garzi')}</button></div>
+                    <div role="group" aria-label={t('plan_compact.verificari')}><strong className="titlu-grup-meniu">{t('plan_compact.verificari')}</strong><button type="button" className="buton secundar" title={t('planificare.reguli_indiciu')} onClick={()=>setDialogReguli(true)}>⚙️ {t('planificare.reguli')} {incalcariReguli.length > 0 ? `(⚠️ ${incalcariReguli.length})` : ''}</button></div>
+                    <div role="group" aria-label={t('plan_compact.navigare')}><strong className="titlu-grup-meniu">{t('plan_compact.navigare')}</strong><button type="button" className="buton secundar" disabled={ocupat} onClick={()=>onDeschidePontaj(an,luna)}>{t('planificare.deschide_pontaj')}</button>
+                    <button type="button" className="buton secundar" disabled={ocupat||incarcare} onClick={()=>setReincarcare(x=>x+1)}>{t('planificare.reincarca')}</button></div>
+                    {mod==='grila'&&<div className="grup-zoom-grila" role="group" aria-label={t('ui.densitate_grila')}>
+                        <strong className="titlu-grup-meniu">{t('plan_compact.afisare')}</strong><span className="eticheta-zoom">{t('ui.zoom')}</span>
+                        <button type="button" className={`buton-zoom ${zoomGrila === 'compact' ? 'activ' : ''}`} title={t('ui.zoom_compact')} onClick={() => schimbaZoom('compact')}>{t('ux30.compact')}</button>
+                        <button type="button" className={`buton-zoom ${zoomGrila === 'normal' ? 'activ' : ''}`} title={t('ui.zoom_normal')} onClick={() => schimbaZoom('normal')}>{t('ux30.normal')}</button>
+                        <button type="button" className={`buton-zoom ${zoomGrila === 'extins' ? 'activ' : ''}`} title={t('ui.zoom_extins')} onClick={() => schimbaZoom('extins')}>{t('ux30.aerisit')}</button>
+                    </div>}
+                </div>
+            </details>
+            <div id="plan-panou-filtre" className="panou-unelte plan-panou" role="region" aria-label={t('plan_compact.panou_filtre')} hidden={panou!=='filtre'}>
+<div className="bara-filtre-comuna"><FiltruStare nume="angajati_planificare" eticheta="ui.filtru_stare_angajati" valoare={stareLista} schimba={s=>{setStareLista(s);setSelectateLista(new Set());setSelectie({inceput:{rand:0,zi:0},sfarsit:{rand:0,zi:0}});}} disabled={ocupat}/><FiltreProfesionale numarRezultate={randuri.length} disabled={ocupat} date={date} value={filtruProfesional} onChange={f=>{setFiltruProfesional(f);setSelectateLista(new Set());setSelectie({inceput:{rand:0,zi:0},sfarsit:{rand:0,zi:0}});}}/></div>            <select aria-label={t('ui.sectie')} value={sectie} disabled={ocupat} onChange={e=>{setSectie(e.target.value);setDepartament('');}}>
                 <option value="">{t('ui.toate_sectiile')}</option>
                 {date.sectii.map(s=><option key={s.id} value={s.id}>{denumireSectie(s,i18n.language)}</option>)}
             </select>
@@ -476,38 +516,13 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                 <option value="">{t('ui.toate_departamentele')}</option>
                 {(date.departamente??[]).filter(d=>!sectie||d.sectie_id===sectie).map(d=><option key={d.id} value={d.id}>{!sectie?`${date.sectii.find(s=>s.id===d.sectie_id)?.denumire?denumireSectie(date.sectii.find(s=>s.id===d.sectie_id)!,i18n.language)+' / ':''}`:''}{denumireDepartament(d,i18n.language)}</option>)}
             </select>
-            <select aria-label={t('planificare.sectiuni')} value={sectiune} disabled={ocupat} onChange={e=>setSectiune(e.target.value)}>
-                <option value="TOATE">{t('planificare.toate_sectiunile')}</option>
-                <option value="GARZI">{t('planificare.sectiune_GARZI')}</option>
-                <option value="DUPA_AMIAZA">{t('planificare.sectiune_DUPA_AMIAZA')}</option>
-            </select>
-            <input name="cautare_planificare" aria-label={t('ui.cautare')} placeholder={t('ui.cautare_indiciu')} value={cautare} disabled={ocupat} onChange={e=>setCautare(e.target.value)}/>
             {mod==='lista'&&<FiltruStare nume="pozitii_planificare" eticheta="ui.filtru_stare_pozitii" valoare={starePozitii} schimba={s=>{setStarePozitii(s);setSelectateLista(new Set());}} disabled={ocupat}/>}
-            {mod==='grila'&&modificari.size>0&&<span className="stare-modificari" aria-live="polite">{t('planificare.modificari_nesalvate',{numar:modificari.size})}</span>}
-            <details className="meniu-mai-multe" onKeyDown={e => { if (e.key === 'Escape' && e.currentTarget.open) { e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}>
-                <summary className="buton secundar">{t('ui.mai_multe')}</summary>
-                <div className="lista-mai-multe" onClick={e => { const tinta = e.target as HTMLElement; if (tinta.closest('button') && !tinta.closest('.grup-zoom-grila')) (e.currentTarget.parentElement as HTMLDetailsElement).open = false; }}>
-                    <button type="button" className="buton secundar" disabled={ocupat} onClick={deschideRaportGarzi}>{t('planificare.raport_garzi')}</button>
-                    <button type="button" className="buton secundar" title={t('planificare.reguli_indiciu')} onClick={()=>setDialogReguli(true)}>⚙️ {t('planificare.reguli')} {incalcariReguli.length > 0 ? `(⚠️ ${incalcariReguli.length})` : ''}</button>
-                    <button type="button" className="buton secundar" disabled={ocupat} onClick={()=>onDeschidePontaj(an,luna)}>{t('planificare.deschide_pontaj')}</button>
-                    <button type="button" className="buton secundar" disabled={ocupat||incarcare} onClick={()=>setReincarcare(x=>x+1)}>{t('planificare.reincarca')}</button>
-                    {mod==='grila'&&<div className="grup-zoom-grila" role="group" aria-label={t('ui.densitate_grila')}>
-                        <span className="eticheta-zoom">{t('ui.zoom')}</span>
-                        <button type="button" className={`buton-zoom ${zoomGrila === 'compact' ? 'activ' : ''}`} title={t('ui.zoom_compact')} onClick={() => schimbaZoom('compact')}>{t('ux30.compact')}</button>
-                        <button type="button" className={`buton-zoom ${zoomGrila === 'normal' ? 'activ' : ''}`} title={t('ui.zoom_normal')} onClick={() => schimbaZoom('normal')}>{t('ux30.normal')}</button>
-                        <button type="button" className={`buton-zoom ${zoomGrila === 'extins' ? 'activ' : ''}`} title={t('ui.zoom_extins')} onClick={() => schimbaZoom('extins')}>L</button>
-                    </div>}
-                </div>
-            </details>
-        </div>
-
-        {cerereAbsente&&<FormularAbsente zi={null} lot={cerereAbsente.lot} date={date} absente={cerereAbsente.date} angajatImplicit={cerereAbsente.lot[0]?.angajat_id||''} ocupat={ocupat} eroare={eroare} inchide={()=>{setCerereAbsente(null);setEroare('');}} salveaza={salveazaAbsentePlan}/>}
-        {mod==='grila'&&(()=>{
-            // F07-T42 (D097): legenda culorilor pentru programele folosite in luna afisata.
-            const folosite=[...new Set((plan?.pozitii??[]).filter(x=>x.activ).map(x=>x.schimb_id))].map(id=>schimburi.find(s=>s.id===id)).filter((s):s is datebaza.Schimb=>Boolean(s)).sort((a,b)=>a.cod.localeCompare(b.cod));
-            return folosite.length>0&&<p className="legenda-programe" aria-label={t('planificare.legenda_programe')}><strong>{t('planificare.legenda_programe')}:</strong>{folosite.map(s=><span key={s.id} title={s.denumire[i18n.language]||s.denumire.ro}><i className="mostra-program" style={{background:s.culoare_afisata}} aria-hidden="true"/>{s.cod}</span>)}</p>;
-        })()}
-        {mod==='grila'&&<div className="paleta-planificare" role="toolbar" aria-label={t('planificare.paleta_titlu')}>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={()=>{setSectie('');setDepartament('');setCautare('');setStareLista('ACTIVE');setStarePozitii('ACTIVE');setFiltruProfesional({...filtruProfesionalGol});setSelectateLista(new Set());setSelectie({inceput:{rand:0,zi:0},sfarsit:{rand:0,zi:0}});}}>{t('plan_compact.reseteaza_filtre')}</button>
+                <p className="nota-calendar">{t('plan_compact.reset_indiciu')}</p>
+            </div>
+            <div id="plan-panou-editare" className="panou-unelte plan-panou" role="region" aria-label={t('plan_compact.panou_editare')} hidden={panou!=='editare'||mod!=='grila'}>
+                <SelectieRezumat persoane={randuri.slice(inceputRand,sfarsitRand+1)} deLa={zile[inceputZi]} panaLa={zile[sfarsitZi]} inline/>
+        <div className="paleta-planificare" role="toolbar" aria-label={t('planificare.paleta_titlu')}>
             <button type="button" className="buton secundar" disabled={ocupat||!randuri.length} onClick={()=>void deschideAbsente()}>{t('absente.din_planificare')}</button>
             <button type="button" className="buton secundar" disabled={ocupat||modificari.size>0||!randActiv} onClick={()=>randActiv&&setDialogSumar(randActiv)}>{t('planificare.adauga_program_zi')}</button><span className="text-discret">{t('planificare.paleta_titlu')}</span>
             {cipuriSpeciale.map(cod=>{
@@ -521,7 +536,29 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
             <button type="button" className="cip-schimb cip-sterge" disabled={ocupat||!randuri.length} onClick={()=>aplicaProgramSelectie('')}>{t('planificare.sterge_selectia')}</button>
             <button type="button" className="buton secundar" disabled={ocupat||!istoricInapoi.length} onClick={anuleazaPas}>{t('planificare.anuleaza_pas')}</button>
             <button type="button" className="buton secundar" disabled={ocupat||!istoricInainte.length} onClick={refaPas}>{t('planificare.refa_pas')}</button>
-        </div>}
+        </div>
+            </div>
+        </div>
+        {numarFiltre>0&&<p className="plan-rezumat-filtre" role="status" data-plan-filtre>{t('plan_compact.rezultat_filtre',{numar:randuri.length})} {filtreActive.join(' · ')}</p>}
+            <div className="comutator-mod" role="group" aria-label={t('planificare.mod_grila')}>
+                <button type="button" className={mod==='grila'?'activ':''} onClick={()=>setMod('grila')}>{t('planificare.mod_grila')}</button>
+                <button type="button" className={mod==='comparativ'?'activ':''} onClick={()=>setMod('comparativ')}>{t('planificare.mod_comparativ')}</button>
+                <button type="button" className={mod==='sumar'?'activ':''} onClick={()=>setMod('sumar')}>{t('planificare.mod_sumar_angajat')}</button>
+                <button type="button" className={mod==='acoperire'?'activ':''} onClick={()=>setMod('acoperire')}>{t('planificare.mod_acoperire')}</button>
+                <button type="button" className={mod==='lista'?'activ':''} onClick={()=>setMod('lista')}>{t('planificare.mod_lista')}</button>
+            </div>
+            <div className="ui28-etapes" role="status">
+                <span className="etapa-nesalvata">{sumarModificat?t('ui28.sumar_nesalvat'):t('ui28.etapa_nesalvata',{numar:modificari.size})}</span>
+                <span className="etapa-plan">{t('ui28.etapa_plan',{numar:dePublicatTotal.length})}</span>
+                <span className="etapa-publicata">{t('ui28.etapa_publicata',{numar:plan?.pozitii.filter(p=>p.activ&&p.stare==='PUBLICATA').length||0})}</span>
+            </div>
+        {cerereAbsente&&<FormularAbsente zi={null} lot={cerereAbsente.lot} date={date} absente={cerereAbsente.date} angajatImplicit={cerereAbsente.lot[0]?.angajat_id||''} ocupat={ocupat} eroare={eroare} inchide={()=>{setCerereAbsente(null);setEroare('');}} salveaza={salveazaAbsentePlan}/>}
+        {mod==='grila'&&(()=>{
+            // F07-T42 (D097): legenda culorilor pentru programele folosite in luna afisata.
+            const folosite=[...new Set((plan?.pozitii??[]).filter(x=>x.activ).map(x=>x.schimb_id))].map(id=>schimburi.find(s=>s.id===id)).filter((s):s is datebaza.Schimb=>Boolean(s)).sort((a,b)=>a.cod.localeCompare(b.cod));
+            return folosite.length>0&&<p className="legenda-programe" aria-label={t('planificare.legenda_programe')}><strong>{t('planificare.legenda_programe')}:</strong>{folosite.map(s=><span key={s.id} title={s.denumire[i18n.language]||s.denumire.ro}><i className="mostra-program" style={{background:s.culoare_afisata}} aria-hidden="true"/>{s.cod}</span>)}</p>;
+        })()}
+
 
         {incalcariReguli.length > 0 && (
             <details className="alerta-reguli-planificare" role="alert" open>
@@ -547,9 +584,9 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
         )}
 
         {randActiv&&dataActiva&&<div className="inspectie-celula" role="region" aria-label={t('planificare.inspectie_titlu')}>
-            <div className="detalii-celula-activa">
+            <div className="detalii-celula-activa"><SelectieRezumat persoane={randuri.slice(inceputRand,sfarsitRand+1)} deLa={zile[inceputZi]} panaLa={zile[sfarsitZi]} inline/>
                 <strong>{numeAngajatFaraPrefix(randActiv)}</strong>
-                <span>{dataActiva}{sarbatori.get(dataActiva)?` · ${sarbatori.get(dataActiva)}`:''}</span>
+                <span>{dataAfisata(dataActiva)}{sarbatori.get(dataActiva)?` · ${sarbatori.get(dataActiva)}`:''}</span>
                 {absentaActiva&&<span className="eticheta-contract">{absentaActiva.cod} ({t(`absente.${absentaActiva.cod}`)||absentaActiva.cod})</span>}
                 {schimbActiv&&<span className="eticheta-intrare">{schimbActiv.cod} ({schimbActiv.denumire[i18n.language]||schimbActiv.denumire.ro}) · {t(`planificare.stare_${pozitieActiva?.stare||'NEPUBLICATA'}`)}</span>}
                 {!schimbActiv&&!absentaActiva&&<span className="text-discret">{t('pontaj.inspectie_gol')}</span>}
@@ -619,7 +656,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                                                 absenta ? `${t('absente.celula_protejata')}: ${absenta.cod}` : '',
                                                 ...(avertismenteCelula ? avertismenteCelula.map(x => `⚠️ ${x.mesaj}`) : [])
                                             ].filter(Boolean).join(' · ')}
-                                            onFocus={()=>setSelectie({inceput:{rand:r,zi:z},sfarsit:{rand:r,zi:z}})}
+                                            onFocus={()=>{if(!ignoraFocusGrila.current)setSelectie({inceput:{rand:r,zi:z},sfarsit:{rand:r,zi:z}});}}
                                             onMouseDown={e=>{if(e.shiftKey){e.preventDefault();focalizeaza({rand:r,zi:z},true);}}}
                                             onMouseEnter={e=>{if(e.buttons===1&&!ocupat)setSelectie(s=>({...s,sfarsit:{rand:r,zi:z}}));}}
                                             onKeyDown={e=>taste(e,r,z)}/>

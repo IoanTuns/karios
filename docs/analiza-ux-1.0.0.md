@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+Lotul 3: [F16-T53, 1.0.4](rezultate-F16-T53.md) face Planificarea compactă și corectează pierderea selecției la Shift+Săgeată. Perioada/salvarea/publicarea și domeniul operației rămân vizibile. UX100-03–10 nu sunt marcate integral ca rezolvate de acest lot.
+
 Lotul 2: [F16-T52, 1.0.3](rezultate-F16-T52.md) clarifică filtrele între vederile Absențelor și domeniul criteriilor regulilor. Nu rezolvă integral UX100-03–10 (perioade între toate ecranele, sincronizare, corecturi și învățare), care rămân deschise.
 
 - [x] UX100-01: domeniul existent al publicării este explicit înainte de previzualizare și în confirmare, cu perioadă/secțiune și persoane ascunse; F16-T51, 1.0.1.

@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.4 - 2026-11-13
+
+F16-T53. Planificarea folosește spațiul ferestrei pentru grila lunară: perioadă/salvare/publicare vizibile, filtre și editarea selecției în panouri retractabile, rezumat al filtrelor active și comenzi Mai multe grupate. Antetul și numele rămân fixe la derularea în grilă. Densitatea normală elimină spațiile verticale inutile fără micșorarea fonturilor. Shift+Săgeată păstrează selecția extinsă când se mută focusul. Manual ediția 1.78; fără modificări de calcul, rapoarte sau bază de date.
+
 ## 1.0.3 - 2026-11-13
 
 F16-T52. Filtrele din Concedii și absențe au domeniu local explicit: evidența Pe zile/Pe cereri are filtre, rezumat și resetare proprii; Sumarul anual are selector separat de persoană, iar Gantt-ul explică filtrele locale și permite resetarea lor fără schimbarea scării. Căutarea sau aprobarea din evidență nu schimbă soldurile anuale. În Configurare pontaj, criteriile profesionale apar drept „Cui se aplică regula”, cu domeniu, numărul persoanelor corespunzătoare și explicația extinderii la eliminarea criteriilor. Fără schimbări de calcul, rapoarte sau bază de date. Texte ro/en și manual ediția 1.77.

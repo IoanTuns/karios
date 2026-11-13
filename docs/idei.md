@@ -6,6 +6,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I139 | 2026-11-13 | Lotul 3: Planificare compactă cu minimum cinci persoane vizibile, panouri pentru filtre/editare, meniu grupat și grilă cu derulare internă; corectarea selecției Shift+Săgeată găsită în proba de tastatură. | Utilizator, Codex | transformată | [F16-T53, 1.0.4](rezultate-F16-T53.md); D111 propusă. |
 | I138 | 2026-11-13 | Lotul 2: filtre locale explicite pentru evidența Absențelor, selector independent în Sumar, domeniu/resetare în Gantt și prezentarea criteriilor drept „Cui se aplică regula”, fără schimbări de calcul. | Utilizator, Codex | transformată | [F16-T52, 1.0.3](rezultate-F16-T52.md); D110 propusă. |
 | I137 | 2026-11-13 | Primul lot comun analizelor: persoane ascunse explicite la atribuirea în lot, domeniul întregii secțiuni la publicare și efectul întregii luni la închidere. | Utilizator, Codex | transformată | [F16-T51 gata, 1.0.1](rezultate-F16-T51.md); restul recomandărilor I134–I136 rămân deschise. |
 | I136 | 2026-11-13 | Contract clar pentru meniuri și filtre: selecție ascunsă explicită în Angajați, domeniu declarat pe vederile Absențelor, criterii ale regulilor separate de filtre vizuale, căutare și resetare consecvente; navigare Setări și meniuri secundare simplificate. | Codex | nouă | [F16-T50: audit pe 14 ecrane](analiza-meniuri-filtre-1.0.0.md); recomandările rămân propuneri. |
