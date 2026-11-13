@@ -151,6 +151,8 @@ Documentul atașat poate fi previzualizat sau descărcat. Sumarul anual prezint�
 
 ## 7. Pontaj: completează și salvează luna
 
+În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.
+
 În **Setări → Schimburi**, lista, filtrele și adăugarea unui schimb apar înaintea zonei **Administrare: clasificări și programe inițiale**. Deschide această zonă pentru categorii, tipuri, regimuri și precompletare; comenzile ei modifică definițiile, separat de filtrele listei.
 
 ### Completează un program

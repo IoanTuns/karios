@@ -1712,3 +1712,7 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
 .grila-pontaj.cu-cod-program td.col-zi { position:relative; }
 .grila-pontaj.cu-cod-program td.col-zi input { width:75px; min-height:52px; padding-bottom:19px; }
 .cod-program-celula { position:absolute; bottom:3px; left:2px; right:2px; font-size:12px; line-height:15px; text-align:center; color:var(--grila-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none; }
+
+.filtre-raport fieldset.grup-parametri-raport { flex-basis:100%; min-width:0; padding:10px; border:1px solid var(--linie); border-radius:6px; gap:10px; }
+.grup-parametri-raport legend { color:var(--text); font-weight:600; padding:0 5px; }
+.grup-parametri-raport .filtre-profesionale-groupe { flex-basis:100%; }

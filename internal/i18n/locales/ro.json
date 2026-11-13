@@ -1,4 +1,7 @@
 {
+  "rapoarte.grup_model": "Model și limbă",
+  "rapoarte.grup_date": "Date și persoane",
+  "rapoarte.grup_paginare": "Paginare",
   "schimburi.administrare": "Administrare: clasificări și programe inițiale",
   "schimburi.administrare_indiciu": "Aceste comenzi modifică definițiile programelor. Filtrele de deasupra restrâng numai lista afișată.",
   "schimburi.programe_initiale": "Adaugă programele inițiale",

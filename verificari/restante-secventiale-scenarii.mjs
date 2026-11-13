@@ -17,4 +17,17 @@ export async function verificaRestante({evalueaza,asteapta,apasa,completeaza,cat
  assert.equal(await evalueaza(`document.querySelector(${JSON.stringify('select[aria-label="'+t('schimburi.categorie')+'"]')}).value`),'CUSTOM');
  assert.equal(await evalueaza('document.documentElement.scrollWidth>innerWidth'),false);
  if(pasi<2)return;
+ await apasa(t('ui.rapoarte'));await asteapta(()=>evalueaza("Boolean(document.querySelector('[data-grup-raport=date] select'))"),'Grupuri rapoarte lipsa');
+ assert.equal(await evalueaza("document.querySelectorAll('[data-grup-raport]').length"),3);
+ assert(await evalueaza("document.querySelector('[data-grup-raport=date] .filtre-profesionale-groupe')!==null"));
+ await evalueaza("window.__rapoarteGrupate=[];const apiRaport=window.go.main.App,pregatesteVechi=apiRaport.PregatesteRaport;apiRaport.PregatesteRaport=async c=>{window.__rapoarteGrupate.push(c);return pregatesteVechi(c)}");
+ await completeaza('select[name=model_raport]','raport-pontaj');await completeaza('input[name=an_raport]','2027');await completeaza('select[name=luna_raport]','11');await completeaza('select[name=limba_raport]',limba);
+ await apasa(t('rapoarte.genereaza'));await asteapta(()=>evalueaza("Boolean(document.querySelector('.editor-copie-raport'))"),'Raport lipsa');
+ assert.equal(await evalueaza('window.__rapoarteGrupate.at(-1).an'),2027);assert.equal(await evalueaza('window.__rapoarteGrupate.at(-1).luna'),11);assert.equal(await evalueaza('window.__rapoarteGrupate.at(-1).limba'),limba);
+ await evalueaza("document.querySelector('.editor-copie-raport').open=true");await completeaza('textarea[name=copie_titlu]','Titlu demo corectat');
+ assert(await evalueaza("[...document.querySelectorAll('[data-grup-raport] select')].every(s=>s.matches(':disabled'))"),'Parametri activi cu copie editata');
+ await apasa(t('rapoarte.renunta_copie'));
+ assert.equal(await evalueaza('document.documentElement.scrollWidth>innerWidth'),false);
+ if(pasi<3)return;
+
 }

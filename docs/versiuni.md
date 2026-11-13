@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.10 - 2026-11-13
+
+F16-T60. Generarea rapoartelor grupează separat Model și limbă, Date și persoane (inclusiv criteriile profesionale) și Paginare. Se păstrează parametrii, blocarea copiei editate și documentele/orele generate. Manual ediția 1.84, ro/en.
+
 ## 1.0.9 - 2026-11-13
 
 F16-T59. Schimburi afișează lista și filtrele înaintea administrării. Clasificările și precompletarea sunt separate într-o zonă expandabilă, cu explicația operațiilor de scriere. Handler-ele, filtrele și datele sunt păstrate. Manual ediția 1.83, ro/en.
