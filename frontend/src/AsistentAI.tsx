@@ -452,7 +452,7 @@ export function AsistentAI({
                                     return (
                                         <div key={p.id} className={`card-propunere ${esteAplicata ? 'aplicata' : ''}`}>
                                             <div className="antet-propunere">
-                                                <span className="simbol-actiune">⚡</span>
+                                                <span className="simbol-actiune" aria-hidden="true">⚡</span>
                                                 <strong>{p.descriere}</strong>
                                             </div>
                                             {m.reaplicari?.[p.id] && !esteAplicata && <p className="reaplicare-propunere">↻ {t('ai.deja_aplicata_reaplica')}</p>}

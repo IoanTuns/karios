@@ -620,9 +620,9 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                             let totalTure=0;
                             return <tr key={a.id}>
                                 <th scope="row" className="fix-nume">
-                                    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'4px'}}>
+                                    <div className="identitate-planificare">
                                         <strong>{numeAngajatFaraPrefix(a)}</strong>
-                                        <button type="button" className="buton-sumar-angajat" title={t('planificare.deschide_sumar')} onClick={()=>setDialogSumar(a)}>📋</button>
+                                        <button type="button" className="buton-sumar-angajat" aria-label={t('planificare.deschide_sumar')} title={t('planificare.deschide_sumar')} onClick={()=>setDialogSumar(a)}>📋</button>
                                     </div>
                                     {!a.activ&&<small>{t('ui.inactiv')}</small>}
                                     {a.categorie_program_id&&<small className="categorie-angajat">{date.categorii_program?.find(c=>c.id===a.categorie_program_id)?.denumire[i18n.language]||date.categorii_program?.find(c=>c.id===a.categorie_program_id)?.denumire.ro}</small>}

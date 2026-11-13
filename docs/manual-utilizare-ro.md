@@ -59,6 +59,7 @@ Destinațiile Setărilor apar o singură dată în navigarea secundară de sub t
 - **Căutarea și filtrele** restrâng persoanele afișate. Dacă lipsește un angajat, golește mai întâi căutarea și filtrele.
 - **Tema** poate urma inițial Windows. După ce alegi manual tema luminoasă sau întunecată, alegerea este păstrată.
 - **Zoomul grilei** schimbă densitatea afișării, fără să schimbe datele.
+- **Zoomul interfeței** din antet mărește textele, comenzile și dialogurile: butoanele −/+, Ctrl+−/Ctrl++ și Ctrl+0 pentru 100%. Este separat de scalarea Windows. La mărire pot rămâne mai puține rânduri vizibile; folosește derularea, o densitate potrivită și plierea barei laterale. Meniurile și corpul dialogurilor pot derula pentru acces la comenzile de la sfârșit. **Tab/Shift+Tab** mută focusul; conturul arată comanda curentă, iar **Escape** închide meniul sau dialogul când nu este o operație în curs.
 - **Salvează** confirmă modificările formularului sau ale schiței. Schimbarea unui câmp nu înseamnă întotdeauna salvare.
 - **Anulează pasul / Refă pasul** privesc modificările din sesiunea ecranului. Nu înlocuiesc restaurarea unui backup sau anularea unei operații AI salvate.
 

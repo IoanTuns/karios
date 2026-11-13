@@ -1688,3 +1688,19 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
 .rezumat-filtre-afisare { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:4px 0; color:var(--discret); font-size:12px; flex-shrink:0; }
 .rezumat-filtre-afisare p { margin:0; overflow-wrap:anywhere; }
 .continut-pontaj .lista-mai-multe { left:auto; right:0; width:320px; overflow-x:hidden; box-sizing:border-box; max-height:calc(50vh / var(--zoom-interfata, 1)); overflow:auto; max-width:calc(100vw - 24px); }
+
+/* F16-T56: informatii operationale lizibile si comenzi mici in tema curenta. */
+:focus-visible { outline-color:var(--verde); }
+.legatura { display:inline-flex; align-items:center; font-size:12px; min-height:24px; }
+.legenda-grila, .modul-planificare .legenda-programe, .plan-domeniu-publicare,
+.plan-rezumat-filtre, .stare-modificari, .perioada-context, .indiciu-grila { font-size:12px; }
+.buton-sumar-angajat { min-width:24px; min-height:24px; font-size:12px; background:var(--cip-fond); color:var(--cip-text); border-color:var(--cip-contur); }
+.buton-sumar-angajat:hover { background:var(--subnav-selectat-fond); border-color:var(--verde); }
+.buton-pliere-sidebar:hover { background:var(--subnav-selectat-fond); color:var(--text); }
+[data-theme="dark"] .navigare.navigare-setari { color:var(--setari-text); }
+[data-theme="dark"] .navigare.navigare-setari:hover,
+[data-theme="dark"] .navigare.navigare-setari.selectat { color:var(--subnav-selectat-text); background:var(--subnav-selectat-fond); }
+
+.identitate-planificare { position:relative; padding-right:28px; }
+.identitate-planificare .buton-sumar-angajat { position:absolute; right:0; top:0; margin:0; }
+.grila-planificare .categorie-angajat { padding-right:28px; }

@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+Lotul 6, F16-T56: [meniuri/dialoguri la densitate emulată și zoom, cu focus vizibil](rezultate-F16-T56.md). Descoperirea comenzilor și folosirea la DPI Windows real se verifică separat prin [F16-T57](proba-lizibilitate-operator.md); nu sunt declarate validate de probele automate.
+
 - [x] Lotul 5, F16-T55, 1.0.6: navigare secundară unică în Setări; Mai multe din Pontaj grupat și cu derulare/tastatură; valori active vizibile și resetare completă locală în Pontaj/Angajați/Rapoarte/Schimburi/Categorii/Jurnal. Perioada și parametrii raportului se păstrează; Jurnalul păstrează luna explicit. Căutarea din Planificare ignoră diacriticele, iar sumarul are stare goală fără persoane ascunse. [Rezultate și limite](rezultate-F16-T55.md).
 
 Lotul 4, 1.0.5: [luna comună și navigarea din verificări](rezultate-F16-T54.md). Evidența Absențelor primește un filtru lunar local, separat de Sumar/Gantt; resetarea lui păstrează anul. Simplificarea generală a Setărilor, resetarea și căutarea uniforme rămân în lotul 5.

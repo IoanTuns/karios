@@ -1,5 +1,7 @@
 # Documentația Pontix
 
+Lotul 6, partea automată: [lizibilitate și scalare, 1.0.7](rezultate-F16-T56.md). [Fișa pentru DPI Windows și operator](proba-lizibilitate-operator.md) rămâne de completat în F16-T57.
+
 Lotul 5 din analize: [meniuri și filtre consecvente, 1.0.6](rezultate-F16-T55.md).
 
 Lotul 4 din analize: [continuitate lunară și corecturi din verificări, 1.0.5](rezultate-F16-T54.md).
