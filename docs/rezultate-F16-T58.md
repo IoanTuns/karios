@@ -34,3 +34,5 @@ Acestea sunt probe ale interfeței și contractelor puntii, nu comparații ale u
 Go stabil verificat la go.dev: 1.27.4. `npm outdated`: fără actualizări. `go list -m -u all`, filtrat după cerințele din go.mod: fără actualizări declarate. Fără dependențe noi sau actualizări în acest task.
 
 Pas următor: proba operatorului pentru diferențierea programelor cu aceleași ore; F16-T57 rămâne de făcut. Restanțele Schimburi/Rapoarte/previzualizare AI sunt independente și nu au fost incluse. Fără push, merge sau publicare.
+
+Build desktop complet din commitul local `ec0f90e`, prin `build.ps1` și CLI Wails 2.17.1 exact, prin funcție temporară cu `go run`, fără instalare globală. Pachet: `build/bin/pontix-1.0.8-20261113-164935-fb8d79e428214ab89eda710cdd21dd04.zip`. Directorul cu același nume conține executabilul și manualele MD/HTML/PDF 1.0.8, ediția 1.82. Scriptul a verificat proprietățile produsului, versiunea/commitul manualelor și sumele fișierelor. Manifest complet, arbore Git curat după build; pachet local pentru probă.
