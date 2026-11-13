@@ -1,4 +1,11 @@
 {
+  "selector_angajat.indiciu": "Name or number",
+  "selector_angajat.cauta": "Find employee by name or number",
+  "selector_angajat.goleste": "Clear search",
+  "selector_angajat.selectat": "Selected employee",
+  "selector_angajat.rezultate": "Employees found: {{numar}}. Choose an employee from the list.",
+  "selector_angajat.nimic": "No employees match this search.",
+  "selector_angajat.pastrat": "The selected employee is kept until you choose another option.",
   "rapoarte.grup_model": "Template and language",
   "rapoarte.grup_date": "Data and employees",
   "rapoarte.grup_paginare": "Pagination",

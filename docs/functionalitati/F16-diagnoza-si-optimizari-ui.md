@@ -10,6 +10,7 @@ Sistem integrat de diagnoză locală, captare robustă a erorilor pe frontend ș
 
 | ID | Task | Responsabil | Stare | Legături | Note |
 | --- | --- | --- | --- | --- | --- |
+| F16-T63 | Căutare în selectorul Angajat din evidența Absențelor | Codex | gata | Cerere utilizator 2026-11-13 | Ramura F16-T63-cautare-angajati-absente. Căutare după nume/marcă fără diacritice, alegere explicită și păstrarea persoanei selectate. După acest pas se reiau F16-T61/T62. Captura cu date reale nu se copiază în repo. |
 | F16-T62 | Corecturi la persoana și ziua afectate după anulări | Codex | de făcut | F16-T49, D116 propusă | Autorizat împreună cu F16-T59/T60/T61, de executat secvențial după acestea. Proba umană F16-T57 rămâne separată. |
 | F16-T61 | Domeniul aplicării și filtrele previzualizării AI | Codex | de făcut | F16-T50, D116 propusă | Autorizat, după Rapoarte. Clarificare fără schimbarea persoanelor/rândurilor aplicate sau exportate. |
 | F16-T60 | Gruparea parametrilor de generare a rapoartelor | Codex | gata | F16-T50, D116 propusă | Autorizat, după Schimburi. Numărul de ore și documentele generate rămân conform formatelor existente. |

@@ -1716,3 +1716,10 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
 .filtre-raport fieldset.grup-parametri-raport { flex-basis:100%; min-width:0; padding:10px; border:1px solid var(--linie); border-radius:6px; gap:10px; }
 .grup-parametri-raport legend { color:var(--text); font-weight:600; padding:0 5px; }
 .grup-parametri-raport .filtre-profesionale-groupe { flex-basis:100%; }
+
+.selector-angajat-cautabil { display:grid; gap:5px; min-width:220px; max-width:360px; flex:1 1 260px; align-self:end; }
+.selector-angajat-cautabil > label, .selector-angajat-cautabil > small { font-size:12px; color:var(--discret); }
+.cautare-selector-angajat { display:flex; gap:6px; align-items:center; }
+.cautare-selector-angajat input { min-width:0; width:100%; }
+.cautare-selector-angajat .legatura { flex-shrink:0; }
+.selector-angajat-cautabil select { min-width:0; width:100%; }

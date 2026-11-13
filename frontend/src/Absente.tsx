@@ -1,3 +1,4 @@
+import {SelectorAngajatCautabil} from './SelectorAngajatCautabil';
 import {FormularCategorieAbsenta} from './CategoriiAbsente';
 import {ComparatieAbsente} from './ComparatieAbsente';
 import {PrevizualizeazaEfecteAbsente} from '../wailsjs/go/main/App';
@@ -45,6 +46,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
     const [an, setAn] = useState(filtruInitial?.an ?? new Date().getFullYear());
     const [anText, setAnText] = useState(String(an));
     const [dateAbsente, setDateAbsente] = useState<datebaza.AbsenteAn | null>(null);
+    const [cautareAngajat,setCautareAngajat]=useState('');
     const [angajat, setAngajat] = useState(filtruInitial?.angajatId ?? '');
     const [angajatSumar, setAngajatSumar] = useState(filtruInitial?.angajatId ?? '');
     const [categorie, setCategorie] = useState('');
@@ -83,7 +85,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
         if (!filtruInitial) return;
         setAn(filtruInitial.an);
         setAnText(String(filtruInitial.an));
-        setAngajat(filtruInitial.angajatId);
+        setAngajat(filtruInitial.angajatId);setCautareAngajat('');
         setAngajatSumar(filtruInitial.angajatId);
         setLunaEvidenta(filtruInitial.luna??0);setFiltruAprobare(filtruInitial.aprobare??'');
         setSelectate(new Set());
@@ -224,12 +226,12 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
             {(sectiuneActiva === 'toate' || sectiuneActiva === 'zile') && <>
             <h2>{t('absente.evidenta')}</h2>
             <p className="nota-calendar">{t('filtre_absente.evidenta_indiciu')}</p>
-            <div className="unelte filtre-absente" role="group" aria-label={t('filtre_absente.evidenta_titlu')}><label>{t('ui.angajat')}<select aria-label={t('ui.angajat')} name="angajat_evidenta" value={angajat} disabled={ocupat} onChange={e => schimbaFiltru(() => setAngajat(e.target.value))}><option value="">{t('absente.toti_angajatii')}</option>{date.angajati.map(a => <option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>)}</select></label>
+            <div className="unelte filtre-absente" role="group" aria-label={t('filtre_absente.evidenta_titlu')}><SelectorAngajatCautabil angajati={date.angajati} valoare={angajat} schimba={id=>schimbaFiltru(()=>setAngajat(id))} cautare={cautareAngajat} schimbaCautare={setCautareAngajat} nume="angajat_evidenta" disabled={ocupat}/>
                 <label>{t('pontaj.luna')}<select name="luna_evidenta" value={lunaEvidenta} disabled={ocupat} onChange={e=>schimbaFiltru(()=>setLunaEvidenta(Number(e.target.value)))}><option value={0}>{t('continuitate.tot_anul')}</option>{Array.from({length:12},(_,i)=><option key={i} value={i+1}>{t('rapoarte.luna_'+String(i+1).padStart(2,'0'))}</option>)}</select></label>
                 <label>{t('absente.categorie')}<select aria-label={t('absente.categorie')} disabled={ocupat} name="categorie_evidenta" value={categorie} onChange={e => schimbaFiltru(() => setCategorie(e.target.value))}><option value="">{t('absente.toate_categoriile')}</option>{categorii.map(c => <option key={c} value={c}>{numeCategorie(c)}</option>)}</select></label>
                 <label>{t('absente.aprobare')}<select aria-label={t('absente.aprobare')} disabled={ocupat} name="aprobare_evidenta" value={filtruAprobare} onChange={e => schimbaFiltru(() => setFiltruAprobare(e.target.value))}><option value="">{t('absente.toate_starile')}</option>{stariAprobare.map(s => <option key={s} value={s}>{t(`absente.aprobare_${s}`)}</option>)}</select></label>
                 <label>{t('absente.cauta')}<input name="cautare_absente" aria-label={t('absente.cauta')} placeholder={t('absente.cauta_indiciu')} disabled={ocupat} value={cautareAbsente} onChange={e => schimbaFiltru(() => setCautareAbsente(e.target.value))}/></label>
-                <button type="button" className="buton secundar" disabled={ocupat} onClick={()=>schimbaFiltru(()=>{setAngajat('');setCategorie('');setFiltruAprobare('');setCautareAbsente('');setStareLista('ACTIVE');setLunaEvidenta(0);})}>{t('filtre_absente.reseteaza_evidenta')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={()=>schimbaFiltru(()=>{setAngajat('');setCautareAngajat('');setCategorie('');setFiltruAprobare('');setCautareAbsente('');setStareLista('ACTIVE');setLunaEvidenta(0);})}>{t('filtre_absente.reseteaza_evidenta')}</button>
                 <button className="legatura" disabled={ocupat} onClick={() => setReincarcare(x => x + 1)}>{t('absente.reincarca')}</button></div>
             <p className="nota-calendar" role="status" data-filtre-evidenta>{t('filtre_absente.evidenta_rezumat',{an,luna:lunaEvidenta?t('rapoarte.luna_'+String(lunaEvidenta).padStart(2,'0')):t('continuitate.tot_anul'),angajat:angajat?numeAngajat(date.angajati.find(a=>a.id===angajat)):t('absente.toti_angajatii'),categorie:categorie?numeCategorie(categorie):t('absente.toate_categoriile'),aprobare:filtruAprobare?t('absente.aprobare_'+filtruAprobare):t('absente.toate_starile'),stare:t('ui.filtru_stare_'+stareLista),cautare:cautareAbsente||t('filtre_absente.fara_cautare'),numar:vizibile.length})}</p>
             <div className="unelte-calendar">

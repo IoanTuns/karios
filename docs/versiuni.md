@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.11 - 2026-11-13
+
+F16-T63. Selectorul Angajat din evidența Absențelor are căutare după nume/marcă fără diacritice, cu termeni în orice ordine. Tastarea restrânge opțiunile, alegerea rămâne explicită; persoana selectată se păstrează chiar fără potrivire. Număr de rezultate, golire/Escape și resetare locală. Manual ediția 1.85, ro/en; fără modificări ale datelor/calculului.
+
 ## 1.0.10 - 2026-11-13
 
 F16-T60. Generarea rapoartelor grupează separat Model și limbă, Date și persoane (inclusiv criteriile profesionale) și Paginare. Se păstrează parametrii, blocarea copiei editate și documentele/orele generate. Manual ediția 1.84, ro/en.
