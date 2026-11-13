@@ -28,7 +28,9 @@ Primele rulări au ajuns la formularul corect, dar selectorul probei căuta un a
 
 Verificări finale: `gofmt -l -w .`, `go vet ./...` și `go test ./...` trecute. `npm test -- --run`: 56 trecute, unul sărit. `npm run build`: trecut; rămân avertismentele existente despre module Node externalizate în dependența PDF și pachete mari. Edge: continuitate ro/en-dark, Planificare compactă și Pontaj–Absențe trecute pe buildul final; UX30 trecut în timpul implementării. Captura corecturii în Pontaj inspectată la 1024×640. Focusul revine pe banda de reverificare sau pe Mai multe după închiderea dialogului, dacă nu este deschis alt formular.
 
-Artefacte locale în `build/bin/`: `verificare-ui-2026-11-13T13-52-14-243Z` (continuitate ro), `verificare-ui-2026-11-13T13-52-14-252Z` (en/dark), `verificare-ui-2026-11-13T13-52-10-086Z` (Planificare compactă), `verificare-ui-2026-11-13T13-52-12-217Z` (Pontaj–Absențe), `verificare-ui-2026-11-13T13-42-16-999Z` (UX30). Probele UI simulează puntea; backendul este verificat separat de testele Go. Buildul desktop complet se consemnează după generare.
+Artefacte locale în `build/bin/`: `verificare-ui-2026-11-13T13-52-14-243Z` (continuitate ro), `verificare-ui-2026-11-13T13-52-14-252Z` (en/dark), `verificare-ui-2026-11-13T13-52-10-086Z` (Planificare compactă), `verificare-ui-2026-11-13T13-52-12-217Z` (Pontaj–Absențe), `verificare-ui-2026-11-13T13-42-16-999Z` (UX30). Probele UI simulează puntea; backendul este verificat separat de testele Go. Inspectate capturile Pontaj ro și Absențe en/dark la 1024×640.
+
+Build desktop complet prin `build.ps1`, din commitul local `6ec7f2f`, Wails CLI 2.17.1 prin funcție PowerShell temporară cu `go run`, fără instalare globală. Pachet: `build/bin/pontix-1.0.5-20261113-155324-c767b4bcbed94e7381b748c95391833f.zip`. Directorul cu același nume conține `pontix.exe` și manualele MD/HTML/PDF 1.0.5, ediția 1.79. Scriptul a verificat proprietățile Windows ale executabilului, versiunea/commitul manualelor și sumele fișierelor; manifestul este complet. Arborele Git a rămas curat după build. Pachet local pentru probă, fără publicare.
 
 ## Dependențe și limite
 
