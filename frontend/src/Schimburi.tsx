@@ -49,18 +49,9 @@ export function Schimburi({date,onDate,codInitial=''}:{date:datebaza.Date;onDate
     const filtrate = lista.filter(s => corespundeStare(s.activ,stareLista) && (!categorie || (s.categorie || 'CUSTOM') === categorie) && (!regim || (s.regim_id || s.regim) === regim));
 
     return <section className="schimburi"><details className="detalii-configurare"><summary>{t('ui28.program_explica')}</summary><p>{t('ui28.program_indiciu')}</p><button type="button" className="legatura" onClick={()=>window.dispatchEvent(new CustomEvent('pontix-ajutor-contextual',{detail:'schimburi'}))}>{t('ajutor.buton')}</button></details>
- <EditorNomenclator tip="categorii" lista={categorii} onDate={onDate}/>
- <EditorNomenclator tip="tipuri_program" lista={tipuri} onDate={onDate}/>
- <EditorNomenclator tip="regimuri_program" lista={regimuri} onDate={onDate}/>
         <div className="unelte-calendar"><FiltruStare nume="schimburi" valoare={stareLista} schimba={setStareLista} disabled={ocupat}/><p className="nota-calendar">{t('schimburi.indiciu')}</p>
             <div className="actiuni-calendar">
-                <select aria-label={t('schimburi.categorie_precompletare')} value={categoriePrecompletare} disabled={ocupat || incarcare} onChange={e => setCategoriePrecompletare(e.target.value)}>
-                    <option value="LAB">{numeCategorie('LAB')}</option>
-                </select>
-                <button className="buton secundar" disabled={ocupat || incarcare || !categorii.some(c=>c.id==='LAB'&&c.activ)} onClick={() => executa(() => CompleteazaSchimburiInitiale(categoriePrecompletare), true)}>{t('schimburi.completeaza_initiale')}</button>
                 <button className="buton primar" disabled={ocupat || incarcare} onClick={() => { setEroare(''); setEditare(new datebaza.Schimb({id: '', cod: '', denumire: {ro: '', en: ''}, ora_start: -1, durata_minute: 0, pauza_minute: 0, tip: 'NORMAL', regim: 'LUCRATOARE', tip_id:'NORMAL',regim_id:'LUCRATOARE', categorie: 'CUSTOM', activ: true, culoare: '', culoare_afisata: ''})); }}>{t('schimburi.adauga')}</button></div></div>
-        <p className="nota-calendar">{t('schimburi.sursa_initiale')}</p>
-        <p className="nota-calendar">{t('schimburi.intrare_indiciu')}</p>
         <div className="unelte">
             <label>{t('schimburi.categorie')} <select aria-label={t('schimburi.categorie')} value={categorie} disabled={ocupat} onChange={e => setCategorie(e.target.value)}><option value="">{t('schimburi.toate_categoriile')}</option>{categorii.map(c => <option key={c.id} value={c.id}>{numeCategorie(c.id)}{!c.activ?` (${t('ui.inactiv')})`:''}</option>)}</select></label>
             <label>{t('schimburi.regim')} <select aria-label={t('schimburi.regim')} value={regim} disabled={ocupat} onChange={e => setRegim(e.target.value)}><option value="">{t('schimburi.toate_regimurile')}</option>{regimuri.map(r => <option key={r.id} value={r.id}>{r.denumire[i18n.language]||r.denumire.ro}</option>)}</select></label>
@@ -80,6 +71,19 @@ export function Schimburi({date,onDate,codInitial=''}:{date:datebaza.Date;onDate
                     <button className="legatura discreta" disabled={ocupat} onClick={() => executa(() => SchimbaActivSchimb(s.id, !s.activ))}>{t(s.activ ? 'ui.dezactiveaza' : 'ui.reactiveaza')}</button><ButonStergereAdmin tip="schimburi" id={s.id} revizie={s.revizie} activ={s.activ} nume={s.cod} disabled={ocupat||!!editare} onOcupat={setOcupat} onSters={async d=>{onDate(d);await executa(ListaSchimburi);}}/></div></td></tr>)}
         </tbody></table>{filtrate.length === 0 && <p className="fara-rezultate">{t('schimburi.gol')}</p>}</div>}
         {!incarcare && eroare && !editare && <button className="buton secundar" disabled={ocupat} onClick={() => executa(ListaSchimburi)}>{t('ui.reincearca')}</button>}
+        <details className="administrare-schimburi" data-administrare-schimburi><summary>{t('schimburi.administrare')}</summary>
+            <p>{t('schimburi.administrare_indiciu')}</p>
+            <section className="precompletare-schimburi"><h3>{t('schimburi.programe_initiale')}</h3><div className="unelte">                <select aria-label={t('schimburi.categorie_precompletare')} value={categoriePrecompletare} disabled={ocupat || incarcare} onChange={e => setCategoriePrecompletare(e.target.value)}>
+                    <option value="LAB">{numeCategorie('LAB')}</option>
+                </select>
+                <button className="buton secundar" disabled={ocupat || incarcare || !categorii.some(c=>c.id==='LAB'&&c.activ)} onClick={() => executa(() => CompleteazaSchimburiInitiale(categoriePrecompletare), true)}>{t('schimburi.completeaza_initiale')}</button>
+</div>        <p className="nota-calendar">{t('schimburi.sursa_initiale')}</p>
+        <p className="nota-calendar">{t('schimburi.intrare_indiciu')}</p>
+</section>
+ <EditorNomenclator tip="categorii" lista={categorii} onDate={onDate}/>
+ <EditorNomenclator tip="tipuri_program" lista={tipuri} onDate={onDate}/>
+ <EditorNomenclator tip="regimuri_program" lista={regimuri} onDate={onDate}/>
+        </details>
         {editare && <FormularSchimb tipuri={tipuri} regimuri={regimuri} categorii={categorii} schimb={editare} ocupat={ocupat} eroare={eroare} inchide={() => { setEditare(null); setEroare(''); }} salveaza={s => executa(() => SalveazaSchimb(s))}/>}
     </section>;
 }

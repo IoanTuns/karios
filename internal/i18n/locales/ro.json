@@ -1,4 +1,7 @@
 {
+  "schimburi.administrare": "Administrare: clasificări și programe inițiale",
+  "schimburi.administrare_indiciu": "Aceste comenzi modifică definițiile programelor. Filtrele de deasupra restrâng numai lista afișată.",
+  "schimburi.programe_initiale": "Adaugă programele inițiale",
   "pontaj.afisare_celule": "Afișarea celulelor",
   "pontaj.afisare_ore": "Ore",
   "pontaj.afisare_ore_cod": "Ore și cod program",

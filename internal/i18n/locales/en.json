@@ -1,4 +1,7 @@
 {
+  "schimburi.administrare": "Administration: classifications and initial schedules",
+  "schimburi.administrare_indiciu": "These commands change schedule definitions. The filters above only narrow the displayed list.",
+  "schimburi.programe_initiale": "Add initial schedules",
   "pontaj.afisare_celule": "Cell display",
   "pontaj.afisare_ore": "Hours",
   "pontaj.afisare_ore_cod": "Hours and schedule code",

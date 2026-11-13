@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.9 - 2026-11-13
+
+F16-T59. Schimburi afișează lista și filtrele înaintea administrării. Clasificările și precompletarea sunt separate într-o zonă expandabilă, cu explicația operațiilor de scriere. Handler-ele, filtrele și datele sunt păstrate. Manual ediția 1.83, ro/en.
+
 ## 1.0.8 - 2026-11-13
 
 F16-T58, UX100-05. Pontaj → Mai multe → Afișare permite Ore sau Ore și cod program, cu preferință locală și implicit numeric. În modul opțional, orele rămân în câmp, iar codurile configurate apar dedesubt; orele manuale și absențele nu primesc coduri inventate. Rapoartele, exporturile, totalurile, copierea și datele salvate nu folosesc preferința de afișare. Texte ro/en, manual ediția 1.82. Fără schimbări de calcul, conținut al rapoartelor sau bază de date.

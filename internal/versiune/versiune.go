@@ -3,7 +3,7 @@
 package versiune
 
 // Aplicatie este versiunea aplicației, în format MAJOR.MINOR.PATCH.
-const Aplicatie = "1.0.8"
+const Aplicatie = "1.0.9"
 
 // Commit este commit-ul din care s-a construit .exe; se completează la build:
 // -ldflags "-X pontix/internal/versiune.Commit=<hash>".

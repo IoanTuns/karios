@@ -151,6 +151,8 @@ Documentul atașat poate fi previzualizat sau descărcat. Sumarul anual prezint�
 
 ## 7. Pontaj: completează și salvează luna
 
+În **Setări → Schimburi**, lista, filtrele și adăugarea unui schimb apar înaintea zonei **Administrare: clasificări și programe inițiale**. Deschide această zonă pentru categorii, tipuri, regimuri și precompletare; comenzile ei modifică definițiile, separat de filtrele listei.
+
 ### Completează un program
 
 1. Deschide **Pontaj** și alege anul și luna.
