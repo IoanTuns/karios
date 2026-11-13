@@ -16,7 +16,8 @@ Lotul 2: [F16-T52, 1.0.3](rezultate-F16-T52.md) clarifică filtrele între veder
 - [x] UX100-06: legături din verificare către persoana/configurația relevantă, revenire și recitire; fără zile sau reguli inventate din constatări agregate; F16-T54, 1.0.5.
 - [x] UX100-09: efectul închiderii și pașii după redeschidere explicați în aplicație, cu regenerarea documentelor; F16-T54, 1.0.5. Înțelegerea de către operator rămâne de probat.
 - [ ] UX100-04/08: parțial F16-T54 — explicații ale salvării/publicării, retragerii și anulării absenței. Accesul la ziua exactă din rezultatul fiecărei anulări și toate mecanismele de recuperare rămân deschise.
-- [ ] UX100-05/07/10: rămân de făcut.
+- [x] UX100-05, implementare F16-T58, 1.0.8: opțiune Ore și cod program numai în grila Pontaj, numeric implicit, rapoarte/exporturi fără preluarea etichetei. Z7 → S7 este verificabil vizual chiar când ambele au 7 ore. [Rezultate și limite](rezultate-F16-T58.md); înțelegerea de către operator rămâne de probat în F16-T57.
+- [ ] UX100-07/10: rămân de făcut.
 
 Lotul 4: [rezultate, probe și limite F16-T54](rezultate-F16-T54.md). Criteriile cu operatori reali nu sunt validate de probele automate.
 

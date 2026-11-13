@@ -162,6 +162,10 @@ Documentul atașat poate fi previzualizat sau descărcat. Sumarul anual prezint�
 
 **Z7 și S7 au ambele 7 ore.** Grila poate afișa „7” în ambele cazuri. Codul din inspecția celulei arată dacă este program de zi sau de seară. O schimbare Z7 → S7 poate fi corect salvată chiar dacă numărul din celulă nu se schimbă.
 
+Opțional, în **Mai multe → Afișare → Afișarea celulelor**, alege **Ore și cod program**: orele rămân în câmp, iar codul înregistrării apare dedesubt. Preferința se păstrează local; **Ore** revine la grila numerică implicită. Programele multiple își afișează codurile, iar orele manuale nu primesc cod inventat. Absențele și zilele libere goale își păstrează afișarea. În acest mod, celulele sunt mai late și mai înalte pentru citire.
+
+Codul indică înregistrarea din acea zi. La turele peste miezul nopții, orele calculate pot proveni și din alte zile: verifică sursele și inspecția celulei. Această opțiune privește numai grila Pontaj; rapoartele și exporturile păstrează numărul de ore, fără preluarea etichetei vizuale.
+
 ### Completează ore manuale
 
 Alege selecția, deschide Completare și introdu orele manuale pe zi. Sunt acceptate valori până la 48 de ore, cu precizie de un minut, folosind punct sau virgulă ca separator zecimal. Apasă **Aplică orele manuale**, verifică și salvează. Orele manuale nu identifică un program și nu permit aceleași verificări de interval ca un schimb cu oră de început.
@@ -388,7 +392,7 @@ Pentru suport, notează versiunea aplicației, ecranul, anul/luna, pașii și er
 
 | Situație | Ce verifici / ce faci |
 | --- | --- |
-| Am schimbat Z7 în S7, dar în celulă văd tot 7 | Verifică programul din inspecție; ambele au 7 ore. Salvează schița. |
+| Am schimbat Z7 în S7, dar în celulă văd tot 7 | Verifică programul din inspecție sau activează Ore și cod program; ambele au 7 ore. Salvează schița. |
 | S7 apare în Pontaj, nu și în Planificare | Salvează schița. Pentru o celulă salvată anterior, selecteaz-o și apasă Actualizează planificarea. Verifică aceeași lună și persoană și rezolvă eventualul conflict semnalat. |
 | Nu apare un angajat | Golește filtrele și căutarea; verifică starea activă și perioada. |
 | Celula nu poate fi editată | Verifică absența activă și starea lunii. Modifică absența din modulul ei. |

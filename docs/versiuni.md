@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.8 - 2026-11-13
+
+F16-T58, UX100-05. Pontaj → Mai multe → Afișare permite Ore sau Ore și cod program, cu preferință locală și implicit numeric. În modul opțional, orele rămân în câmp, iar codurile configurate apar dedesubt; orele manuale și absențele nu primesc coduri inventate. Rapoartele, exporturile, totalurile, copierea și datele salvate nu folosesc preferința de afișare. Texte ro/en, manual ediția 1.82. Fără schimbări de calcul, conținut al rapoartelor sau bază de date.
+
 ## 1.0.7 - 2026-11-13
 
 F16-T56, partea automată a lotului 6. Legendele și informațiile de operare folosesc minimum 12 px; legăturile și butonul de sumar au suprafețe de minimum 24 px. Butonul sumarului și navigarea Setări folosesc culorile temei, iar focusul folosește accentul temei. Butonul de sumar are etichetă accesibilă; simbolul decorativ al propunerilor AI nu este citit separat. Poziționarea butonului păstrează grila compactă. Probe distincte de densitate emulată și zoom al aplicației; fișă separată pentru DPI Windows și operator, încă de făcut în F16-T57. Manual ediția 1.81; fără schimbări de calcul, rapoarte sau bază de date.

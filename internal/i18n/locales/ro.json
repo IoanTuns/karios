@@ -1,4 +1,9 @@
 {
+  "pontaj.afisare_celule": "Afișarea celulelor",
+  "pontaj.afisare_ore": "Ore",
+  "pontaj.afisare_ore_cod": "Ore și cod program",
+  "pontaj.cod_program_afisat": "Program înregistrat: {{cod}}.",
+  "pontaj.afisare_cod_indiciu": "Codul este al înregistrării din acea zi; orele pot proveni și din ture începute anterior. Rapoartele și exporturile păstrează numărul de ore.",
   "filtre_comune.rezumat": "Rezultate afișate: {{numar}}. Filtre active:",
   "filtre_comune.reseteaza": "Resetează filtrele de afișare",
   "filtre_comune.pastreaza_perioada": "Elimină filtrele de afișare din această vedere și păstrează perioada, dacă există. Starea revine la Active.",

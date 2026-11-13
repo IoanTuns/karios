@@ -1,4 +1,9 @@
 {
+  "pontaj.afisare_celule": "Cell display",
+  "pontaj.afisare_ore": "Hours",
+  "pontaj.afisare_ore_cod": "Hours and schedule code",
+  "pontaj.cod_program_afisat": "Recorded schedule: {{cod}}.",
+  "pontaj.afisare_cod_indiciu": "The code belongs to the entry on that day; hours may also come from shifts started earlier. Reports and exports keep the number of hours.",
   "filtre_comune.rezumat": "Results shown: {{numar}}. Active filters:",
   "filtre_comune.reseteaza": "Reset display filters",
   "filtre_comune.pastreaza_perioada": "Removes display filters in this view and keeps the period, where applicable. Status returns to Active.",

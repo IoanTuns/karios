@@ -1,5 +1,7 @@
 # Documentația Pontix
 
+Pontaj, 1.0.8: [ore și cod program opționale numai în grilă; rapoartele rămân numerice](rezultate-F16-T58.md).
+
 Lotul 6, partea automată: [lizibilitate și scalare, 1.0.7](rezultate-F16-T56.md). [Fișa pentru DPI Windows și operator](proba-lizibilitate-operator.md) rămâne de completat în F16-T57.
 
 Lotul 5 din analize: [meniuri și filtre consecvente, 1.0.6](rezultate-F16-T55.md).

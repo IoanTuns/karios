@@ -84,10 +84,10 @@ type PropsRand = {
     functie:string; reguli?: calcul.RegulaColoana[]; angajati: datebaza.Angajat[];
     ocupat: boolean; calculare: boolean; areCalcul: boolean; actiuni: RefObject<ActiuniCelula>;
     // F07-T42 (D097): codul programului (majuscule) -> culoarea afisata.
-    culoriProgram: Map<string, string>;
+    culoriProgram: Map<string, string>; afisareCod:boolean;
 };
 
-const RandPontaj = memo(function RandPontaj({a, r, zile, weekend, sarbatori, selDe, selPana, modificari, originale, absente, inlocuiri, oreCalculate, valori, reguli, angajati, functie, ocupat, calculare, areCalcul, actiuni, culoriProgram}: PropsRand) {
+const RandPontaj = memo(function RandPontaj({a, r, zile, weekend, sarbatori, selDe, selPana, modificari, originale, absente, inlocuiri, oreCalculate, valori, reguli, angajati, functie, ocupat, calculare, areCalcul, actiuni, culoriProgram, afisareCod}: PropsRand) {
     const {t} = useTranslation();
     const numeColeg = (id: string) => { const coleg = angajati.find(x => x.id === id); return coleg ? `${numeAngajatFaraPrefix(coleg)}` : id; };
     const valoareBruta = (z: number) => { const k = cheie(a.id, zile[z]); return modificari.get(k)?.valoare ?? originale.get(k)?.valoare ?? ''; };
@@ -110,10 +110,11 @@ const RandPontaj = memo(function RandPontaj({a, r, zile, weekend, sarbatori, sel
             // chiar daca intra intr-un interval de absenta; in zilele lucratoare absenta arata codul.
             const liberaIntreaga = (weekend[z] || sarbatori.has(data)) && !calculare && minuteZi === 0 && (!calc || calc.calculabil) && (Boolean(absenta) || valoareBruta(z).trim() === '');
             const valoare = liberaIntreaga ? '' : absenta ? absenta.cod : calculare ? '…' : calc ? (calc.calculabil ? oreText(calc.minute) : '—') : areCalcul ? '' : '—';
+            const codAfisat=afisareCod&&!absenta&&!liberaIntreaga&&!calculare?valoareBruta(z).split('+').map(c=>c.trim().toUpperCase()).filter(c=>culoriProgram.has(c)).join('+'):'';
             // F07-T42 (D097): celula cu program primeste culoarea primului program; absentele si zilele libere isi pastreaza marcajul.
             const culoareProgram = !absenta && !liberaIntreaga ? valoareBruta(z).split('+').map(c => culoriProgram.get(c.trim().toUpperCase())).find(Boolean) : undefined;
             return <td key={data} style={culoareProgram ? {'--culoare-program': culoareProgram} as CSSProperties : undefined} className={`col-zi ${sarbatori.has(data) ? 'zi-sarbatoare' : weekend[z] ? 'zi-weekend' : ''} ${culoareProgram ? 'celula-program' : ''} ${liberaIntreaga ? 'zi-libera-intreaga' : ''} ${selectata ? 'celula-selectata' : ''} ${modificari.has(k) ? 'celula-modificata' : ''} ${colegiInlocuiti?.length ? 'celula-inlocuitor' : ''} ${titluAvertisment ? 'celula-avertisment' : ''}`}>
-            <input data-rand={r} data-zi={z} aria-label={t('pontaj.celula', {nume: `${numeAngajatFaraPrefix(a)}`, data})} title={[
+            <input data-rand={r} data-zi={z} aria-label={t('pontaj.celula', {nume: `${numeAngajatFaraPrefix(a)}`, data})+(codAfisat?' '+t('pontaj.cod_program_afisat',{cod:codAfisat}):'')} title={[
                 t('ui.tooltip_marca', {nume: `${numeAngajatFaraPrefix(a)}`, marca: a.marca || '—'}),
                 t('ui.tooltip_data', {data}) + (weekend[z] ? ` [${t('ui.tooltip_weekend')}]` : '') + (sarbatori.has(data) ? ` [${sarbatori.get(data)}]` : ''),
                 liberaIntreaga ? t('pontaj.zi_libera_intreaga') + (absenta ? ` (${absenta.cod})` : '') : '',
@@ -127,7 +128,7 @@ const RandPontaj = memo(function RandPontaj({a, r, zile, weekend, sarbatori, sel
                 onMouseDown={e => actiuni.current.mouseDown(e, r, z)}
                 onMouseEnter={e => actiuni.current.mouseEnter(e, r, z)}
                 onKeyDown={e => actiuni.current.keyDown(e, r, z)} onDoubleClick={() => actiuni.current.dublu()}
-                onContextMenu={e => actiuni.current.contextMenu(e, r, z)}/></td>;
+                onContextMenu={e => actiuni.current.contextMenu(e, r, z)}/>{codAfisat&&<small className="cod-program-celula" data-cod-program={codAfisat} title={codAfisat} aria-hidden="true">{codAfisat}</small>}</td>;
         })}
         {totaluri.map(c => {const v=valori?.[c],regula=reguli?.find(r=>r.coloana===c),titluTotal=!v?.definita?textMotiv(t,motivTotal(v,regula?.sursa),v?.motiv_cod):regula?.sursa==='ORE_NORMA'?t('pontaj.ore_norm_explicatie'):t(v.unitate==='ZILE'?'pontaj.unitate_zile':'pontaj.unitate_ore');return <td key={c} className={`${!v?.definita?'total-necalculat':''} ${c==='OL'?'fix-total-t':''}`.trim()} title={titluTotal}>{calculare?'…':v?valoareText(v):areCalcul&&regula?.sursa!=='NEDEFINITA'?'0':'—'}</td>;})}</tr>;
 });
@@ -180,6 +181,8 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     const [eroare, setEroare] = useState('');
     const [mesaj, setMesaj] = useState('');
     const [reincarcare, setReincarcare] = useState(0);
+    const [afisareCod,setAfisareCod]=useState(()=>{try{return localStorage.getItem('pontix_pontaj_afisare_celule')==='ore_cod';}catch{return false;}});
+    function schimbaAfisareCod(da:boolean){setAfisareCod(da);try{localStorage.setItem('pontix_pontaj_afisare_celule',da?'ore_cod':'ore');}catch{/* Preferinta ramane in sesiune. */}}
     const [zoomGrila, setZoomGrila] = useState<'compact' | 'normal' | 'extins'>(() => (localStorage.getItem('pontix_zoom_grila') as any) || 'normal');
     const schimbaZoom = (z: 'compact' | 'normal' | 'extins') => {
         setZoomGrila(z);
@@ -906,6 +909,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                         <button type="button" className="buton secundar" title={modificari.size ? t('export_salarizare.salvati_intai') : t('export_salarizare.titlu')} disabled={ocupat||!randuri.length||modificari.size>0} onClick={() => setExportSalarizare(true)}>{t('export_salarizare.titlu')}</button>
                         </div>
                         <div role="group" aria-label={t('filtre_comune.meniu_afisare')}><strong className="titlu-grup-meniu">{t('filtre_comune.meniu_afisare')}</strong>
+                        <label className="afisare-celule-pontaj">{t('pontaj.afisare_celule')}<select name="afisare_celule_pontaj" value={afisareCod?'ore_cod':'ore'} onChange={e=>schimbaAfisareCod(e.target.value==='ore_cod')}><option value="ore">{t('pontaj.afisare_ore')}</option><option value="ore_cod">{t('pontaj.afisare_ore_cod')}</option></select><small>{t('pontaj.afisare_cod_indiciu')}</small></label>
                         <div className="grup-zoom-grila" role="group" aria-label={t('ui.densitate_grila')}>
                     <span className="eticheta-zoom">{t('ui.zoom')}</span>
                     <button type="button" className={`buton-zoom ${zoomGrila === 'compact' ? 'activ' : ''}`} title={t('ui.zoom_compact')} onClick={() => schimbaZoom('compact')}>{t('ux30.compact')}</button>
@@ -995,7 +999,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                     <div className={`panou grila-container zoom-${zoomGrila}`} ref={grila} onScroll={e => {
                         if (stareCurenta.current) { stareCurenta.current.derulareX = e.currentTarget.scrollLeft; stareCurenta.current.derulareY = e.currentTarget.scrollTop; }
                     }} onPaste={lipeste} onCopy={e => { e.preventDefault(); e.clipboardData.setData('text/plain', textSelectat()); }}>
-                        <table className={`grila-pontaj ${vedereTotaluri ? 'doar-totaluri' : ''}`} aria-label={t('pontaj.grila', {an, luna})}><thead>
+                        <table className={`grila-pontaj ${vedereTotaluri ? 'doar-totaluri' : ''} ${afisareCod?'cu-cod-program':''}`} aria-label={t('pontaj.grila', {an, luna})}><thead>
                             <tr><th className="fix-nume">{t('ui.angajat')}</th><th className="fix-marca">{t('ui.marca')}</th>
                             {zile.map((data, z) => { const d = new Date(`${data}T12:00:00Z`); return <th key={data} className={`col-zi ${sarbatori.has(data) ? 'zi-sarbatoare' : weekend[z] ? 'zi-weekend' : ''}`} title={sarbatori.get(data) || ''} scope="col"><strong>{z + 1}</strong><small>{formatData(i18n.language, {weekday: 'short', timeZone: 'UTC'}).format(d)}</small></th>; })}
                             {totaluri.map(c => <th key={c} className={c === 'OL' ? 'fix-total-t' : ''} title={t(`pontaj.total_titlu_${c}`)}><abbr title={t(`pontaj.total_titlu_${c}`)}>{t(`pontaj.total_${c}`)}</abbr></th>)}</tr>
@@ -1018,7 +1022,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                                 selDe={r >= inceputRand && r <= sfarsitRand ? inceputZi : -1} selPana={r >= inceputRand && r <= sfarsitRand ? sfarsitZi : -1}
                                 modificari={modificari} originale={originale} absente={absente} inlocuiri={inlocuiri} oreCalculate={oreCalculate}
                                 valori={totaluriCalculate.get(a.id)} reguli={schita?.configuratie.reguli} angajati={date.angajati}
-                                ocupat={ocupat} calculare={calculare} areCalcul={Boolean(calculat)} actiuni={actiuni} culoriProgram={culoriProgram}/>)}
+                                ocupat={ocupat} calculare={calculare} areCalcul={Boolean(calculat)} actiuni={actiuni} culoriProgram={culoriProgram} afisareCod={afisareCod}/>)}
                         </tbody></table>
                         {randuri.length === 0 && (
                             <div className="card-onboarding-gol" role="region" aria-label={t('ui.ghid_pornire')}>

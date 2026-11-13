@@ -1704,3 +1704,11 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
 .identitate-planificare { position:relative; padding-right:28px; }
 .identitate-planificare .buton-sumar-angajat { position:absolute; right:0; top:0; margin:0; }
 .grila-planificare .categorie-angajat { padding-right:28px; }
+
+/* F16-T58: prezentare optionala numai in grila, fara schimbarea valorii numerice. */
+.afisare-celule-pontaj { display:grid; gap:4px; font-size:12px; }
+.afisare-celule-pontaj small { color:var(--discret); font-size:12px; white-space:normal; }
+.grila-pontaj.cu-cod-program th.col-zi, .grila-pontaj.cu-cod-program td.col-zi { min-width:76px; width:76px; }
+.grila-pontaj.cu-cod-program td.col-zi { position:relative; }
+.grila-pontaj.cu-cod-program td.col-zi input { width:75px; min-height:52px; padding-bottom:19px; }
+.cod-program-celula { position:absolute; bottom:3px; left:2px; right:2px; font-size:12px; line-height:15px; text-align:center; color:var(--grila-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none; }
