@@ -38,3 +38,7 @@ Verificări finale trecute: build TypeScript/Vite (avertismentele PDF/pachete ma
 Artefacte locale în build/bin: verificare-ui-2026-11-13T20-19-48-919Z (cumulat ro), verificare-ui-2026-11-13T20-20-50-673Z (cumulat en), verificare-ui-2026-11-13T20-20-47-759Z (căutare en), verificare-ui-2026-11-13T20-20-50-564Z (continuitate), verificare-ui-2026-11-13T20-20-57-152Z (ore/cod), verificare-ui-2026-11-13T20-20-50-614Z (Planificare compactă). Artefactul desktop reunit se consemnează după generare.
 
 Proba finală de lizibilitate --lizibilitate --strict a trecut și pe versiunea reunită: 152 cazuri, artefact verificare-ui-2026-11-13T20-23-02-745Z. Densitate/zoom emulat, fără echivalare cu DPI Windows real. F16-T57 rămâne neîncheiat.
+
+## Pachet reunit
+
+Build desktop complet din commitul local `d856f34`, prin `build.ps1` și CLI Wails 2.17.1 exact, prin funcție PowerShell temporară cu `go run`, fără instalare globală. Pachet local: `build/bin/pontix-1.0.13-20261113-222455-3bb0673debae4a178db80e13be221d79.zip`. Directorul cu același nume conține executabilul și manualele MD/HTML/PDF 1.0.13, ediția 1.87. Scriptul a verificat produsul/versiunea Windows, versiunea/commitul manualelor și sumele fișierelor; manifest complet și arbore Git curat după build. Include și căutarea cerută în F16-T63. Fără push, merge sau publicare.
