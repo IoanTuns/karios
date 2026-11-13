@@ -42,4 +42,6 @@ Verificări repetate conform D007: Go stabil 1.27.4, npm fără actualizări. Mo
 
 ## Predare
 
+Build desktop complet din commitul `4fca17e`, prin `build.ps1` cu Wails CLI 2.17.1 (`go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.1`, fără instalare globală): `build/bin/pontix-1.0.3-20261113-144706-25fc7d1987654f659c8ae777e3caf907/pontix.exe`. Manualele MD/HTML/PDF sunt generate pentru 1.0.3, ediția 1.77 și același commit; ZIP alături. Scriptul a verificat versiunea produsului și a scris manifestul cu sumele fișierelor. Arborele Git a rămas curat după build.
+
 Lotul 2 este implementat și verificat automat. Urmează proba operatorului și lotul 3: compactarea Planificării. Continuitatea generală între ecrane, resetarea globală a tuturor filtrelor aplicației și restul recomandărilor vizuale nu sunt marcate ca rezolvate.
