@@ -11,7 +11,7 @@ import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {AdaugaDepartament, AdaugaSectie, SeteazaLimbaInterfata, AtribuieCategorieProgramLot, DateInitiale, IncarcaDemo, Informatii, SalveazaAngajat, SalveazaCategorieProgram, SalveazaNormaIntreaga, SchimbaActivAngajat} from '../wailsjs/go/main/App';
 import {datebaza, main} from '../wailsjs/go/models';
-import {DialogDemo, FormularAngajat, Setari, durata, denumireSectie, denumireDepartament} from './Formulare';
+import {Dialog, DialogDemo, FormularAngajat, Setari, durata, denumireSectie, denumireDepartament} from './Formulare';
 import {DialogImportAngajati} from './ImportDialogs';
 import {ErrorBoundary} from './ErrorBoundary';
 import {BannerAudit, BannerDoarCitire} from './Audit';
@@ -90,6 +90,7 @@ function App() {
     const [importAngajati, setImportAngajati] = useState(false);
     const [selectati, setSelectati] = useState<string[]>([]);
     const [categorieLot, setCategorieLot] = useState<string>('');
+    const [confirmareCategorie, setConfirmareCategorie] = useState<{persoane: datebaza.Angajat[]; categorie: string; ascunse: string[]} | null>(null);
     const [pontajModificat, setPontajModificat] = useState(false);
     const [pontajOcupat, setPontajOcupat] = useState(false);
     const contextPontaj = useRef<ContextPontaj | null>(null);
@@ -335,7 +336,7 @@ function App() {
                             </div>
                             {selectati.length > 0 && (
                                 <div className="bara-actiuni-lot" role="region" aria-label={t('ui.actiuni_lot')}>
-                                    <span className="numar-selectati"><strong>{t('ui.selectati_numar', {numar: selectati.length})}</strong></span>
+                                    <span className="numar-selectati" role="status"><strong>{t('domeniu.selectie_lot', {total: selectati.length, vizibile: vizibili.filter(a => selectati.includes(a.id)).length, ascunse: selectati.filter(id => !vizibili.some(a => a.id === id)).length})}</strong></span>
                                     <div className="grup-comenzi-lot">
                                         <span className="eticheta-lot">{t('ui.atribuie_categorie_lot')}:</span>
                                         <select
@@ -354,12 +355,12 @@ function App() {
                                             type="button"
                                             className="buton primar mic"
                                             disabled={ocupat}
-                                            onClick={async () => {
-                                                const ok = await executa(() => AtribuieCategorieProgramLot(selectati, categorieLot), 'ui.categorie_lot_aplicata');
-                                                if (ok) setSelectati([]);
+                                            onClick={() => {
+                                                setEroare('');
+                                                setConfirmareCategorie({persoane: lista.filter(a => selectati.includes(a.id)), categorie: categorieLot, ascunse: selectati.filter(id => !vizibili.some(a => a.id === id))});
                                             }}
                                         >
-                                            {t('ui.aplica_categorie_lot')}
+                                            {t('domeniu.verifica_lot')}
                                         </button>
                                         <button
                                             type="button"
@@ -426,6 +427,23 @@ function App() {
                     </Suspense>
                   </ErrorBoundary>}
         </main>
+        {confirmareCategorie && date && <Dialog titlu={t('domeniu.verifica_lot')} ocupat={ocupat} inchide={() => { setConfirmareCategorie(null); setEroare(''); }}>
+            <div className="corp-dialog" data-domeniu="categorie">
+                <p>{t('domeniu.categorie_aleasa', {categorie: confirmareCategorie.categorie ? date.categorii_program?.find(c => c.id === confirmareCategorie.categorie)?.denumire[i18n.language] || date.categorii_program?.find(c => c.id === confirmareCategorie.categorie)?.denumire.ro || confirmareCategorie.categorie : t('ui.fara_categorie_program')})}</p>
+                <p role="status">{t('domeniu.selectie_lot', {total: confirmareCategorie.persoane.length, vizibile: confirmareCategorie.persoane.length - confirmareCategorie.ascunse.length, ascunse: confirmareCategorie.ascunse.length})}</p>
+                <p>{t('domeniu.categorie_indiciu')}</p>
+                <ul>{confirmareCategorie.persoane.map(a => <li key={a.id}>{numeAngajat(a)} ({a.marca}){confirmareCategorie.ascunse.includes(a.id) && <strong> · {t('domeniu.ascuns_filtre')}</strong>}</li>)}</ul>
+                {eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}
+            </div>
+            <footer className="subsol-dialog">
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={() => { setConfirmareCategorie(null); setEroare(''); }}>{t('ui.anuleaza')}</button>
+                <button type="button" className="buton primar" disabled={ocupat || !confirmareCategorie.persoane.length} onClick={async () => {
+                    if (await executa(() => AtribuieCategorieProgramLot(confirmareCategorie.persoane.map(a => a.id), confirmareCategorie.categorie), 'ui.categorie_lot_aplicata')) {
+                        setSelectati([]); setConfirmareCategorie(null);
+                    }
+                }}>{t('domeniu.confirma_categorie')}</button>
+            </footer>
+        </Dialog>}
         {editare && date && <FormularAngajat key={editare.id || 'nou'} angajat={editare} date={date} ocupat={ocupat} eroare={eroare}
             inchide={() => { setEditare(null); setEroare(''); }}
             salveaza={async a => { if (await executa(() => SalveazaAngajat(a))) setEditare(null); }}/>}

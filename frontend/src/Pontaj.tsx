@@ -836,12 +836,13 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
         {dialogLuna && <Dialog titlu={t(lunaBlocata ? 'pontaj.redeschide_luna' : 'pontaj.inchide_luna')} ocupat={ocupat} inchide={() => setDialogLuna(false)}>
             <div className="corp-dialog">
                 <p>{t(lunaBlocata ? 'pontaj.confirmare_redeschidere' : 'pontaj.confirmare_inchidere')}</p>
+                <p data-domeniu="luna"><strong>{t('domeniu.luna_intreaga', {perioada: `${String(luna).padStart(2, '0')}.${an}`})}</strong></p>
                 {lunaBlocata && stareLuna?.amprenta && <p className="text-discret">{t('pontaj.redeschidere_amprenta', {amprenta: stareLuna.amprenta})}</p>}
                 {!lunaBlocata && (
                     <div className="sinteza-stare-luna">
                         <strong>{t('pontaj.sinteza_titlu')}</strong>
                         <ul>
-                            <li>{t('pontaj.sinteza_salariati', {numar: randuri.length})}</li>
+                            <li>{t('domeniu.luna_vizibile', {numar: randuri.length})}</li>
                             {modificari.size > 0 && (
                                 <li className="text-avertisment">
                                     ⚠️ {t('pontaj.atentie_modificari_nesalvate', {numar: modificari.size})}

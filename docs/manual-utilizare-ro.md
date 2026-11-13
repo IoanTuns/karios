@@ -90,6 +90,8 @@ Datele demonstrative sunt pentru testare. Încarcă-le doar într-o copie separa
 
 Pentru schimbarea categoriei mai multor angajați, folosește selecția și atribuirea în lot din lista angajaților, verificând persoanele bifate înainte de aplicare.
 
+Bara selecției arată totalul persoanelor selectate, câte sunt vizibile și câte sunt ascunse de filtre. **Verifică persoanele și categoria** deschide lista completă, cu marca și marcajul celor ascunși. Atribuirea are loc numai după **Confirmă atribuirea categoriei**, pentru toate persoanele din listă. Anularea și eșecul atribuirii păstrează selecția pentru verificare și reluare.
+
 ### Schimburi
 
 În **Setări → Schimburi**, verifică programul după cod, interval, durată, regim și starea activă. Denumirile și intervalele sunt configurabile; tabelul următor reprezintă setul inițial, nu înlocuiește configurația propriei baze.
@@ -181,6 +183,8 @@ Planificarea păstrează programul intenționat. Pontajul păstrează schița de
 5. Deschide **Previzualizează și publică** pentru a transfera planul în schița de pontaj.
 6. Verifică valorile dinainte/după și celulele excluse. Dacă dorești înlocuirea unor valori existente, alege explicit această opțiune.
 7. Confirmă publicarea și verifică aceeași persoană și aceeași zi în Pontaj.
+
+**Filtrele de persoane și selecția din grilă nu restrâng publicarea.** Sunt verificate toate pozițiile active din secțiunea de programe și luna alese. Previzualizarea arată perioada, secțiunea, numărul pozițiilor și persoanelor, inclusiv câte persoane sunt ascunse de filtre. Citește rezultatul fiecărei poziții înainte de confirmare.
 
 O tură nu poate suprascrie o absență sau o înregistrare incompatibilă. Programele trebuie permise de categoria angajatului. Dacă datele s-au schimbat după previzualizare, reia verificarea.
 
@@ -308,6 +312,8 @@ Sunt disponibile operațiile pentru care aplicația a păstrat instantanee, nu o
 5. Verifică starea lunii și documentele rezultate din datele finalizate.
 
 Închiderea blochează modificările vizate de starea lunii. Nu calculează și nu plătește salarii doar prin apăsarea butonului. Pentru o corectură ulterioară, folosește redeschiderea explicită, cu motiv, modifică datele, regenerează documentele și închide din nou conform procedurii organizației.
+
+Închiderea și redeschiderea privesc întreaga lună în baza curentă, în toate secțiile și pentru toate persoanele. Filtrele și selecția din grilă nu limitează operația. Numărul persoanelor vizibile din sinteză descrie numai grila filtrată, fără a reprezenta totalul persoanelor afectate de închidere.
 
 ## 14. Backup, restaurare și actualizarea aplicației
 

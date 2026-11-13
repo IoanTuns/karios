@@ -465,6 +465,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
             {mod==='grila'&&<button className="buton primar" disabled={ocupat||!modificari.size} onClick={salveazaPlanGrila}>{t('planificare.salveaza_grila')}</button>}
             <button className="buton secundar" disabled={ocupat||!dePublicatTotal.length} title={!dePublicatTotal.length ? t('motiv.nimic_de_publicat') : undefined} onClick={()=>void previzualizeazaPublicare()}>{t('planificare.previzualizeaza')}</button>
         </div>
+        <p className="nota-calendar">{t('domeniu.publicare_indiciu')}</p>
 
         <div className="unelte-grila filtre-planificare">
             <select aria-label={t('ui.sectie')} value={sectie} disabled={ocupat} onChange={e=>{setSectie(e.target.value);setDepartament('');}}>
@@ -783,6 +784,11 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
 
         {publicare&&<Dialog titlu={t('planificare.titlu_publicare',{sectiune:sectiune==='TOATE'?t('planificare.publicare_toate'):t(`planificare.sectiune_${sectiune}`)})} ocupat={ocupat} permiteMaximizare={true} inchide={()=>{setPublicare(null);setEroare('');}}>
             <div className="corp-dialog previzualizare-publicare">
+                <div className="mesaj" data-domeniu="publicare" role="status">
+                    <p><strong>{t('domeniu.publicare_perioada', {perioada: `${String(publicare.cerere.luna).padStart(2, '0')}.${publicare.cerere.an}`, sectiune: publicare.cerere.sectiune === 'TOATE' ? t('planificare.publicare_toate') : t(`planificare.sectiune_${publicare.cerere.sectiune}`)})}</strong></p>
+                    <p>{t('domeniu.publicare_indiciu')}</p>
+                    <p>{t('domeniu.publicare_rezumat', {pozitii: publicare.rezultat.randuri.length, persoane: new Set(publicare.rezultat.randuri.map(r => r.angajat_id)).size, ascunse: new Set(publicare.rezultat.randuri.filter(r => !randuri.some(a => a.id === r.angajat_id)).map(r => r.angajat_id)).size})}</p>
+                </div>
                 <p>{t('planificare.publicare_indiciu')}</p>
                 {eroare&&<p role="alert" className="mesaj eroare">{eroare}</p>}
                 <p>{t('planificare.prioritate_publicare')}</p><p className="ui28-efecte">{t('ui28.total_efective',{numar:publicare.rezultat.randuri.filter(r=>r.stare!=='BLOCATA').reduce((s,r)=>s+(r.pontaje_efective||0),0)})}</p>

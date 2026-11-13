@@ -1,5 +1,13 @@
 # Documentația Pontix
 
+Progresul comun al celor trei analize: [primul lot implementat în 1.0.1 și lista rămasă](rezultate-F16-T51.md).
+
+Meniuri și filtre în 1.0.0: [inventar, avantaje, probleme și recomandări pe fiecare ecran](analiza-meniuri-filtre-1.0.0.md), F16-T50 (2026-11-13).
+
+Analiza UX pentru versiunea 1.0.0: [fluxuri, prevenirea greșelilor și recomandări](analiza-ux-1.0.0.md), F16-T49 (2026-11-13).
+
+Analiza UI pentru versiunea 1.0.0: [avantaje, probleme și recomandări prioritizate](analiza-ui-1.0.0.md), F16-T48 (2026-11-13).
+
 Orice idee, decizie și acțiune a proiectului se documentează aici, în același commit cu schimbarea pe care o descriu. Regulile de lucru pentru agenți și oameni sunt în [AGENTS.md](../AGENTS.md).
 
 | Ce | Unde | Se actualizează când |

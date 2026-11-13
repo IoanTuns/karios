@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.1 - 2026-11-13
+
+F16-T51. Selecțiile Angajaților arată persoanele vizibile și ascunse de filtre; atribuirea categoriei în lot cere verificarea listei complete și confirmare. Publicarea Planificării explică domeniul întregii secțiuni de programe și afișează perioada și persoanele ascunse în previzualizare. Închiderea și redeschiderea lunii precizează efectul asupra întregii luni, independent de filtre. Textele sunt disponibile în română și engleză. Manual ediția 1.75. Fără modificări de calcul, rapoarte sau bază de date.
+
 ## 1.0.0 - 2026-11-13
 
 F05-T29. **Pontix 1.0**, prima versiune pentru folosire curentă ([D009](decizii/D009-versionare.md)): proba de acceptanță (F05-T07) trecută pe 0.93.4, pe un PC curat, de pe stick USB și la actualizarea de la o versiune veche cu date. Codul este cel din 0.93.4; se schimbă doar versiunea și notele pentru utilizatori din pachet (ce face aplicația și limitele cunoscute). Fără migrări noi, fără schimbări de rapoarte.
