@@ -29,5 +29,36 @@ export async function verificaRestante({evalueaza,asteapta,apasa,completeaza,cat
  await apasa(t('rapoarte.renunta_copie'));
  assert.equal(await evalueaza('document.documentElement.scrollWidth>innerWidth'),false);
  if(pasi<3)return;
+ await evalueaza(`(()=>{const api=window.go.main.App;api.ListaSabloaneAI=async()=>({sabloane:[]});window.__aplicariAI=[];window.__exporturiAI=[];
+ api.PrevizualizeazaPlanAI=async c=>{const a=(await api.DateInitiale()).date.angajati.slice(0,2),randuri=[{angajat_id:a[0].id,nume:a[0].nume,marca:a[0].marca,data:'2027-11-01',inainte:'',dupa:'Z7',stare:'noua'},{angajat_id:a[1].id,nume:a[1].nume,marca:a[1].marca,data:'2027-11-01',inainte:'',dupa:'Z7',stare:'noua'},{angajat_id:a[1].id,nume:a[1].nume,marca:a[1].marca,data:'2027-11-02',inainte:'Z7',dupa:'Z7',stare:'identica'}];window.__planRestante={intentie:c,token:'restante-ai',persoane:a,randuri,luni:['2027-11'],noi:2,inlocuiri:0,identice:1,ocupate:0,blocate:0,aplicate:0};return {plan:window.__planRestante};};
+ api.ExportaPlanAICSV=async(...v)=>{window.__exporturiAI.push(v);return {anulat:true};};
+ api.ConfirmaPlanAI=async(...v)=>{window.__aplicariAI.push(v);return {plan:{...window.__planRestante,aplicate:2,operatie_id:'restante-aplicat'}};};})()`);
+ await apasa(t('ui.asistent_ai'));await asteapta(()=>evalueaza("Boolean(document.querySelector('.navigare-lucru-ai'))"),'Asistent neincarcat');await apasa(t('ai.plan_nou'));
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('#plan-ai-persoane'))"),'Editor AI lipsa');
+ await completeaza('#plan-ai-persoane','toti');await completeaza('#plan-ai-program','Z7');
+ await completeaza('#plan-ai-de-la','2027-11-01');await completeaza('#plan-ai-pana-la','2027-11-02');
+ await evalueaza("document.querySelector('#plan-ai-an')?.click()");
+ await apasa(t('ai.plan_zile_toate'));await apasa(t('ai.plan_existente_pastreaza'));
+ await apasa(t('ai.plan_previzualizeaza'));
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('[data-domeniu-previzualizare-ai]'))"),'Domeniu AI lipsa');
+ assert.equal(await evalueaza("document.querySelectorAll('.tabel-plan-ai tbody tr').length"),3);
+ await completeaza('input[name=cautare_previzualizare_ai]','nimeni-xyz');
+ assert.equal(await evalueaza("document.querySelectorAll('.tabel-plan-ai tbody tr').length"),0);
+ assert((await evalueaza("document.querySelector('[data-domeniu-previzualizare-ai]').textContent")).includes('2'));
+ await apasa(t('ai.export_titlu'));assert.equal(await evalueaza('window.__exporturiAI.length'),1);
+ assert.equal(await evalueaza('window.__exporturiAI[0][1]'),'restante-ai');
+ await completeaza('input[name=cautare_previzualizare_ai]','');await completeaza('select[name=stare_previzualizare_ai]','exceptii');
+ assert.equal(await evalueaza("document.querySelectorAll('.tabel-plan-ai tbody tr').length"),1);
+ assert((await evalueaza("document.querySelector('.previzualizare-plan-ai').textContent")).includes(t('ai.exceptii_explicit')));
+ await evalueaza("document.querySelector('[data-filtre-previzualizare-ai] button').click()");
+ assert.equal(await evalueaza("document.querySelectorAll('.tabel-plan-ai tbody tr').length"),3);
+ await completeaza('input[name=cautare_previzualizare_ai]','nimeni-xyz');
+ await evalueaza("document.querySelector('.subsol-plan-ai input[type=checkbox]').click()");
+ await evalueaza("document.querySelector('[data-actiune=confirma]').click()");
+ await asteapta(()=>evalueaza('window.__aplicariAI.length===1'),'Confirmare AI lipsa');
+ assert.equal(await evalueaza('window.__aplicariAI[0][0].selectie.tip'),'toti');
+ assert.equal(await evalueaza('window.__aplicariAI[0][1]'),'restante-ai');
+ if(pasi<4)return;
+
 
 }

@@ -1,4 +1,9 @@
 {
+  "ai.domeniu_persoane": "Persoane afectate de operație",
+  "ai.domeniu_selectie": "Selectate pentru operație: {{selectate}}. Opțiuni afișate: {{afisate}}. Căutarea ascunde opțiuni, fără să elimine persoanele selectate.",
+  "ai.filtre_previzualizare": "Filtrează numai tabelul previzualizării",
+  "ai.domeniu_previzualizare": "Rânduri afișate: {{afisate}} din {{total}}. Planul complet are {{aplicabile}} modificări aplicabile pentru {{persoane}} persoane. Aplicarea și exportul folosesc planul complet, fără restrângerea după aceste filtre.",
+  "ai.exceptii_explicit": "Excepțiile includ poziții ocupate, blocate și identice. Pozițiile identice nu sunt erori și nu produc o modificare nouă.",
   "selector_angajat.indiciu": "Nume sau marcă",
   "selector_angajat.cauta": "Caută angajat după nume sau marcă",
   "selector_angajat.goleste": "Golește căutarea",

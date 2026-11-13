@@ -151,6 +151,8 @@ Documentul atașat poate fi previzualizat sau descărcat. Sumarul anual prezint�
 
 ## 7. Pontaj: completează și salvează luna
 
+În previzualizarea AI, **Persoane afectate de operație** stabilește domeniul propunerii. **Filtrează numai tabelul previzualizării** ascunde rânduri pentru inspecție; aplicarea și exportul folosesc planul complet. Rezumatul arată afișate/total și modificările aplicabile. Excepțiile includ și poziții identice, care nu sunt erori. Resetarea acestor filtre nu schimbă persoanele, perioada sau planul.
+
 În **Absențe → Zile înregistrate**, câmpul **Caută angajat după nume sau marcă** restrânge opțiunile selectorului Angajat, inclusiv fără diacritice și cu termeni în altă ordine. Alege apoi persoana din listă pentru a filtra evidența. Tastarea nu schimbă persoana selectată; aceasta rămâne într-un grup explicit dacă nu corespunde căutării. **Golește căutarea** sau **Escape** reafișează toate opțiunile. Resetarea evidenței golește și această căutare. Căutarea separată a înregistrărilor păstrează domeniul ei.
 
 În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.

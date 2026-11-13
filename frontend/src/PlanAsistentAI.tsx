@@ -217,7 +217,7 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
         <fieldset disabled={blocat || ocupat}>
             <legend>{t('ai.plan_interpretare')}</legend>
             <div className="campuri-plan-ai">
-                <label>{t('ai.plan_persoane')}
+                <label>{t('ai.domeniu_persoane')}
                     <select id="plan-ai-persoane" value={selectie.tip} aria-invalid={!selectieValida || undefined} aria-describedby={!selectieValida ? 'plan-ai-eroare-selectie' : undefined} onChange={e => schimbaSelectia({tip: e.target.value, valoare: '', marci: []})}>
                         <option value="">{t('ai.plan_alege')}</option>
                         {['toti', 'sectie', 'departament', 'categorie', 'persoane'].map(tip => <option key={tip} value={tip}>{t(`ai.plan_grup_${tip}`)}</option>)}
@@ -243,6 +243,7 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
             {intentie.an_de_confirmat && <label className="optiune-plan-ai"><input id="plan-ai-an" type="checkbox" checked={false} onChange={() => schimba({an_de_confirmat: false})}/>{t('ai.confirma_an', {de_la: dataAfisata(intentie.de_la), pana_la: dataAfisata(intentie.pana_la)})}</label>}
             {selectie.tip === 'persoane' && <details className="persoane-plan-ai" open>
                 <summary>{t('ai.plan_selectate', {numar: selectie.marci.length})}</summary>
+                <p role="status">{t('ai.domeniu_selectie',{selectate:selectie.marci.length,afisate:persoaneFiltrate.length})}</p>
                 <div className="filtre-detalii-ai">
                     <label>{t('ai.cauta_persoana')}<input value={cautarePersoane} onChange={e => setCautarePersoane(e.target.value)}/></label>
                     <label className="optiune-plan-ai"><input type="checkbox" checked={doarSelectatePersoane} onChange={e => setDoarSelectatePersoane(e.target.checked)}/>{t('ai.plan_doar_selectati')}</label>
@@ -284,16 +285,18 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
             <AnalizaPlanAI plan={afisat} date={date}/>
             <button type="button" className="buton secundar mic" disabled={blocat || ocupat} onClick={() => void exporta()}>{t('ai.export_titlu')}</button>
             {mesajExport && <p role="status">{mesajExport}</p>}
-            <div className="filtre-detalii-ai">
-                <label>{t('ai.cauta_persoana')}<input value={cautare} onChange={e => {setCautare(e.target.value);setPagina(0);}}/></label>
-                <label>{t('ai.filtru_stare')}<select value={filtruStare} onChange={e => {setFiltruStare(e.target.value);setPagina(0);}}>
+            <fieldset className="filtre-detalii-ai" data-filtre-previzualizare-ai><legend>{t('ai.filtre_previzualizare')}</legend>
+                <label>{t('ai.cauta_persoana')}<input name="cautare_previzualizare_ai" value={cautare} onChange={e => {setCautare(e.target.value);setPagina(0);}}/></label>
+                <label>{t('ai.filtru_stare')}<select name="stare_previzualizare_ai" value={filtruStare} onChange={e => {setFiltruStare(e.target.value);setPagina(0);}}>
                     <option value="">{t('ai.filtru_toate')}</option>
                     <option value="exceptii">{t('ai.filtru_doar_exceptii')}</option>
                     {['noua','inlocuire','ocupata','blocata','identica'].map(s => <option key={s} value={s}>{t(`ai.plan_stare_${s}`)}</option>)}
                 </select></label>
-                <label>{t('ai.filtru_luna')}<select value={filtruLuna} onChange={e => {setFiltruLuna(e.target.value);setPagina(0);}}><option value="">{t('ai.filtru_toate')}</option>{afisat.luni.map(l => <option key={l} value={l}>{lunaAfisata(l)}</option>)}</select></label>
-            </div>
-            <p role="status">{t('ai.rezultate_numar', {numar: randuriFiltrate.length})}</p>
+                <label>{t('ai.filtru_luna')}<select name="luna_previzualizare_ai" value={filtruLuna} onChange={e => {setFiltruLuna(e.target.value);setPagina(0);}}><option value="">{t('ai.filtru_toate')}</option>{afisat.luni.map(l => <option key={l} value={l}>{lunaAfisata(l)}</option>)}</select></label>
+                <button type="button" className="legatura" onClick={()=>{setCautare('');setFiltruStare('');setFiltruLuna('');setPagina(0);}}>{t('filtre_comune.reseteaza')}</button>
+            </fieldset>
+            <p role="status" data-domeniu-previzualizare-ai>{t('ai.domeniu_previzualizare',{afisate:randuriFiltrate.length,total:afisat.randuri.length,aplicabile:afisat.noi+afisat.inlocuiri,persoane:persoaneAfectate})}</p>
+            {filtruStare==='exceptii'&&<p className="text-discret">{t('ai.exceptii_explicit')}</p>}
             <div className="tabel-plan-ai"><table>
                 <caption>{t('ai.plan_detalii')}</caption>
                 <thead><tr>{['persoane', 'data', 'inainte', aplicat ? 'valoare_finala' : 'dupa', 'stare'].map(c => <th key={c} scope="col">{t(`ai.plan_${c}`)}</th>)}</tr></thead>

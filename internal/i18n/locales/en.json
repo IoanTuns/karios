@@ -1,4 +1,9 @@
 {
+  "ai.domeniu_persoane": "Employees affected by the operation",
+  "ai.domeniu_selectie": "Selected for the operation: {{selectate}}. Options shown: {{afisate}}. Searching hides options without removing selected employees.",
+  "ai.filtre_previzualizare": "Filter only the preview table",
+  "ai.domeniu_previzualizare": "Rows shown: {{afisate}} of {{total}}. The full plan has {{aplicabile}} applicable changes for {{persoane}} employees. Applying and exporting use the full plan, regardless of these filters.",
+  "ai.exceptii_explicit": "Exceptions include occupied, blocked and identical entries. Identical entries are not errors and do not create a new change.",
   "selector_angajat.indiciu": "Name or number",
   "selector_angajat.cauta": "Find employee by name or number",
   "selector_angajat.goleste": "Clear search",
