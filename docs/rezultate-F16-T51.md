@@ -36,6 +36,10 @@ Rezultate finale: build frontend trecut (avertismentele PDF/module externalizate
 
 Artefacte locale finale: `verificare-ui-2026-11-13T11-28-07-096Z` (ro), `verificare-ui-2026-11-13T11-29-09-373Z` (en/dark), `verificare-ui-2026-11-13T11-26-30-077Z` (UX30), `verificare-ui-2026-11-13T11-28-05-307Z` (Pontaj–Absențe), toate în `build/bin/`. Proba operatorului în WebView2 și pe date operaționale nu a fost făcută.
 
+Build desktop complet din commitul `d1dc0d2`, prin `build.ps1`, cu Wails CLI 2.17.1: `build/bin/pontix-1.0.1-20261113-133120-391d46cedf144966912dd3c73694ec9d/pontix.exe`. Alături sunt manualele MD/HTML/PDF 1.0.1, ediția 1.75, cu același commit; arhiva `.zip` este lângă director. Scriptul a verificat produsul/versiunea executabilului și a generat manifestul cu sumele fișierelor. Pachet local pentru probă, fără publicare.
+
+Primul build complet a folosit CLI-ul global 2.17.0. Încercarea de compilare locală a CLI-ului prin `go build -mod=readonly` a fost refuzată din cauza sumelor unor dependențe ale uneltei, nefolosite de aplicație. Fără schimbări în go.mod/go.sum, buildul final a fost refăcut cu o funcție PowerShell temporară `function wails { & go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.1 @args }`, urmată de `./build.ps1`. Nu s-a instalat sau schimbat CLI-ul global. Arborele Git a rămas curat după build.
+
 ## Ce urmează, din planul comun
 
 | Lot | Stare | Următorul pas |
