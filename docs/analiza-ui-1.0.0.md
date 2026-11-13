@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+Lotul 2, 1.0.3: [filtre locale Absențe și criterii explicite ale regulilor](rezultate-F16-T52.md). UI100-07 este ameliorat prin eliminarea filtrelor aparent globale; compactarea completă a evidenței și a comenzilor de lot rămâne de făcut. Niciun punct UI100 nu este marcat complet doar pe baza acestui lot.
+
 Primul lot comun celor trei analize este implementat în 1.0.1: [selecția ascunsă, domeniul publicării și închiderii](rezultate-F16-T51.md), F16-T51. Acesta rezolvă UX100-01/02 și riscurile de domeniu din auditul meniurilor; UI100-01–10 de mai jos rămân de făcut, inclusiv compactarea Planificării. Nu se marchează drept rezolvate recomandări vizuale care nu au fost implementate.
 
 Data: 2026-11-13. Autor: Codex. Task: F16-T48. Recomandările sunt propuneri, fără implementare sau decizii acceptate.

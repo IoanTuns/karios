@@ -1,5 +1,7 @@
 # Documentația Pontix
 
+Lotul 2 din analize: [filtre locale Absențe și criteriile regulilor, 1.0.3](rezultate-F16-T52.md).
+
 Progresul comun al celor trei analize: [primul lot implementat în 1.0.1 și lista rămasă](rezultate-F16-T51.md).
 
 Meniuri și filtre în 1.0.0: [inventar, avantaje, probleme și recomandări pe fiecare ecran](analiza-meniuri-filtre-1.0.0.md), F16-T50 (2026-11-13).

@@ -45,7 +45,7 @@ Primul build complet a folosit CLI-ul global 2.17.0. Încercarea de compilare lo
 | Lot | Stare | Următorul pas |
 | --- | --- | --- |
 | 1. Domeniul selecției/publicării/închiderii | gata | Proba operatorului și integrare numai cu aprobarea omului. |
-| 2. Filtre Absențe și criterii ale regulilor | de făcut | Stabilirea domeniului comun/local și separarea criteriilor de calcul de filtrele vizuale. |
+| 2. Filtre Absențe și criterii ale regulilor | gata, F16-T52, 1.0.3 | [Rezultate și verificări](rezultate-F16-T52.md); proba operatorului. |
 | 3. Compactarea Planificării | de făcut | Minimum cinci persoane vizibile la 1024×640 în densitatea normală. |
 | 4. Continuitatea între ecrane | de făcut | Perioadă explicită, sincronizare și acces din verificări la corecturi. |
 | 5. Meniuri și filtre consecvente | de făcut | Navigarea Setări, gruparea comenzilor, resetarea și căutarea. |

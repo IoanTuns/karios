@@ -6,6 +6,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I138 | 2026-11-13 | Lotul 2: filtre locale explicite pentru evidența Absențelor, selector independent în Sumar, domeniu/resetare în Gantt și prezentarea criteriilor drept „Cui se aplică regula”, fără schimbări de calcul. | Utilizator, Codex | transformată | [F16-T52, 1.0.3](rezultate-F16-T52.md); D110 propusă. |
 | I137 | 2026-11-13 | Primul lot comun analizelor: persoane ascunse explicite la atribuirea în lot, domeniul întregii secțiuni la publicare și efectul întregii luni la închidere. | Utilizator, Codex | transformată | [F16-T51 gata, 1.0.1](rezultate-F16-T51.md); restul recomandărilor I134–I136 rămân deschise. |
 | I136 | 2026-11-13 | Contract clar pentru meniuri și filtre: selecție ascunsă explicită în Angajați, domeniu declarat pe vederile Absențelor, criterii ale regulilor separate de filtre vizuale, căutare și resetare consecvente; navigare Setări și meniuri secundare simplificate. | Codex | nouă | [F16-T50: audit pe 14 ecrane](analiza-meniuri-filtre-1.0.0.md); recomandările rămân propuneri. |
 | I135 | 2026-11-13 | Clarificări UX pentru domeniul operațiilor față de filtre, perioada între ecrane, salvare/publicare/sincronizare, corecții din verificarea lunii și recuperare; traseu de învățare probat cu operatori. | Codex | nouă | [F16-T49: analiza UX 1.0.0](analiza-ux-1.0.0.md); riscurile publicării și sintezei închiderii cer validare înainte de implementare. |

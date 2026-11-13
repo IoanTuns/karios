@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+Lotul 2: [F16-T52, 1.0.3](rezultate-F16-T52.md) clarifică filtrele între vederile Absențelor și domeniul criteriilor regulilor. Nu rezolvă integral UX100-03–10 (perioade între toate ecranele, sincronizare, corecturi și învățare), care rămân deschise.
+
 - [x] UX100-01: domeniul existent al publicării este explicit înainte de previzualizare și în confirmare, cu perioadă/secțiune și persoane ascunse; F16-T51, 1.0.1.
 - [x] UX100-02: sinteza închiderii precizează efectul asupra întregii luni și etichetează numărul ca persoane vizibile; F16-T51, 1.0.1.
 - [ ] UX100-03–10: rămân de făcut; nu sunt incluse în primul lot.

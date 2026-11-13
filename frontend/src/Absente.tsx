@@ -46,6 +46,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
     const [anText, setAnText] = useState(String(an));
     const [dateAbsente, setDateAbsente] = useState<datebaza.AbsenteAn | null>(null);
     const [angajat, setAngajat] = useState(filtruInitial?.angajatId ?? '');
+    const [angajatSumar, setAngajatSumar] = useState(filtruInitial?.angajatId ?? '');
     const [categorie, setCategorie] = useState('');
     const [filtruAprobare, setFiltruAprobare] = useState('');
     const [cautareAbsente, setCautareAbsente] = useState('');
@@ -82,6 +83,9 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
         setAn(filtruInitial.an);
         setAnText(String(filtruInitial.an));
         setAngajat(filtruInitial.angajatId);
+        setAngajatSumar(filtruInitial.angajatId);
+        setSelectate(new Set());
+        setSectiuneActiva('zile');
     }, [filtruInitial]);
 
     function aplica(r: main.RaspunsAbsente) {
@@ -154,7 +158,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
         }
     }
     const tipPentru = (cod: string) => tipuri.find(tip => tip.cod === cod);
-    const persoane = date.angajati.filter(a => !angajat || a.id === angajat);
+    const persoane = date.angajati.filter(a => !angajatSumar || a.id === angajatSumar);
     const textCautat = normalizat(cautareAbsente.trim());
     const vizibile = (dateAbsente?.zile??[]).filter(z => {
         if(!corespundeStare(z.activ,stareLista))return false;
@@ -171,6 +175,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
         return true;
     });
     const alese = vizibile.filter(z => selectate.has(cheieZi(z)));
+    const angajatFormular = sectiuneActiva === 'sumar' ? angajatSumar : sectiuneActiva === 'zile' || sectiuneActiva === 'toate' ? angajat : '';
     function schimbaFiltru(actiune: () => void) { actiune(); setSelectate(new Set()); }
     function anuleaza(lista: datebaza.ZiAbsenta[]) {
         if (!lista.filter(z=>z.activ).length || !window.confirm(t('absente.confirma_anulare', {numar: lista.length}))) return;
@@ -185,11 +190,6 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
                 <button className="buton primar" disabled={ocupat || incarcare || !dateAbsente || !date.angajati.length || !tipuri.some(tip => tip.activ)} onClick={() => { setEroare(''); setLotEditat(null); setZiEditata(null); }}>{t('absente.adauga')}</button></div></div>
         {!categorieEditata && !tipEditat && ziEditata === undefined && !lotEditat && eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}{mesaj && <p className="mesaj succes" role="status">{mesaj}</p>}
         {incarcare ? <p role="status">{t('ui.incarcare')}</p> : !dateAbsente ? <button className="buton secundar" onClick={() => setReincarcare(x => x + 1)}>{t('ui.reincearca')}</button> : <>
-            <div className="unelte filtre-absente"><label>{t('ui.angajat')}<select aria-label={t('ui.angajat')} value={angajat} disabled={ocupat} onChange={e => schimbaFiltru(() => setAngajat(e.target.value))}><option value="">{t('absente.toti_angajatii')}</option>{date.angajati.map(a => <option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>)}</select></label>
-                <label>{t('absente.categorie')}<select aria-label={t('absente.categorie')} disabled={ocupat} value={categorie} onChange={e => schimbaFiltru(() => setCategorie(e.target.value))}><option value="">{t('absente.toate_categoriile')}</option>{categorii.map(c => <option key={c} value={c}>{numeCategorie(c)}</option>)}</select></label>
-                <label>{t('absente.aprobare')}<select aria-label={t('absente.aprobare')} disabled={ocupat} value={filtruAprobare} onChange={e => schimbaFiltru(() => setFiltruAprobare(e.target.value))}><option value="">{t('absente.toate_starile')}</option>{stariAprobare.map(s => <option key={s} value={s}>{t(`absente.aprobare_${s}`)}</option>)}</select></label>
-                <label>{t('absente.cauta')}<input name="cautare_absente" aria-label={t('absente.cauta')} placeholder={t('absente.cauta_indiciu')} disabled={ocupat} value={cautareAbsente} onChange={e => schimbaFiltru(() => setCautareAbsente(e.target.value))}/></label>
-                <button className="legatura" disabled={ocupat} onClick={() => setReincarcare(x => x + 1)}>{t('absente.reincarca')}</button></div>
             <div className="taburi-sectiuni" role="group" aria-label={t('ui.absente')}>
                 {SECTIUNI.map(s => <button key={s} type="button" className={`buton-tab ${sectiuneActiva === s ? 'activ' : ''}`} aria-pressed={sectiuneActiva === s} onClick={() => setSectiuneActiva(s)}>{t(`absente.sectiune_${s}`)}</button>)}
             </div>
@@ -204,6 +204,8 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
             </>}
             {(sectiuneActiva === 'toate' || sectiuneActiva === 'sumar') && <>
             <h2>{t('absente.sumar', {an})}</h2><p className="nota-calendar">{t('absente.sumar_indiciu')}</p>
+            <div className="unelte" role="group" aria-label={t('filtre_absente.sumar_titlu')}><label>{t('ui.angajat')}<select name="angajat_sumar" value={angajatSumar} disabled={ocupat} onChange={e=>setAngajatSumar(e.target.value)}><option value="">{t('absente.toti_angajatii')}</option>{date.angajati.map(a=><option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>)}</select></label><button type="button" className="buton secundar" disabled={ocupat} onClick={()=>setAngajatSumar('')}>{t('filtre_absente.reseteaza_sumar')}</button></div>
+            <p className="nota-calendar" role="status">{t('filtre_absente.sumar_domeniu',{an,numar:persoane.length})}</p>
             <div className="panou tabel-derulant"><table className="sumar-absente"><thead><tr><th>{t('ui.angajat')}</th><th>{t('absente.drept_contractual')}</th>{categorii.map(c => <th key={c}>{numeCategorie(c)}</th>)}</tr></thead><tbody>
                 {persoane.map(a => {
                     const odihnaNerespinsa = zile.filter(z => z.angajat_id === a.id && tipPentru(z.cod)?.categorie === 'ODIHNA' && (z.stare_aprobare || 'IN_ASTEPTARE') !== 'RESPINSA');
@@ -218,6 +220,14 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
             </>}
             {(sectiuneActiva === 'toate' || sectiuneActiva === 'zile') && <>
             <h2>{t('absente.evidenta')}</h2>
+            <p className="nota-calendar">{t('filtre_absente.evidenta_indiciu')}</p>
+            <div className="unelte filtre-absente" role="group" aria-label={t('filtre_absente.evidenta_titlu')}><label>{t('ui.angajat')}<select aria-label={t('ui.angajat')} name="angajat_evidenta" value={angajat} disabled={ocupat} onChange={e => schimbaFiltru(() => setAngajat(e.target.value))}><option value="">{t('absente.toti_angajatii')}</option>{date.angajati.map(a => <option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>)}</select></label>
+                <label>{t('absente.categorie')}<select aria-label={t('absente.categorie')} disabled={ocupat} name="categorie_evidenta" value={categorie} onChange={e => schimbaFiltru(() => setCategorie(e.target.value))}><option value="">{t('absente.toate_categoriile')}</option>{categorii.map(c => <option key={c} value={c}>{numeCategorie(c)}</option>)}</select></label>
+                <label>{t('absente.aprobare')}<select aria-label={t('absente.aprobare')} disabled={ocupat} name="aprobare_evidenta" value={filtruAprobare} onChange={e => schimbaFiltru(() => setFiltruAprobare(e.target.value))}><option value="">{t('absente.toate_starile')}</option>{stariAprobare.map(s => <option key={s} value={s}>{t(`absente.aprobare_${s}`)}</option>)}</select></label>
+                <label>{t('absente.cauta')}<input name="cautare_absente" aria-label={t('absente.cauta')} placeholder={t('absente.cauta_indiciu')} disabled={ocupat} value={cautareAbsente} onChange={e => schimbaFiltru(() => setCautareAbsente(e.target.value))}/></label>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={()=>schimbaFiltru(()=>{setAngajat('');setCategorie('');setFiltruAprobare('');setCautareAbsente('');setStareLista('ACTIVE');})}>{t('filtre_absente.reseteaza_evidenta')}</button>
+                <button className="legatura" disabled={ocupat} onClick={() => setReincarcare(x => x + 1)}>{t('absente.reincarca')}</button></div>
+            <p className="nota-calendar" role="status" data-filtre-evidenta>{t('filtre_absente.evidenta_rezumat',{an,angajat:angajat?numeAngajat(date.angajati.find(a=>a.id===angajat)):t('absente.toti_angajatii'),categorie:categorie?numeCategorie(categorie):t('absente.toate_categoriile'),aprobare:filtruAprobare?t('absente.aprobare_'+filtruAprobare):t('absente.toate_starile'),stare:t('ui.filtru_stare_'+stareLista),cautare:cautareAbsente||t('filtre_absente.fara_cautare'),numar:vizibile.length})}</p>
             <div className="unelte-calendar">
                 <p className="nota-calendar">{t('absente.zile_inregistrate', {numar:vizibile.length})}</p><FiltruStare nume="zile_absenta" valoare={stareLista} schimba={s=>{setStareLista(s);setSelectate(new Set());}} disabled={ocupat}/>
                 <div className="actiuni-calendar">
@@ -262,7 +272,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
         </>}
         {categorieEditata&&<FormularCategorieAbsenta categorie={categorieEditata} ocupat={ocupat} eroare={eroare} inchide={()=>{setCategorieEditata(null);setEroare('');}} salveaza={c=>executa(()=>SalveazaCategorieAbsenta(c,an))}/>}
         {tipEditat && <FormularTip key={tipEditat.cod || 'nou'} tip={tipEditat} categorii={categoriiDate} ocupat={ocupat} eroare={eroare} inchide={() => { setTipEditat(null); setEroare(''); }} salveaza={tip => executa(() => SalveazaTipAbsenta(tipEditat.cod, tip, an))}/>}
-        {(ziEditata !== undefined || lotEditat) && dateAbsente && <FormularAbsente key={lotEditat ? `lot-${lotEditat.map(cheieZi).join(',')}` : ziEditata ? cheieZi(ziEditata) : 'nou'} zi={ziEditata ?? null} lot={lotEditat} date={date} absente={dateAbsente} angajatImplicit={angajat} precompletare={ziEditata === null && !lotEditat ? precompletare : null} ocupat={ocupat} eroare={eroare} inchide={() => { setZiEditata(undefined); setLotEditat(null); setEroare(''); setPrecompletare(null); }} salveaza={zile => executa(() => SalveazaAbsente(zile, an))}/>}
+        {(ziEditata !== undefined || lotEditat) && dateAbsente && <FormularAbsente key={lotEditat ? `lot-${lotEditat.map(cheieZi).join(',')}` : ziEditata ? cheieZi(ziEditata) : 'nou'} zi={ziEditata ?? null} lot={lotEditat} date={date} absente={dateAbsente} angajatImplicit={angajatFormular} precompletare={ziEditata === null && !lotEditat ? precompletare : null} ocupat={ocupat} eroare={eroare} inchide={() => { setZiEditata(undefined); setLotEditat(null); setEroare(''); setPrecompletare(null); }} salveaza={zile => executa(() => SalveazaAbsente(zile, an))}/>}
         {docPrevizualizat && <PrevizualizareCerere doc={docPrevizualizat} inchide={() => setDocPrevizualizat(null)} descarca={() => descarcaObiectDocument(docPrevizualizat)}/>}
     </section>;
 }

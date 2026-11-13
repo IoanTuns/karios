@@ -4,11 +4,13 @@
 
 - [x] P1 Angajați: selecția vizibilă/ascunsă și verificarea listei complete înainte de atribuirea categoriei; F16-T51, 1.0.1.
 - [x] P1 Planificare: domeniul publicării declarat înainte de operație și în previzualizare; F16-T51, 1.0.1.
-- [ ] P1 Absențe: domeniul filtrelor între vederi — de făcut.
-- [ ] P1 Configurare pontaj: criteriile regulilor distincte de filtrele vizuale — de făcut.
+- [x] P1 Absențe: filtre locale explicite pentru evidență, Sumar și Gantt, cu rezumat și resetare; F16-T52, 1.0.3.
+- [x] P1 Configurare pontaj: „Cui se aplică regula”, domeniu și efectul eliminării criteriilor; F16-T52, 1.0.3.
 - [ ] Recomandările P2/P3, inclusiv resetarea globală — de făcut.
 
 Implementare și probe: [rezultate F16-T51](rezultate-F16-T51.md). Inventarul de mai jos descrie 1.0.0.
+
+Lotul 2: [rezultate și limite F16-T52](rezultate-F16-T52.md). Resetările implementate sunt locale Absențelor; resetarea globală a filtrelor din toate ecranele rămâne deschisă.
 
 Data: 2026-11-13. Autor: Codex. Task: F16-T50. Audit cerut de utilizator după analizele UI și UX. Toate recomandările sunt propuneri, fără implementare.
 

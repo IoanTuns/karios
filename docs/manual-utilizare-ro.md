@@ -116,6 +116,15 @@ Deschide **Setări → Zile libere legale**, alege anul și verifică lista. Po�
 
 ## 6. Concedii și absențe: înregistrarea corectă
 
+Anul ales este comun secțiunilor, iar filtrele sunt locale:
+
+- **Zile înregistrate → Pe zile / Pe cereri:** persoană, categorie, aprobare, căutare și stare a înregistrării. Rezumatul arată domeniul și numărul zilelor afișate. **Resetează filtrele evidenței** golește persoana, categoria, aprobarea și căutarea și revine la înregistrări Active; anul și celelalte secțiuni rămân neschimbate.
+- **Sumar pe angajat:** selectorul propriu restrânge persoanele afișate. Categoria, aprobarea, căutarea și starea din evidență nu restrâng soldurile anuale. **Arată toate persoanele în sumar** elimină numai selecția acestui sumar.
+- **Cronologie (Gantt):** compartimentul și opțiunea pentru suprapuneri restrâng rândurile grilei. Intervalele și alertele sintetice privesc anul întreg; scara anuală/lunară schimbă afișarea. **Resetează filtrele Gantt** golește compartimentul și suprapunerile, păstrând scara.
+- **Categorii / Tipuri de absență:** filtrele de stare privesc numai nomenclatorul respectiv.
+
+În **Toate secțiunile**, fiecare grup de filtre stă lângă conținutul pe care îl controlează. Schimbarea unui filtru al evidenței golește selecția zilelor, fără să modifice datele. Deschiderea din Pontaj afișează evidența persoanei respective.
+
 1. Deschide **Concedii și absențe** și alege anul.
 2. Apasă **Înregistrează zile** și selectează angajatul, tipul și intervalul.
 3. Verifică datele bifate. Weekendurile și sărbătorile pot fi selectate; folosește explicit selecția luni–vineri fără sărbători numai dacă se potrivește cererii și programului persoanei.
@@ -208,6 +217,8 @@ O planificare divergentă, modificată separat, nu este suprascrisă. Absențele
 ## 9. Ore, totaluri și ture peste miezul nopții
 
 În **Setări → Configurare pontaj**, configurația stabilește repartizarea orelor și sursele coloanelor. Modificarea se poate reflecta în perioadele recalculate și în rapoartele generate ulterior. Salvează configurația numai după verificarea regulilor folosite de organizație.
+
+Într-o regulă condiționată, **Cui se aplică regula** conține criterii salvate ale regulii, nu filtre de afișare. Eliminarea unui criteriu poate lărgi domeniul; **Elimină toate restricțiile profesionale** lasă regula fără restricții profesionale, păstrând celelalte condiții ale ei. Numărul persoanelor corespunzătoare privește lista curentă și nu este rezultat de calcul sau validare salarială. Schimbarea devine efectivă numai după **Salvează** configurația. Filtrul Active/Inactive/Toate de deasupra regulilor controlează doar regulile afișate.
 
 | Afișaj | Cum se citește |
 | --- | --- |

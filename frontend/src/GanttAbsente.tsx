@@ -267,9 +267,11 @@ export function PanouGanttAbsente({
 			return {zi, data, esteWeekend};
 		});
 	}, [an, lunaSelectata]);
+	const compartimentAfisat = date.departamente?.find(d=>d.id===filtruDepartament);
 
 	return (
 		<div className="panou-gantt-absente">
+			<p className="nota-calendar">{t('filtre_absente.gantt_sinteza')}</p>
 			{/* Metric carduri sintetice */}
 			<div className="carduri-sumar-comparativ">
 				<div className="card-sumar-comp">
@@ -318,12 +320,13 @@ export function PanouGanttAbsente({
 			)}
 
 			{/* Bara de filtrare și comutare vizualizare */}
-			<div className="bara-filtre-comparativ">
+			<p className="nota-calendar">{t('filtre_absente.gantt_indiciu')}</p>
+			<div className="bara-filtre-comparativ" role="group" aria-label={t('filtre_absente.gantt_titlu')}>
 				<div className="grup-filtre-comp">
 					<label>
 						{t('gantt.scara')}
 						<select
-							value={lunaSelectata}
+							name="gantt_scara" value={lunaSelectata}
 							onChange={e => setLunaSelectata(Number(e.target.value))}
 						>
 							<option value={0}>📅 {t('gantt.panorama')}</option>
@@ -338,7 +341,7 @@ export function PanouGanttAbsente({
 					<label>
 						{t('gantt.departament')}
 						<select
-							value={filtruDepartament}
+							name="gantt_compartiment" value={filtruDepartament}
 							onChange={e => setFiltruDepartament(e.target.value)}
 						>
 							<option value="">{t('gantt.toate_departamentele')}</option>
@@ -353,11 +356,12 @@ export function PanouGanttAbsente({
 					<label className="bifa-discrepante">
 						<input
 							type="checkbox"
-							checked={doarCuSuprapuneri}
+							name="gantt_suprapuneri" checked={doarCuSuprapuneri}
 							onChange={e => setDoarCuSuprapuneri(e.target.checked)}
 						/>
 						<span>{t('gantt.doar_suprapuneri')}</span>
 					</label>
+					<button type="button" className="buton secundar" onClick={()=>{setFiltruDepartament('');setDoarCuSuprapuneri(false);}}>{t('filtre_absente.reseteaza_gantt')}</button>
 				</div>
 
 				<div className="legenda-comparativ">
@@ -369,6 +373,7 @@ export function PanouGanttAbsente({
 			</div>
 
 			{/* Grila Gantt propriu-zisă */}
+			<p className="nota-calendar" role="status" data-filtre-gantt>{t('filtre_absente.gantt_rezumat',{an,compartiment:compartimentAfisat?denumireDepartament(compartimentAfisat,i18n.language):filtruDepartament||t('gantt.toate_departamentele'),suprapuneri:t(doarCuSuprapuneri?'ui.da':'ui.nu'),numar:angajatiAfisati.length})}</p>
 			<div className="tabel-derulant-comparativ">
 				{lunaSelectata === 0 ? (
 					/* 1. Vizualizare panoramică anuală (12 coloane) */

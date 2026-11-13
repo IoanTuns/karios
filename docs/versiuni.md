@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.3 - 2026-11-13
+
+F16-T52. Filtrele din Concedii și absențe au domeniu local explicit: evidența Pe zile/Pe cereri are filtre, rezumat și resetare proprii; Sumarul anual are selector separat de persoană, iar Gantt-ul explică filtrele locale și permite resetarea lor fără schimbarea scării. Căutarea sau aprobarea din evidență nu schimbă soldurile anuale. În Configurare pontaj, criteriile profesionale apar drept „Cui se aplică regula”, cu domeniu, numărul persoanelor corespunzătoare și explicația extinderii la eliminarea criteriilor. Fără schimbări de calcul, rapoarte sau bază de date. Texte ro/en și manual ediția 1.77.
+
 ## 1.0.2 - 2026-11-13
 
 F16-T52, commit separat de dependențe: modulul `github.com/ncruces/go-sqlite3-wasm/v6` actualizat de la 6.6.35401 la 6.7.35401, conform verificării D007. Go 1.27.4 și pachetele npm declarate nu au actualizări semnalate. Manual revizuit, fără schimbări de conținut.
