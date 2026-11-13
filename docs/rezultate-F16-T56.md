@@ -36,7 +36,9 @@ Contrastul este calculat din culorile CSS solide, cu suprapunerea fundalurilor t
 
 Artefacte locale finale în `build/bin/`: `verificare-ui-2026-11-13T14-30-46-569Z` (lizibilitate ro), `verificare-ui-2026-11-13T14-30-46-563Z` (en), fiecare cu `masuri-lizibilitate.json` și capturi. Regresii: `verificare-ui-2026-11-13T14-30-46-847Z` (Planificare compactă ro), `verificare-ui-2026-11-13T14-28-15-366Z` (compactă en), `verificare-ui-2026-11-13T14-28-17-496Z` (meniuri/filtre), `verificare-ui-2026-11-13T14-28-17-450Z` (UX30). Sunt probe cu punte simulată, nu cu baza operațională.
 
-Nu s-au schimbat calcule, reguli de plată, rapoarte, migrări sau teste contabile de referință. Buildul desktop se consemnează după generare.
+Nu s-au schimbat calcule, reguli de plată, rapoarte, migrări sau teste contabile de referință.
+
+Build desktop complet din commitul local `79f53d9`, prin `build.ps1` și CLI Wails 2.17.1 exact, folosind funcție PowerShell temporară cu `go run`, fără instalare globală. Pachet: `build/bin/pontix-1.0.7-20261113-163233-ad74ff9bded24590aa5b2803c4beffd4.zip`. Directorul cu același nume conține executabilul și manualele MD/HTML/PDF 1.0.7, ediția 1.81. Scriptul a verificat proprietățile Windows ale executabilului, versiunea/commitul manualelor și sumele fișierelor; manifest complet, arbore Git curat după build. Pachet local pentru proba F16-T57.
 
 ## Dependențe și predare
 
