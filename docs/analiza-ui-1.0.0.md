@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+[F16-T59–T63, până la 1.0.13](rezultate-restante-secventiale.md): organizare Schimburi/Rapoarte, domeniu AI, acces la corecturi și căutare în selectorul Angajat. Nu închid criteriile ce necesită DPI Windows sau observație umană.
+
 Lotul 6, F16-T56, 1.0.7: [legende/texte de operare, contrast, focus și probe de scalare](rezultate-F16-T56.md). UI100-05 rămâne parțial până la proba Windows/WebView2 reală; UI100-09 nu este validat de capturi automate. [Fișa F16-T57](proba-lizibilitate-operator.md) păstrează explicit verificarea cu operatori.
 
 Lotul 5, 1.0.6: [navigare secundară unică și meniuri/filtre](rezultate-F16-T55.md). UI100-03 este parțial: eliminată dublarea Setărilor și derularea orizontală a destinațiilor; panoul configurării ghidate rămâne de simplificat. Nu se închide integral criteriul vizual.

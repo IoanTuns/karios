@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.13 - 2026-11-13
+
+F16-T62. După anularea reușită a absențelor, retragerea pozițiilor din Planificare sau anularea unei operații AI, persoanele și zilele cunoscute au legături către celula din Pontaj. Navigarea filtrează persoana, selectează/focalizează ziua și păstrează protecția editărilor nesalvate. Legăturile nu restaurează automat programe. Paginare pentru loturi mari, ținte duplicate eliminate. Manual ediția 1.87, ro/en; fără schimbarea anulărilor sau calculelor din backend.
+
 ## 1.0.12 - 2026-11-13
 
 F16-T61. Asistentul AI separă persoanele afectate de filtrele tabelului de previzualizare. Rezumatul arată afișate/total și domeniul complet al aplicării/exportului; excepțiile explică pozițiile identice. Resetare locală, fără schimbarea planului. Manual ediția 1.86, ro/en.

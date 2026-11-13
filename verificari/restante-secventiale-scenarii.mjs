@@ -59,6 +59,34 @@ export async function verificaRestante({evalueaza,asteapta,apasa,completeaza,cat
  assert.equal(await evalueaza('window.__aplicariAI[0][0].selectie.tip'),'toti');
  assert.equal(await evalueaza('window.__aplicariAI[0][1]'),'restante-ai');
  if(pasi<4)return;
+ const verificaTinta=async zi=>{await asteapta(()=>evalueaza(`document.activeElement?.matches('.grila-pontaj input[data-zi="${zi-1}"]')`),'Ziua tinta nu primeste focus');assert.equal(await evalueaza("document.querySelector('.unelte-perioada input[type=number]').value"),'2027');assert.equal(await evalueaza("document.querySelector('.unelte-perioada select').value"),'11');assert(await evalueaza("Boolean(document.querySelector('.tinta-verificare'))"));};
+ await evalueaza(`(()=>{const api=window.go.main.App,a=window.__planRestante.persoane[0];const anulare={operatie_id:'restante-aplicat',token:'undo-restante',creat_la:'2027-11-01',conflicte:0,anulata:false,randuri:Array.from({length:27},(_,i)=>({angajat_id:a.id,nume:a.nume,data:'2027-11-'+String(i+2).padStart(2,'0'),acum:'Z7',restaurat:'',motiv:''}))};api.PrevizualizeazaAnulareAI=async()=>({anulare});api.AnuleazaUltimaOperatieAI=async()=>({anulare:{...anulare,anulata:true}});})()`);
+ await apasa(t('ai.instrumente'));await apasa(t('ai.anulare_pregateste'));
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('.instrumente-asistent-ai .subsol-plan-ai input'))"),'Anulare AI lipsa');
+ await evalueaza("document.querySelector('.instrumente-asistent-ai .subsol-plan-ai input').click()");await apasa(t('ai.anulare_confirma'));
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('[data-corecturi-pontaj]'))"),'Corecturi AI lipsa');
+ assert.equal(await evalueaza("document.querySelectorAll('[data-corectie-zi]').length"),25);
+ await evalueaza("document.querySelector('[data-corecturi-pontaj] .actiuni-corectie:last-child button:last-child').click()");
+ assert.equal(await evalueaza("document.querySelectorAll('[data-corectie-zi]').length"),2);
+ await evalueaza("document.querySelector('[data-corecturi-pontaj] .actiuni-corectie:last-child button:first-child').click()");
+ await asteapta(()=>evalueaza("document.querySelector('[data-corectie-zi]').getAttribute('data-corectie-zi')==='2027-11-02'"),'Pagina corecturilor neactualizata');
+ await evalueaza("document.querySelector('[data-corectie-zi]').click()");
+ await verificaTinta(2);
+ await evalueaza(`(async()=>{const api=window.go.main.App,a=(await api.DateInitiale()).date.angajati[0];await api.SalveazaAbsente([{angajat_id:a.id,data:'2027-11-03',cod:'CO',activ:true,stare_aprobare:'APROBATA',revizie:''}],2027);window.__salvareAbsenteCorectie=api.SalveazaAbsente;api.SalveazaAbsente=async()=>({eroare:{cod:'date.eroare'}});})()`);
+ await apasa(t('ui.absente'));await asteapta(()=>evalueaza("Boolean(document.querySelector('.modul-absente input[type=number]'))"),'Absente lipsa');
+ await completeaza('.modul-absente input[type=number]','2027');await evalueaza("document.querySelector('.modul-absente .unelte-perioada form').requestSubmit()");
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('.tabel-absente tbody tr'))"),'Absenta de proba lipsa');
+ await apasa(t('absente.sterge_zi'));await asteapta(()=>evalueaza("Boolean(document.querySelector('.modul-absente [role=alert]'))"),'Eroare anulare lipsa');
+ assert.equal(await evalueaza("Boolean(document.querySelector('[data-corecturi-pontaj]'))"),false);
+ await evalueaza('window.go.main.App.SalveazaAbsente=window.__salvareAbsenteCorectie');await apasa(t('absente.sterge_zi'));
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('[data-corectie-zi=\"2027-11-03\"]'))"),'Corectie absenta lipsa');
+ await evalueaza("document.querySelector('[data-corectie-zi]').click()");await verificaTinta(3);
+ await evalueaza(`(async()=>{const api=window.go.main.App,a=(await api.DateInitiale()).date.angajati[0],s=(await api.ListaSchimburi()).schimburi[0];await api.SalveazaPlanificare(2027,11,[{id:'retragere-restante',angajat_id:a.id,data:'2027-11-04',schimb_id:s.id,sectiune:'DUPA_AMIAZA',activ:true,stare:'NEPUBLICATA',revizie:''}]);})()`);
+ await apasa(t('ui.planificare'));await asteapta(()=>evalueaza("Boolean(document.querySelector('.comutator-mod'))"),'Planificare lipsa');
+ await apasa(t('planificare.mod_lista'));await asteapta(()=>evalueaza("Boolean(document.querySelector('.tabel-planificare tbody tr'))"),'Lista plan lipsa');
+ await apasa(t('planificare.retrage'));await asteapta(()=>evalueaza("Boolean(document.querySelector('[data-corectie-zi]'))"),'Corectie plan lipsa');
+ await evalueaza("document.querySelector('[data-corectie-zi]').click()");await verificaTinta(4);
+
 
 
 }

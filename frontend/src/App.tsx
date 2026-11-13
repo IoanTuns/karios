@@ -41,7 +41,7 @@ const Jurnal = lazy(() => import('./Jurnal').then(m => ({ default: m.Jurnal })))
 
 type Ecran = 'angajati' | 'pontaj' | 'planificare' | 'sarbatori' | 'schimburi' | 'categorii_program' | 'absente' | 'definire_rapoarte' | 'rapoarte' | 'asistent_ai' | 'reguli_pontaj' | 'jurnal_modificari' | 'conturi' | 'setari';
 type PerioadaLucru = {an:number;luna:number};
-type OptiuniNavigare = {perioada?:PerioadaLucru;angajatId?:string;codProgram?:string;aprobare?:string;dupa?:()=>void};
+type OptiuniNavigare = {perioada?:PerioadaLucru;angajatId?:string;data?:string;codProgram?:string;aprobare?:string;dupa?:()=>void};
 const ecranePrincipale: Ecran[] = ['angajati', 'pontaj', 'planificare', 'absente', 'rapoarte', 'asistent_ai', 'setari'];
 const sectiuniSetari: Ecran[] = ['setari', 'sarbatori', 'schimburi', 'categorii_program', 'reguli_pontaj', 'definire_rapoarte', 'jurnal_modificari', 'conturi'];
 
@@ -231,6 +231,10 @@ function App() {
                     ...(optiuni?.angajatId?{angajatId:optiuni.angajatId,stareInitiala:'TOATE' as const}:{}),
                     ...(!optiuni&&vechi?.angajatId?{angajatId:vechi.angajatId,stareInitiala:vechi.stareInitiala}:{}),
                 };
+                if(optiuni?.angajatId&&optiuni.data?.startsWith(String(p.an).padStart(4,'0')+'-'+String(p.luna).padStart(2,'0')+'-')){
+                    const tinta={angajatId:optiuni.angajatId,data:optiuni.data};
+                    contextPontaj.current.selectie={inceput:tinta,sfarsit:tinta};contextPontaj.current.focalizeazaTinta=true;
+                }
             }
             if(item==='absente'&&optiuni)setFiltruAbsente({an:p.an,angajatId:optiuni.angajatId||'',luna:p.luna,aprobare:optiuni.aprobare});
             if(item==='sarbatori')setAnCalendar(p.an);
@@ -348,18 +352,18 @@ function App() {
                 : !date ? <button className="buton secundar" disabled={ocupat} onClick={() => executa(DateInitiale, '')}>{t('ui.reincearca')}</button>
                 : <ErrorBoundary key={ecran} numeModul={ecran}>
                     <Suspense fallback={<div className="asteptare" role="status">{t('ui.incarcare')}</div>}>
-                    {ecran === 'pontaj' ? <Pontaj key={revizieNavigare} onPerioada={actualizeazaPerioada} onVerificaLuna={(an,luna)=>setVerificareDeschisa({an,luna})} onAjutor={(id,versiune)=>setAjutor({ecran:'pontaj',id,versiune})} date={date} context={contextPontaj} onModificari={setPontajModificat} onOcupat={setPontajOcupat} onDeschideAbsente={(an,angajatId)=>schimbaEcran('absente',{perioada:{an,luna:perioadaLucru.luna},angajatId})}/>
-                    : ecran === 'planificare' ? <Planificare onPerioada={actualizeazaPerioada} key={revizieNavigare} date={date} onModificari={setPontajModificat} initial={perioadaLucru} onOcupat={setPontajOcupat} onDeschidePontaj={(an,luna)=>schimbaEcran('pontaj',{perioada:{an,luna}})}/>
+                    {ecran === 'pontaj' ? <Pontaj onCorectie={(an,luna,angajatId,data)=>schimbaEcran('pontaj',{perioada:{an,luna},angajatId,data})} key={revizieNavigare} onPerioada={actualizeazaPerioada} onVerificaLuna={(an,luna)=>setVerificareDeschisa({an,luna})} onAjutor={(id,versiune)=>setAjutor({ecran:'pontaj',id,versiune})} date={date} context={contextPontaj} onModificari={setPontajModificat} onOcupat={setPontajOcupat} onDeschideAbsente={(an,angajatId)=>schimbaEcran('absente',{perioada:{an,luna:perioadaLucru.luna},angajatId})}/>
+                    : ecran === 'planificare' ? <Planificare onPerioada={actualizeazaPerioada} key={revizieNavigare} date={date} onModificari={setPontajModificat} initial={perioadaLucru} onOcupat={setPontajOcupat} onDeschidePontaj={(an,luna,angajatId,data)=>schimbaEcran('pontaj',{perioada:{an,luna},angajatId,data})}/>
                     : ecran === 'sarbatori' ? <Sarbatori key={revizieNavigare} anInitial={anCalendar}/>
                     : ecran === 'schimburi' ? <Schimburi key={revizieNavigare} date={date} onDate={setDate} codInitial={codSchimb}/>
                     : ecran === 'categorii_program' ? <CategoriiProgram date={date} ocupat={ocupat} eroare={eroare} salveaza={c=>executa(()=>SalveazaCategorieProgram(c))} reincarca={()=>executa(DateInitiale,'')} curataEroare={()=>setEroare('')}/>
-                    : ecran === 'absente' ? <Absente key={revizieNavigare} date={date} filtruInitial={filtruAbsente} cerereConcediu={cerereConcediu} onCerereDeschisa={() => setCerereConcediu(null)}/>
+                    : ecran === 'absente' ? <Absente onDeschidePontaj={(an,luna,angajatId,data)=>schimbaEcran('pontaj',{perioada:{an,luna},angajatId,data})} key={revizieNavigare} date={date} filtruInitial={filtruAbsente} cerereConcediu={cerereConcediu} onCerereDeschisa={() => setCerereConcediu(null)}/>
                     : ecran === 'jurnal_modificari' ? <Jurnal date={date}/>
                     : ecran === 'conturi' ? <EcranConturi/>
                     : ecran === 'reguli_pontaj' ? <ReguliPontaj date={date} onModificari={setPontajModificat} onOcupat={setPontajOcupat}/>
                     : ecran === 'definire_rapoarte' ? <DefinireRapoarte date={date}/>
                     : ecran === 'rapoarte' ? <GenerareRapoarte onPerioada={actualizeazaPerioada} onModificari={setPontajModificat} onOcupat={setPontajOcupat} key={revizieNavigare} initial={perioadaLucru} date={date}/>
-                    : ecran === 'asistent_ai' ? <AsistentAI intrebareAjutor={intrebareAjutor} onAjutor={(id,versiune)=>setAjutor({ecran:'asistent_ai',id,versiune})} date={date} perioadaEcran={perioadaLucru} onDeschideConcediu={c=>schimbaEcran('absente',{perioada:{an:Number(c.deLa.slice(0,4)),luna:Number(c.deLa.slice(5,7))},angajatId:c.angajatId,dupa:()=>setCerereConcediu(c)})} onDeschidePontaj={(an,luna)=>schimbaEcran('pontaj',{perioada:{an,luna}})}/>
+                    : ecran === 'asistent_ai' ? <AsistentAI intrebareAjutor={intrebareAjutor} onAjutor={(id,versiune)=>setAjutor({ecran:'asistent_ai',id,versiune})} date={date} perioadaEcran={perioadaLucru} onDeschideConcediu={c=>schimbaEcran('absente',{perioada:{an:Number(c.deLa.slice(0,4)),luna:Number(c.deLa.slice(5,7))},angajatId:c.angajatId,dupa:()=>setCerereConcediu(c)})} onDeschidePontaj={(an,luna,angajatId,data)=>schimbaEcran('pontaj',{perioada:{an,luna},angajatId,data})}/>
                     : ecran === 'setari' ? <><ConfigurareGhidata date={date} navigheaza={(e,v)=>{if(['angajati','schimburi','categorii_program','reguli_pontaj'].includes(e)&&schimbaEcran(e as Ecran)){setVerificare(v||'');setCautare('');setSectie('');setDepartament('');setStare('activi');setFiltruProfesional({...filtruProfesionalGol});setSelectati([]);}}}/><Setari onDate={setDate} date={date} ocupat={ocupat}
                         salveazaNorma={minute => executa(() => SalveazaNormaIntreaga(minute))}
                         adaugaSectie={denumire => executa(() => AdaugaSectie({[i18n.language]: denumire}))}

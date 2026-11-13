@@ -1,6 +1,6 @@
 # Fișă de probă Windows și operator · F16-T57
 
-Stare: **de făcut**. Nu este completată de probele automate F16-T56. Se folosește pachetul local 1.0.7 cu manualul ediția 1.81, într-o bază de probă cu date fictive, separată de datele operaționale. Nu se încarcă demo peste baza folosită la lucru.
+Stare: **de făcut**. Nu este completată de probele automate F16-T56. Se folosește pachetul local curent (1.0.13, manual ediția 1.87), într-o bază de probă cu date fictive, separată de datele operaționale. Nu se încarcă demo peste baza folosită la lucru.
 
 ## Mediul real
 

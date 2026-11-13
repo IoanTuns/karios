@@ -91,6 +91,8 @@ Datele demonstrative sunt pentru testare. Încarcă-le doar într-o copie separa
 
 ## 5. Pregătirea programelor și calendarului
 
+În **Setări → Schimburi**, verifică programul după cod, interval, durată, regim și starea activă. Denumirile și intervalele sunt configurabile; tabelul următor reprezintă setul inițial, nu înlocuiește configurația propriei baze.
+
 ### Secții, compartimente și categorii
 
 În **Setări**, pregătește secțiile și compartimentele. Atribuie angajatului categoria de program potrivită. Categoria stabilește programele permise și, dacă este definit, programul implicit folosit la completare. O categorie nu este o regulă salarială.
@@ -100,8 +102,6 @@ Pentru schimbarea categoriei mai multor angajați, folosește selecția și atri
 Bara selecției arată totalul persoanelor selectate, câte sunt vizibile și câte sunt ascunse de filtre. **Verifică persoanele și categoria** deschide lista completă, cu marca și marcajul celor ascunși. Atribuirea are loc numai după **Confirmă atribuirea categoriei**, pentru toate persoanele din listă. Anularea și eșecul atribuirii păstrează selecția pentru verificare și reluare.
 
 ### Schimburi
-
-În **Setări → Schimburi**, verifică programul după cod, interval, durată, regim și starea activă. Denumirile și intervalele sunt configurabile; tabelul următor reprezintă setul inițial, nu înlocuiește configurația propriei baze.
 
 | Cod | Interval inițial | Durată nominală |
 | --- | --- | --- |
@@ -122,6 +122,8 @@ Un program dezactivat rămâne în istoric. Nu redenumi și nu modifica interval
 Deschide **Setări → Zile libere legale**, alege anul și verifică lista. Poți adăuga, modifica sau importa datele folosind șablonul oferit. Verifică și anul următor pentru turele care trec peste 31 decembrie. Butonul de completare pentru 2026 completează lista aferentă acelui an; nu presupune existența listelor pentru orice an.
 
 ## 6. Concedii și absențe: înregistrarea corectă
+
+În **Absențe → Zile înregistrate**, câmpul **Caută angajat după nume sau marcă** restrânge opțiunile selectorului Angajat, inclusiv fără diacritice și cu termeni în altă ordine. Alege apoi persoana din listă pentru a filtra evidența. Tastarea nu schimbă persoana selectată; aceasta rămâne într-un grup explicit dacă nu corespunde căutării. **Golește căutarea** sau **Escape** reafișează toate opțiunile. Resetarea evidenței golește și această căutare. Căutarea separată a înregistrărilor păstrează domeniul ei.
 
 Anul ales este comun secțiunilor, iar filtrele sunt locale:
 
@@ -151,11 +153,7 @@ Documentul atașat poate fi previzualizat sau descărcat. Sumarul anual prezint�
 
 ## 7. Pontaj: completează și salvează luna
 
-În previzualizarea AI, **Persoane afectate de operație** stabilește domeniul propunerii. **Filtrează numai tabelul previzualizării** ascunde rânduri pentru inspecție; aplicarea și exportul folosesc planul complet. Rezumatul arată afișate/total și modificările aplicabile. Excepțiile includ și poziții identice, care nu sunt erori. Resetarea acestor filtre nu schimbă persoanele, perioada sau planul.
-
-În **Absențe → Zile înregistrate**, câmpul **Caută angajat după nume sau marcă** restrânge opțiunile selectorului Angajat, inclusiv fără diacritice și cu termeni în altă ordine. Alege apoi persoana din listă pentru a filtra evidența. Tastarea nu schimbă persoana selectată; aceasta rămâne într-un grup explicit dacă nu corespunde căutării. **Golește căutarea** sau **Escape** reafișează toate opțiunile. Resetarea evidenței golește și această căutare. Căutarea separată a înregistrărilor păstrează domeniul ei.
-
-În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.
+După o anulare reușită în Absențe, retragerea unei poziții din Planificare sau anularea unei operații AI, folosește **Verifică în Pontaj: persoană · dată**. Se deschide luna potrivită, persoana este filtrată explicit și ziua este selectată. Pentru loturi mari, legăturile au pagini. Deschiderea nu restaurează programe sau documente; verifică și corectează, salvează și regenerează documentele. Navigarea respectă confirmarea editărilor nesalvate.
 
 În **Setări → Schimburi**, lista, filtrele și adăugarea unui schimb apar înaintea zonei **Administrare: clasificări și programe inițiale**. Deschide această zonă pentru categorii, tipuri, regimuri și precompletare; comenzile ei modifică definițiile, separat de filtrele listei.
 
@@ -259,6 +257,8 @@ Duratele sunt nominale. Pentru nopțile cu schimbarea orei, vezi opțiunea de ma
 
 ## 10. Rapoarte, Excel și tipărire
 
+În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.
+
 ### Generează un PDF
 
 1. Salvează mai întâi datele ecranului în care ai lucrat.
@@ -277,6 +277,8 @@ Din **Pontaj → Export Excel (.xlsx)** generezi registrul Excel al perioadei. V
 În **Setări → Definire rapoarte**, duplică un model când vrei o variantă independentă. Configurează antetul, coloanele, subsolul, pagina și textele în limbile necesare. Poți folosi imaginile acceptate de editor. Salvează, apoi generează din nou pentru a verifica paginarea. Folosește doar câmpurile de înlocuire afișate în editor.
 
 ## 11. Asistent AI: comenzi și confirmare
+
+În previzualizarea AI, **Persoane afectate de operație** stabilește domeniul propunerii. **Filtrează numai tabelul previzualizării** ascunde rânduri pentru inspecție; aplicarea și exportul folosesc planul complet. Rezumatul arată afișate/total și modificările aplicabile. Excepțiile includ și poziții identice, care nu sunt erori. Resetarea acestor filtre nu schimbă persoanele, perioada sau planul.
 
 Asistentul rulează local. Unele cereri sunt recunoscute direct de aplicație, iar altele folosesc modelul. Motorul trebuie să fie disponibil pentru răspunsurile care necesită inferență; planurile și verificările deterministe pot avea flux separat.
 

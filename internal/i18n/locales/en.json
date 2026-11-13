@@ -1,4 +1,6 @@
 {
+  "corecturi.dupa_anulare": "The cancellation completed. Employee/day entries to review: {{numar}}. Check the timesheet and regenerate documents after corrections; opening a cell does not automatically restore schedules.",
+  "corecturi.deschide": "Check in Timesheet: {{nume}} · {{data}}",
   "ai.domeniu_persoane": "Employees affected by the operation",
   "ai.domeniu_selectie": "Selected for the operation: {{selectate}}. Options shown: {{afisate}}. Searching hides options without removing selected employees.",
   "ai.filtre_previzualizare": "Filter only the preview table",
@@ -43,7 +45,7 @@
   "continuitate.verifica_persoana": "Review {{nume}} ({{marca}})",
   "continuitate.verifica_program": "Review schedule {{cod}}",
   "continuitate.program_absent": "Schedule {{cod}} is no longer listed. Check the month again for updated results.",
-  "continuitate.persoana_tinta": "Person from the month check: {{nume}} ({{marca}}).",
+  "continuitate.persoana_tinta": "Employee shown for review: {{nume}} ({{marca}}).",
   "continuitate.elimina_tinta": "Show everyone",
   "continuitate.tot_anul": "Whole year",
   "continuitate.anulare_absenta": "Cancellation does not automatically restore previous schedules. Review the people and days in Timesheet, then regenerate affected documents.",

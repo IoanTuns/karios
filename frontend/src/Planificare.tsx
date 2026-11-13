@@ -1,3 +1,4 @@
+import {CorecturiPontaj,type TintaPontaj,type DeschideCorectiePontaj} from './CorecturiPontaj';
 import {normalizat} from './FiltreAfisare';
 import {FormularAbsente} from './Absente';
 import {useSalvareParasire,confirmaParasire} from './Parasire';
@@ -45,7 +46,7 @@ type PublicareCurenta={cerere:datebaza.CererePublicarePlan;rezultat:datebaza.Pub
 type Pozitie={rand:number;zi:number};
 type Selectie={inceput:Pozitie;sfarsit:Pozitie};
 
-export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari,onPerioada}:{onPerioada?:(p:{an:number;luna:number})=>void;onModificari?:(modificat:boolean)=>void;date:datebaza.Date;initial?:{an:number;luna:number};onOcupat:(v:boolean)=>void;onDeschidePontaj:(an:number,luna:number)=>void}) {
+export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari,onPerioada}:{onPerioada?:(p:{an:number;luna:number})=>void;onModificari?:(modificat:boolean)=>void;date:datebaza.Date;initial?:{an:number;luna:number};onOcupat:(v:boolean)=>void;onDeschidePontaj:DeschideCorectiePontaj}) {
     const {t,i18n}=useTranslation();
     const [an,setAn]=useState(initial?.an??new Date().getFullYear());
     const [luna,setLuna]=useState(initial?.luna??new Date().getMonth()+1);
@@ -57,6 +58,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
     const [sectie,setSectie]=useState('');
     const [departament,setDepartament]=useState('');
     const [cautare,setCautare]=useState('');
+    const [corecturi,setCorecturi]=useState<TintaPontaj[]>([]);
     const [panou,setPanou]=useState<'filtre'|'editare'|''>('');
     const unelteRef=useRef<HTMLDivElement>(null);
     const butoanePanouri=useRef<Record<string,HTMLButtonElement|null>>({});
@@ -328,12 +330,12 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
     }
 
     async function salveazaPozitiiLista(pozitii:datebaza.PozitiePlanificare[]) {
-        if(blocat.current)return false;blocat.current=true;setOcupat(true);onOcupat(true);setEroare('');setMesaj('');
+        if(blocat.current)return false;blocat.current=true;setOcupat(true);onOcupat(true);setEroare('');setMesaj('');setCorecturi([]);
         try{
             const r=await SalveazaPlanificare(an,luna,pozitii);
             if(r.eroare){setEroare(t(r.eroare.cod,r.eroare.param??{}));notifica(t(r.eroare.cod,r.eroare.param??{}), 'eroare');}
             else if(r.planificare){
-                setPlan(r.planificare);setEditare(null);setDialogSumar(null);setMesaj(t('planificare.salvata'));
+                setPlan(r.planificare);setEditare(null);setDialogSumar(null);setMesaj(t('planificare.salvata'));setCorecturi(pozitii.filter(p=>!p.activ).map(p=>({angajatId:p.angajat_id,data:p.data})));
                 notifica(t('planificare.salvata'), 'succes');
                 setReincarcare(x=>x+1);return true;
             }else setEroare(t('date.eroare'));
@@ -470,6 +472,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
         ...Object.entries(filtruProfesional).filter(([,v])=>v).map(([k,v])=>`${t(({grup_id:'structura.grup',functie_id:'ui.functie',contract_id:'ui.contract',pozitie:'structura.pozitie',garda:'structura.garda'} as Record<string,string>)[k])}: ${denumireProfesionala(k,v)}`)
     ].filter(Boolean);
     return <section className={`modul-planificare ${mod==='grila'?'vedere-grila':''}`}>
+        <CorecturiPontaj tinte={corecturi} angajati={date.angajati} deschide={onDeschidePontaj} disabled={ocupat}/>
         <div className="unelte-calendar unelte-perioada">
             <form onSubmit={async e=>{e.preventDefault();const a=Number(anText);if(Number.isInteger(a)&&a>=1&&a<=9999){if(!modificari.size||await confirmaParasire())setAn(a);}else setEroare(t('sarbatori.an_invalid'));}}>
                 <label>{t('sarbatori.an')}<input name="an_planificare" type="number" min="1" max="9999" required value={anText} disabled={ocupat} onChange={e=>setAnText(e.target.value)}/></label>

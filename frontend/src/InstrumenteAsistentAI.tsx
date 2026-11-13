@@ -1,3 +1,4 @@
+import {CorecturiPontaj,type DeschideCorectiePontaj} from './CorecturiPontaj';
 import {dataAfisata} from './formatare';
 import {numeAngajat} from './numeAngajat';
 import {useRef, useState} from 'react';
@@ -6,8 +7,8 @@ import {AnuleazaUltimaOperatieAI, PrevizualizeazaAnulareAI} from '../wailsjs/go/
 import {ai, datebaza} from '../wailsjs/go/models';
 import {SabloaneAsistentAI} from './SabloaneAsistentAI';
 
-export function InstrumenteAsistentAI({date, blocat, onOcupat, onIncarca, onAnulat}: {
-    date: datebaza.Date; blocat: boolean; onOcupat: (v: boolean) => void; onIncarca: (i: ai.IntentiePlan) => void; onAnulat: (id: string) => void;
+export function InstrumenteAsistentAI({date, blocat, onOcupat, onIncarca, onAnulat,onDeschidePontaj}: {
+    date: datebaza.Date;onDeschidePontaj?:DeschideCorectiePontaj; blocat: boolean; onOcupat: (v: boolean) => void; onIncarca: (i: ai.IntentiePlan) => void; onAnulat: (id: string) => void;
 }) {
     const {t} = useTranslation();
     const [anulare, setAnulare] = useState<datebaza.AnulareAI>();
@@ -31,6 +32,7 @@ export function InstrumenteAsistentAI({date, blocat, onOcupat, onIncarca, onAnul
             <SabloaneAsistentAI blocat={blocat} onIncarca={onIncarca}/>
             <h4>{t('ai.anulare_titlu')}</h4><p>{t('ai.anulare_indiciu')}</p>
             {!anulare?.anulata && <button type="button" className="buton secundar" disabled={blocat} onClick={() => void executa(false)}>{t('ai.anulare_pregateste')}</button>}
+            {anulare?.anulata&&<CorecturiPontaj tinte={anulare.randuri.map(r=>({angajatId:r.angajat_id,data:r.data}))} angajati={date.angajati} deschide={onDeschidePontaj} disabled={blocat}/>}
             {anulare && !anulare.operatie_id && <p role="status">{t('ai.anulare_nimic')}</p>}
             {anulare?.operatie_id && <>
                 <p>{t('ai.anulare_rezumat', {numar: anulare.randuri.length, conflicte: anulare.conflicte, data: anulare.creat_la})}</p>

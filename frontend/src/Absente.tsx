@@ -1,3 +1,4 @@
+import {CorecturiPontaj,type TintaPontaj,type DeschideCorectiePontaj} from './CorecturiPontaj';
 import {SelectorAngajatCautabil} from './SelectorAngajatCautabil';
 import {FormularCategorieAbsenta} from './CategoriiAbsente';
 import {ComparatieAbsente} from './ComparatieAbsente';
@@ -39,8 +40,8 @@ function interval(deLa: string, panaLa: string): string[] {
     return zile[0] === deLa && zile[zile.length - 1] === panaLa ? zile : [];
 }
 
-export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}: {date: datebaza.Date; filtruInitial?: {an:number;angajatId:string;luna?:number;aprobare?:string} | null;
-    cerereConcediu?: CerereConcediu | null; onCerereDeschisa?: () => void}) {
+export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa,onDeschidePontaj}: {date: datebaza.Date; filtruInitial?: {an:number;angajatId:string;luna?:number;aprobare?:string} | null;
+    cerereConcediu?: CerereConcediu | null; onCerereDeschisa?: () => void;onDeschidePontaj?:DeschideCorectiePontaj}) {
     const {t, i18n} = useTranslation();
  const [stareLista,setStareLista]=useState<StareLista>('ACTIVE');
     const [an, setAn] = useState(filtruInitial?.an ?? new Date().getFullYear());
@@ -63,6 +64,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
     const blocat = useRef(false);
     const [eroare, setEroare] = useState('');
     const [mesaj, setMesaj] = useState('');
+    const [corecturi,setCorecturi]=useState<TintaPontaj[]>([]);
     const [reincarcare, setReincarcare] = useState(0);
     const [categorieEditata,setCategorieEditata]=useState<datebaza.CategorieAbsenta|null>(null);
     const [stareCategorii,setStareCategorii]=useState<StareLista>('ACTIVE');
@@ -104,10 +106,10 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
         return () => { activ = false; };
     }, [an, reincarcare]);
 
-    async function executa(actiune: () => Promise<main.RaspunsAbsente>) {
+    async function executa(actiune: () => Promise<main.RaspunsAbsente>,dupa?:()=>void) {
         if (blocat.current) return;
         blocat.current = true; setOcupat(true); setEroare(''); setMesaj('');
-        try { if (aplica(await actiune())) { setCategorieEditata(null); setTipEditat(null); setZiEditata(undefined); setLotEditat(null); setSelectate(new Set()); setMesaj(t('ui.salvat')); } }
+        try { if (aplica(await actiune())) { setCategorieEditata(null); setTipEditat(null); setZiEditata(undefined); setLotEditat(null); setSelectate(new Set()); setMesaj(t('ui.salvat'));dupa?.(); } }
         catch { setEroare(t('date.eroare')); }
         finally { blocat.current = false; setOcupat(false); }
     }
@@ -184,7 +186,8 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
     function schimbaFiltru(actiune: () => void) { actiune(); setSelectate(new Set()); }
     function anuleaza(lista: datebaza.ZiAbsenta[]) {
         if (!lista.filter(z=>z.activ).length || !window.confirm(t('absente.confirma_anulare', {numar: lista.length})+' '+t('continuitate.anulare_absenta'))) return;
-        executa(() => SalveazaAbsente(lista.filter(z=>z.activ).map(z => new datebaza.ZiAbsenta({...z, activ: false})), an));
+        const active=lista.filter(z=>z.activ);setCorecturi([]);
+        executa(() => SalveazaAbsente(active.map(z => new datebaza.ZiAbsenta({...z, activ: false})), an),()=>setCorecturi(active.map(z=>({angajatId:z.angajat_id,data:z.data}))));
     }
 
     return <section className="modul-absente">
@@ -194,6 +197,7 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa}:
             <div className="actiuni-calendar"><button className="buton secundar" disabled={ocupat || incarcare || !dateAbsente} onClick={() => { setEroare(''); setTipEditat(new datebaza.TipAbsenta({cod:'', denumire:{ro:'',en:''}, categorie:'SPECIAL', categorie_id:categoriiDate.find(c=>c.activ)?.cod||'', efect_ore:'FARA_ORE', activ:true})); }}>{t('absente.adauga_tip')}</button>
                 <button className="buton primar" disabled={ocupat || incarcare || !dateAbsente || !date.angajati.length || !tipuri.some(tip => tip.activ)} onClick={() => { setEroare(''); setLotEditat(null); setZiEditata(null); }}>{t('absente.adauga')}</button></div></div>
         {!categorieEditata && !tipEditat && ziEditata === undefined && !lotEditat && eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}{mesaj && <p className="mesaj succes" role="status">{mesaj}</p>}
+        <CorecturiPontaj tinte={corecturi} angajati={date.angajati} deschide={onDeschidePontaj} disabled={ocupat}/>
         {incarcare ? <p role="status">{t('ui.incarcare')}</p> : !dateAbsente ? <button className="buton secundar" onClick={() => setReincarcare(x => x + 1)}>{t('ui.reincearca')}</button> : <>
             <div className="taburi-sectiuni" role="group" aria-label={t('ui.absente')}>
                 {SECTIUNI.map(s => <button key={s} type="button" className={`buton-tab ${sectiuneActiva === s ? 'activ' : ''}`} aria-pressed={sectiuneActiva === s} onClick={() => setSectiuneActiva(s)}>{t(`absente.sectiune_${s}`)}</button>)}

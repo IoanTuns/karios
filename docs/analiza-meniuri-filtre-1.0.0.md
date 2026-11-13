@@ -2,6 +2,13 @@
 
 ## Urmărirea remedierilor
 
+- [x] F16-T59, 1.0.9: lista Schimburilor înaintea administrării clasificărilor/precompletării.
+- [x] F16-T60, 1.0.10: parametrii Rapoartelor grupați, fără modificarea orelor/documentelor.
+- [x] F16-T61, 1.0.12: persoane afectate versus filtre ale previzualizării AI, afișate/total și aplicare/export complet explicite; excepțiile explică pozițiile identice.
+- [x] F16-T63, 1.0.11: căutare nume/marcă în selectorul Angajat al evidenței Absențelor, fără diacritice, cu selecție păstrată.
+
+[Rezultate secvențiale și limite](rezultate-restante-secventiale.md). Căutarea backend a Jurnalului și alte îmbunătățiri condiționate de volum rămân în afara acestor pași; nu sunt declarate rezolvate.
+
 Lotul 6, F16-T56: [meniuri/dialoguri la densitate emulată și zoom, cu focus vizibil](rezultate-F16-T56.md). Descoperirea comenzilor și folosirea la DPI Windows real se verifică separat prin [F16-T57](proba-lizibilitate-operator.md); nu sunt declarate validate de probele automate.
 
 - [x] Lotul 5, F16-T55, 1.0.6: navigare secundară unică în Setări; Mai multe din Pontaj grupat și cu derulare/tastatură; valori active vizibile și resetare completă locală în Pontaj/Angajați/Rapoarte/Schimburi/Categorii/Jurnal. Perioada și parametrii raportului se păstrează; Jurnalul păstrează luna explicit. Căutarea din Planificare ignoră diacriticele, iar sumarul are stare goală fără persoane ascunse. [Rezultate și limite](rezultate-F16-T55.md).
@@ -13,7 +20,7 @@ Lotul 4, 1.0.5: [luna comună și navigarea din verificări](rezultate-F16-T54.m
 - [x] P1 Absențe: filtre locale explicite pentru evidență, Sumar și Gantt, cu rezumat și resetare; F16-T52, 1.0.3.
 - [x] P1 Configurare pontaj: „Cui se aplică regula”, domeniu și efectul eliminării criteriilor; F16-T52, 1.0.3.
 - [x] P2 Planificare: panouri retractabile, valori active vizibile, resetare locală și Mai multe grupat; F16-T53, 1.0.4. [Rezultate](rezultate-F16-T53.md).
-- [ ] Restul recomandărilor P2/P3: reorganizarea administrării Schimburilor, gruparea parametrilor rapoartelor, terminologia/domeniul previzualizării AI, căutarea backend a Jurnalului și controale pentru volume mari rămân deschise. Resetările noi sunt locale vederilor; nu există o resetare care să schimbe simultan toate ecranele.
+- [ ] Restul recomandărilor P2/P3: căutarea backend a Jurnalului și controale pentru volume mari rămân deschise. Resetările noi sunt locale vederilor; nu există o resetare care să schimbe simultan toate ecranele.
 
 Implementare și probe: [rezultate F16-T51](rezultate-F16-T51.md). Inventarul de mai jos descrie 1.0.0.
 

@@ -1,5 +1,7 @@
 # Documentația Pontix
 
+Restanțele cerute secvențial: [Schimburi, Rapoarte, AI, recuperare și căutarea Angajatului](rezultate-restante-secventiale.md), versiunea reunită 1.0.13. Proba reală Windows/operator rămâne separată.
+
 Pontaj, 1.0.8: [ore și cod program opționale numai în grilă; rapoartele rămân numerice](rezultate-F16-T58.md).
 
 Lotul 6, partea automată: [lizibilitate și scalare, 1.0.7](rezultate-F16-T56.md). [Fișa pentru DPI Windows și operator](proba-lizibilitate-operator.md) rămâne de completat în F16-T57.

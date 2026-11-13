@@ -1,3 +1,4 @@
+import type {DeschideCorectiePontaj} from './CorecturiPontaj';
 import {numeAngajat} from './numeAngajat';
 import {factorZoomInterfata} from './ZoomInterfata';
 import {useEffect, useLayoutEffect, useRef, useState, type FormEvent} from 'react';
@@ -79,7 +80,7 @@ export function AsistentAI({
     onAjutor?: (id: string, versiune?: string) => void;
     intrebareAjutor?: {text: string; id: number};
     perioadaEcran?: {an: number; luna: number};
-    onDeschidePontaj?: (an: number, luna: number) => void;
+    onDeschidePontaj?: DeschideCorectiePontaj;
     onDeschideConcediu?: (c: CerereConcediu) => void;
 }) {
     const {t, i18n} = useTranslation();
@@ -402,7 +403,7 @@ export function AsistentAI({
             {mesaj && <div className="mesaj succes" role="status">{mesaj}</div>}
 
             <div className="zona-plan-ai" hidden={vizualizare !== 'instrumente'}>
-                {vizualizare === 'instrumente' && <InstrumenteAsistentAI date={date} blocat={blocat} onOcupat={setOcupat} onIncarca={incarcaPlan} onAnulat={id => seteazaConversatie(prev => prev.map(m => m.rezultatPlan?.operatie_id === id ? {...m, rezultatPlan: new datebaza.PlanAI({...m.rezultatPlan, anulat: true})} : m))}/>}
+                {vizualizare === 'instrumente' && <InstrumenteAsistentAI onDeschidePontaj={onDeschidePontaj} date={date} blocat={blocat} onOcupat={setOcupat} onIncarca={incarcaPlan} onAnulat={id => seteazaConversatie(prev => prev.map(m => m.rezultatPlan?.operatie_id === id ? {...m, rezultatPlan: new datebaza.PlanAI({...m.rezultatPlan, anulat: true})} : m))}/>}
             </div>
 
             <div className="zona-plan-ai" hidden={vizualizare !== 'plan'}>

@@ -1,4 +1,6 @@
 {
+  "corecturi.dupa_anulare": "Anularea s-a încheiat. Persoane și zile de verificat: {{numar}}. Verifică Pontajul și regenerează documentele după corecturi; deschiderea unei celule nu restaurează automat programe.",
+  "corecturi.deschide": "Verifică în Pontaj: {{nume}} · {{data}}",
   "ai.domeniu_persoane": "Persoane afectate de operație",
   "ai.domeniu_selectie": "Selectate pentru operație: {{selectate}}. Opțiuni afișate: {{afisate}}. Căutarea ascunde opțiuni, fără să elimine persoanele selectate.",
   "ai.filtre_previzualizare": "Filtrează numai tabelul previzualizării",
@@ -43,7 +45,7 @@
   "continuitate.verifica_persoana": "Verifică {{nume}} ({{marca}})",
   "continuitate.verifica_program": "Verifică programul {{cod}}",
   "continuitate.program_absent": "Programul {{cod}} nu mai este în listă. Reverifică luna pentru rezultate actualizate.",
-  "continuitate.persoana_tinta": "Persoană din verificarea lunii: {{nume}} ({{marca}}).",
+  "continuitate.persoana_tinta": "Persoană afișată pentru verificare: {{nume}} ({{marca}}).",
   "continuitate.elimina_tinta": "Arată toate persoanele",
   "continuitate.tot_anul": "Tot anul",
   "continuitate.anulare_absenta": "Anularea nu reface automat programele anterioare. Verifică persoanele și zilele în Pontaj, apoi regenerează documentele afectate.",

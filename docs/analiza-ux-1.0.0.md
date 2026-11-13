@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+F16-T62, 1.0.13: [legături către persoana/ziua după anulări reușite](rezultate-restante-secventiale.md) pentru Absențe, Planificare și AI, cu ținte paginate și navigare protejată. Acoperă accesul la corecturi din UX100-04/08 când datele exacte există; restaurarea backupurilor și validarea tuturor mecanismelor de recuperare/operator rămân separate.
+
 Lotul 6, F16-T56: [partea automată de lizibilitate și focus](rezultate-F16-T56.md) și [traseul de probă pentru operatori/începători](proba-lizibilitate-operator.md). UX100-10 rămâne deschis; nu s-au măsurat timpi, autonomie sau rata de reușită a unor persoane reale.
 
 Lotul 5, 1.0.6: [meniuri și filtre consecvente](rezultate-F16-T55.md) — orientare în Setări, resetări fără schimbarea perioadei sau pierderea editărilor, căutare fără diacritice în Planificare. UX100-05/07/10 și părțile restante ale UX100-04/08 nu sunt închise de acest lot.

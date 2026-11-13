@@ -1,3 +1,4 @@
+import type {DeschideCorectiePontaj} from './CorecturiPontaj';
 import {RezumatFiltre,descrieFiltreProfesionale} from './FiltreAfisare';
 import {useSalvareParasire,confirmaParasire} from './Parasire';
 import type {TFunction} from 'i18next';
@@ -26,7 +27,7 @@ import {limbaRapoarte} from './limba';
 type Pozitie = {rand: number; zi: number};
 type Selectie = {inceput: Pozitie; sfarsit: Pozitie};
 export type ContextPontaj = {
-    angajatId?: string; stareInitiala?: StareLista;
+    angajatId?: string; stareInitiala?: StareLista; focalizeazaTinta?:boolean;
     an: number; luna: number; sectie: string; departament: string; categorieProgram: string; cautare: string; filtruRanduri: string;
     selectie: {inceput: {angajatId: string; data: string}; sfarsit: {angajatId: string; data: string}} | null;
     derulareX: number; derulareY: number;
@@ -133,7 +134,7 @@ const RandPontaj = memo(function RandPontaj({a, r, zile, weekend, sarbatori, sel
         {totaluri.map(c => {const v=valori?.[c],regula=reguli?.find(r=>r.coloana===c),titluTotal=!v?.definita?textMotiv(t,motivTotal(v,regula?.sursa),v?.motiv_cod):regula?.sursa==='ORE_NORMA'?t('pontaj.ore_norm_explicatie'):t(v.unitate==='ZILE'?'pontaj.unitate_zile':'pontaj.unitate_ore');return <td key={c} className={`${!v?.definita?'total-necalculat':''} ${c==='OL'?'fix-total-t':''}`.trim()} title={titluTotal}>{calculare?'…':v?valoareText(v):areCalcul&&regula?.sursa!=='NEDEFINITA'?'0':'—'}</td>;})}</tr>;
 });
 
-export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente, onAjutor,onPerioada,onVerificaLuna}: {date: datebaza.Date; context: RefObject<ContextPontaj | null>; onModificari: (modificat: boolean) => void; onOcupat: (ocupat: boolean) => void; onDeschideAbsente?: (an: number, angajatId: string) => void; onAjutor?: (id: string, versiune?: string) => void;onPerioada?:(p:{an:number;luna:number})=>void;onVerificaLuna:(an:number,luna:number)=>void}) {
+export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente, onAjutor,onPerioada,onVerificaLuna,onCorectie}: {date: datebaza.Date; onCorectie?:DeschideCorectiePontaj; context: RefObject<ContextPontaj | null>; onModificari: (modificat: boolean) => void; onOcupat: (ocupat: boolean) => void; onDeschideAbsente?: (an: number, angajatId: string) => void; onAjutor?: (id: string, versiune?: string) => void;onPerioada?:(p:{an:number;luna:number})=>void;onVerificaLuna:(an:number,luna:number)=>void}) {
     const {t, i18n} = useTranslation();
     const acum = useRef(new Date());
     const initial = useRef(context.current);
@@ -364,6 +365,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
             setSelectie({inceput: pozitie(salvat.selectie.inceput), sfarsit: pozitie(salvat.selectie.sfarsit)});
         }
         grila.current?.scrollTo(salvat?.derulareX ?? 0, salvat?.derulareY ?? 0);
+        if(salvat?.focalizeazaTinta&&salvat.selectie){const r=randuri.findIndex(a=>a.id===salvat.selectie!.inceput.angajatId),z=zile.indexOf(salvat.selectie.inceput.data);if(r>=0&&z>=0)requestAnimationFrame(()=>{const input=grila.current?.querySelector<HTMLInputElement>(`input[data-rand="${r}"][data-zi="${z}"]`);input?.focus({preventScroll:true});input?.scrollIntoView({block:'nearest',inline:'nearest'});});}
     }, [schita, randuri, zile]);
 
     const actiuni = useRef<ActiuniCelula>(null!);
@@ -1055,7 +1057,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                                 date={date}
                                 onAjutor={onAjutor}
                                 perioadaEcran={{an, luna}}
-                                onDeschidePontaj={async (a, l) => { if (ocupat || ((a !== an || l !== luna) && !await poateAbandona())) return; setAn(a); setAnText(String(a)); setLuna(l); }}
+                                onDeschidePontaj={async (a, l, angajatId, data) => { if(angajatId&&data&&onCorectie){onCorectie(a,l,angajatId,data);return;} if (ocupat || ((a !== an || l !== luna) && !await poateAbandona())) return; setAn(a); setAnText(String(a)); setLuna(l); }}
                                 onDeschideConcediu={onDeschideAbsente ? async c => { if (!ocupat && await poateAbandona()) onDeschideAbsente(Number(c.deLa.slice(0, 4)), c.angajatId); } : undefined}
                             />
                         </div>
