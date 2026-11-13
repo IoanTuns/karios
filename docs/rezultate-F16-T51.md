@@ -51,4 +51,4 @@ Primul build complet a folosit CLI-ul global 2.17.0. Încercarea de compilare lo
 | 5. Meniuri și filtre consecvente | de făcut | Navigarea Setări, gruparea comenzilor, resetarea și căutarea. |
 | 6. Lizibilitate și învățare | de făcut | Probe la DPI Windows și cu operatori. |
 
-Nu se marchează ca rezolvate aglomerarea Planificării, resetarea globală a filtrelor sau restul recomandărilor din analize.
+F16-T51 nu a rezolvat aglomerarea Planificării; aceasta a fost tratată ulterior în F16-T53, conform tabelului. Resetarea globală a filtrelor și restul recomandărilor încă deschise nu sunt marcate ca rezolvate.

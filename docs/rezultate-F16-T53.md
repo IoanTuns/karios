@@ -45,6 +45,8 @@ Prima probă cu categorii afișate a arătat numai trei rânduri, deși cazul f�
 
 ## Dependențe și predare
 
+Build desktop complet din commitul `4ba3585`, prin `build.ps1`: `build/bin/pontix-1.0.4-20261113-151135-c7196fca7e8b427a9b51bc9a738de81e/pontix.exe`. Manualele MD/HTML/PDF sunt generate pentru 1.0.4, ediția 1.78, cu același commit. ZIP alături. Versiunea produsului și manualele au fost verificate de script; manifestul conține sumele fișierelor. Arborele Git a rămas curat după build. Fără push, merge sau publicare.
+
 Verificate din nou Go stabil (`go.dev/VERSION?m=text`: 1.27.4), modulele prin `go list -m -u all` și npm prin `npm outdated`: fără actualizări pentru cerințele declarate ale aplicației. Versiunile mai noi din graful extins al uneltelor/upstream nu sunt adăugate artificial ca cerințe ale proiectului. Wails CLI pentru build este fixat la 2.17.1 prin `go run`, fără instalare globală.
 
 Lotul 3 este realizat și verificat automat. Urmează proba operatorului și lotul 4: continuitatea între ecrane (perioadă, sincronizare și acces la corecturi din verificări). Resetarea globală în toate ecranele, simplificarea generală a Setărilor și restul recomandărilor vizuale rămân deschise.
