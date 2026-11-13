@@ -1,3 +1,4 @@
+import {RezumatFiltre,descrieFiltreProfesionale} from './FiltreAfisare';
 import {DialogParasire,confirmaParasire} from './Parasire';
 import {PanouLunar} from './PanouLunar';
 import {DialogVerificaLuna, type TintaCorectie} from './VerificaLuna';
@@ -278,12 +279,7 @@ function App() {
                                 className={`semnal-navigare ${sesiuneAI.necitit ? 'necitit' : 'in-lucru'}`}
                                 title={t(sesiuneAI.necitit ? 'ai.sarcina_terminata' : 'ai.sarcina_in_lucru')}
                                 aria-label={t(sesiuneAI.necitit ? 'ai.sarcina_terminata' : 'ai.sarcina_in_lucru')}/>}</button>
-                        {item === 'setari' && esteInSetari && <div className="submeniu-setari" role="group" aria-label={t('ui.setari')}>
-                            {sectiuniVizibile.map(sub => <button key={sub} type="button" className={`subnavigare ${ecran === sub ? 'selectat' : ''}`}
-                                aria-current={ecran === sub ? 'page' : undefined} disabled={ocupat || pontajOcupat}
-                                onClick={() => schimbaEcran(sub)}>
-                                <Simbol tip={sub}/>{t(sub === 'setari' ? 'ui.setari_general' : `ui.${sub}`)}</button>)}
-                        </div>}
+
                     </div>;
                 })}
             </nav>
@@ -338,11 +334,11 @@ function App() {
                     <ZoomInterfata/>
                 </div>
             </header>
-            {esteInSetari && <div className="taburi-sectiuni taburi-setari" role="group" aria-label={t('ui.setari')}>
+            {esteInSetari && <nav className="taburi-sectiuni taburi-setari" aria-label={t('ui.setari')}>
                 {sectiuniVizibile.map(sub => <button key={sub} type="button" className={`buton-tab ${ecran === sub ? 'activ' : ''}`}
                     aria-pressed={ecran === sub} disabled={ocupat || pontajOcupat}
                     onClick={() => schimbaEcran(sub)}>{t(sub === 'setari' ? 'ui.setari_general' : `ui.${sub}`)}</button>)}
-            </div>}
+            </nav>}
             {revenireVerificare&&!verificareDeschisa&&<div className="banda-revenire-verificare" role="status"><span>{t('continuitate.verificare_origine',{perioada:String(revenireVerificare.luna).padStart(2,'0')+'.'+revenireVerificare.an})}</span><button type="button" className="legatura" onClick={()=>setVerificareDeschisa(revenireVerificare)}>{t('continuitate.reverifica')}</button><button type="button" className="legatura discreta" onClick={()=>setRevenireVerificare(null)}>{t('continuitate.incheie_verificarea')}</button></div>}
             <BannerDoarCitire/>
             <BannerAudit/>
@@ -378,7 +374,7 @@ function App() {
                             <div className="unelte">
                                 <label className="cautare"><span className="doar-cititor">{t('ui.cautare')}</span>
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
-                                    <input value={cautare} onChange={e => setCautare(e.target.value)} placeholder={t('ui.cautare_indiciu')}/></label>
+                                    <input name="cautare_angajati" value={cautare} onChange={e => setCautare(e.target.value)} placeholder={t('ui.cautare_indiciu')}/></label>
                                 <select aria-label={t('ui.stare')} value={stare} onChange={e => {setStare(e.target.value);setSelectati([]);}}>
                                     <option value="toti">{t('ui.toti')}</option><option value="activi">{t('ui.doar_activi')}</option><option value="inactivi">{t('ui.doar_inactivi')}</option>
                                 </select>
@@ -389,6 +385,14 @@ function App() {
                                 <select aria-label={t('ui.departament')} value={departament} onChange={e => setDepartament(e.target.value)}><option value="">{t('ui.toate_departamentele')}</option>
                                     {(date.departamente ?? []).filter(d => !sectie || d.sectie_id === sectie).map(d => <option key={d.id} value={d.id}>{!sectie ? `${sectiePentru(d.sectie_id)} / ` : ''}{denumireDepartament(d, i18n.language)}</option>)}</select>
                             </div>
+                            <RezumatFiltre numar={vizibili.length} valori={[
+                                cautare.trim()&&`${t('ui.cautare')}: ${cautare.trim()}`,
+                                stare!=='activi'&&`${t('ui.stare')}: ${t(stare==='toti'?'ui.toti':'ui.doar_inactivi')}`,
+                                sectie&&`${t('ui.sectie')}: ${sectiePentru(sectie)}`,
+                                departament&&`${t('ui.departament')}: ${departamentPentru(departament)}`,
+                                verificare&&t('ui28.verifica_'+verificare,{numar:vizibili.length}),
+                                ...descrieFiltreProfesionale(date,filtruProfesional,i18n.language,t),
+                            ]} reseteaza={()=>{setCautare('');setSectie('');setDepartament('');setStare('activi');setVerificare('');setFiltruProfesional({...filtruProfesionalGol});}}/>
                             {selectati.length > 0 && (
                                 <div className="bara-actiuni-lot" role="region" aria-label={t('ui.actiuni_lot')}>
                                     <span className="numar-selectati" role="status"><strong>{t('domeniu.selectie_lot', {total: selectati.length, vizibile: vizibili.filter(a => selectati.includes(a.id)).length, ascunse: selectati.filter(id => !vizibili.some(a => a.id === id)).length})}</strong></span>

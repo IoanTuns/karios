@@ -1,3 +1,4 @@
+import {RezumatFiltre,descrieFiltreProfesionale} from './FiltreAfisare';
 import {useSalvareParasire,confirmaParasire} from './Parasire';
 import type {TFunction} from 'i18next';
 import {SelectieRezumat} from './SelectieRezumat';
@@ -807,6 +808,17 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
         derulareX: grila.current?.scrollLeft ?? stareCurenta.current?.derulareX ?? 0,
         derulareY: grila.current?.scrollTop ?? stareCurenta.current?.derulareY ?? 0,
     };
+    function reseteazaFiltre(){setAngajatVerificare('');setSectie('');setDepartament('');setCategorieProgram('');setCautare('');setFiltruRanduri('');setStareLista('ACTIVE');setFiltruProfesional({...filtruProfesionalGol});}
+    const valoriFiltre=[
+        cautare.trim()&&`${t('ui.cautare')}: ${cautare.trim()}`,
+        sectie&&`${t('ui.sectie')}: ${numeSectie(sectie)}`,
+        departament&&`${t('ui.departament')}: ${date.departamente?.find(d=>d.id===departament)?.denumire[i18n.language]||date.departamente?.find(d=>d.id===departament)?.denumire.ro||departament}`,
+        categorieProgram&&`${t('program.categorie')}: ${categorieProgram==='__fara__'?t('program.fara_categorie'):date.categorii_program?.find(c=>c.id===categorieProgram)?.denumire[i18n.language]||date.categorii_program?.find(c=>c.id===categorieProgram)?.denumire.ro||categorieProgram}`,
+        filtruRanduri&&`${t('pontaj.filtru_randuri')}: ${t(filtruRanduri==='modificate'?'pontaj.doar_modificate':filtruRanduri==='avertismente'?'pontaj.doar_avertismente':'pontaj.doar_inlocuitori')}`,
+        stareLista!=='ACTIVE'&&`${t('ui.filtru_stare_angajati')}: ${t('ui.filtru_stare_'+stareLista)}`,
+        angajatVerificare&&t('continuitate.persoana_tinta',{nume:numeAngajatFaraPrefix(date.angajati.find(a=>a.id===angajatVerificare)),marca:date.angajati.find(a=>a.id===angajatVerificare)?.marca||''}),
+        ...descrieFiltreProfesionale(date,filtruProfesional,i18n.language,t),
+    ];
     const numarFiltre = [angajatVerificare,sectie, departament, categorieProgram, cautare.trim(), filtruRanduri, stareLista !== 'ACTIVE' ? stareLista : ''].filter(Boolean).length + Object.values(filtruProfesional).filter(Boolean).length;
 
     useSalvareParasire('pontaj',modificari.size,()=>salveaza(),()=>{setModificari(new Map());setIstoricInapoi([]);setIstoricInainte([]);});
@@ -876,19 +888,24 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                     <button type="button" className={`buton-zoom ${vedereTotaluri ? 'activ' : ''}`} aria-pressed={vedereTotaluri} onClick={() => setVedereTotaluri(true)}>{t('pontaj.vedere_totaluri')}</button>
                 </div>
                 {/* R2 (analiza UX 0.92.59): actiunile mai rare stau in „Mai multe”, ca grila sa urce. */}
-                <details className="meniu-mai-multe" onKeyDown={e => { if (e.key === 'Escape' && e.currentTarget.open) { e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}>
+                <details className="meniu-mai-multe" onToggle={e=>{if(e.currentTarget.open)setPanou('');}} onKeyDown={e => { if (e.key === 'Escape' && e.currentTarget.open) { e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); } }}>
                     <summary className="buton secundar">{t('ui.mai_multe')}</summary>
                     <div className="lista-mai-multe" onClick={e => { const tinta = e.target as HTMLElement; if (tinta.closest('button') && !tinta.closest('.grup-zoom-grila')) (e.currentTarget.parentElement as HTMLDetailsElement).open = false; }}>
+                        <div role="group" aria-label={t('filtre_comune.meniu_completare')}><strong className="titlu-grup-meniu">{t('filtre_comune.meniu_completare')}</strong>
                         <button type="button" className="buton secundar" title={!randuri.length ? t('motiv.fara_angajati') : !programCompletare ? t('motiv.alege_program') : t('program.completare_program_indiciu')} disabled={ocupat||!randuri.length||!programCompletare} onClick={precompleteazaLV}>{t('pontaj.precompleteaza_lv')}</button>
                         <button type="button" className="buton secundar" disabled={ocupat||!randuri.length} onClick={()=>void previzualizeazaCategorii(false)}>{t('program.precompleteaza')}</button>
-                        <button type="button" className="buton secundar" title={t('pontaj.export_excel_titlu')} disabled={ocupat||!randuri.length} onClick={exportaExcel}>📊 {t('pontaj.export_excel')}</button>
-                        {/* F12-T06: constatarile lunii inainte de inchidere. */}
+                        </div>
+                        <div role="group" aria-label={t('filtre_comune.meniu_verificare')}><strong className="titlu-grup-meniu">{t('filtre_comune.meniu_verificare')}</strong>
                         <button type="button" className="buton secundar" disabled={ocupat} onClick={() => onVerificaLuna(an,luna)}>{t('verifica_luna.buton')}</button>
-                        {/* F10-T03 (D108): exportul pentru salarizare, dupa un model; foloseste datele salvate. */}
-                        <button type="button" className="buton secundar" title={modificari.size ? t('export_salarizare.salvati_intai') : t('export_salarizare.titlu')} disabled={ocupat||!randuri.length||modificari.size>0} onClick={() => setExportSalarizare(true)}>{t('export_salarizare.titlu')}</button>
                         <button type="button" className={`buton secundar buton-drawer-ai ${drawerAI ? 'panou-activ' : ''}`} title={t('pontaj.asistent_drawer_titlu')} onClick={() => setDrawerAI(v => !v)}>
                     🤖 {t('ui.asistent_ai')}
                         </button>
+                        </div>
+                        <div role="group" aria-label={t('filtre_comune.meniu_export')}><strong className="titlu-grup-meniu">{t('filtre_comune.meniu_export')}</strong>
+                        <button type="button" className="buton secundar" title={t('pontaj.export_excel_titlu')} disabled={ocupat||!randuri.length} onClick={exportaExcel}>📊 {t('pontaj.export_excel')}</button>
+                        <button type="button" className="buton secundar" title={modificari.size ? t('export_salarizare.salvati_intai') : t('export_salarizare.titlu')} disabled={ocupat||!randuri.length||modificari.size>0} onClick={() => setExportSalarizare(true)}>{t('export_salarizare.titlu')}</button>
+                        </div>
+                        <div role="group" aria-label={t('filtre_comune.meniu_afisare')}><strong className="titlu-grup-meniu">{t('filtre_comune.meniu_afisare')}</strong>
                         <div className="grup-zoom-grila" role="group" aria-label={t('ui.densitate_grila')}>
                     <span className="eticheta-zoom">{t('ui.zoom')}</span>
                     <button type="button" className={`buton-zoom ${zoomGrila === 'compact' ? 'activ' : ''}`} title={t('ui.zoom_compact')} onClick={() => schimbaZoom('compact')}>{t('ux30.compact')}</button>
@@ -896,6 +913,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                     <button type="button" className={`buton-zoom ${zoomGrila === 'extins' ? 'activ' : ''}`} title={t('ui.zoom_extins')} onClick={() => schimbaZoom('extins')}>{t('ux30.aerisit')}</button>
                         </div>
                         <button ref={element => { butoanePanouri.current['ajutor'] = element; }} type="button" className={`buton secundar ${panou === 'ajutor' ? 'panou-activ' : ''}`} disabled={ocupat} aria-expanded={panou === 'ajutor'} aria-controls="pontaj-panou-ajutor" onClick={() => setPanou(panou === 'ajutor' ? '' : 'ajutor')}>{t('pontaj.panou_ajutor')}</button>
+                        </div>
                     </div>
                 </details>
                 <span className="stare-modificari" aria-live="polite">{t('pontaj.modificate', {numar: modificari.size})}</span>
@@ -914,7 +932,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                     <option value="inlocuitori">{t('pontaj.doar_inlocuitori')}</option>
                 </select>
                 <select name="filtru_categorie_program" aria-label={t('program.categorie')} value={categorieProgram} disabled={ocupat} onChange={e=>setCategorieProgram(e.target.value)}><option value="">{t('program.toate_categoriile')}</option><option value="__fara__">{t('program.fara_categorie')}</option>{(date.categorii_program??[]).map(c=><option key={c.id} value={c.id}>{c.denumire[i18n.language]||c.denumire.ro}</option>)}</select>
-                <button type="button" className="legatura" disabled={ocupat || !numarFiltre} onClick={() => { setAngajatVerificare('');setSectie(''); setDepartament(''); setCategorieProgram(''); setCautare(''); setFiltruRanduri(''); }}>{t('pontaj.reseteaza_filtre')}</button>
+                <button type="button" className="legatura" disabled={ocupat || !numarFiltre} onClick={reseteazaFiltre}>{t('pontaj.reseteaza_filtre')}</button>
                 </div>
                 <div id="pontaj-panou-completare" className="panou-unelte" hidden={panou !== 'completare'}>
                 <select aria-label={t('pontaj.program_completare')} value={programCompletare} disabled={ocupat} onChange={e=>setProgramCompletare(e.target.value)}><option value="">{t('pontaj.program_completare')}</option>{schimburi.filter(s=>s.activ).map(s=><option key={s.id} value={s.cod}>{s.denumire[i18n.language]||s.denumire.ro} {date.regimuri_program?.find(r=>r.id===(s.regim_id||s.regim))?.denumire[i18n.language]||date.regimuri_program?.find(r=>r.id===(s.regim_id||s.regim))?.denumire.ro||t(`schimburi.regim_${s.regim||'LUCRATOARE'}`)} · {s.ora_start<0?t('pontaj.fara_ora'): `${String(Math.floor(s.ora_start/60)).padStart(2,'0')}:${String(s.ora_start%60).padStart(2,'0')}`} · {t('pontaj.durata_ore',{ore:oreText(s.durata_minute)})}</option>)}</select>
@@ -937,6 +955,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                     <p>{t('pontaj.schita_indiciu')}</p><p>{t('pontaj.tastatura')}</p><p>{t('pontaj.ore_norm_explicatie')}</p><p>{t('pontaj.necalculat')}</p>
                 </div>
             </div>
+            <RezumatFiltre valori={valoriFiltre} numar={randuri.length} reseteaza={reseteazaFiltre} disabled={ocupat}/>
             {motiveNecalculate.length > 0 && <details className="motive-necalculate">
                 <summary>{t('pontaj.motive_titlu', {numar: String(motiveNecalculate.reduce((s, m) => s + m.numar, 0))})}</summary>
                 <ul>{motiveNecalculate.map(m => <li key={m.motiv + '/' + m.cod}>{textMotiv(t, m.motiv, m.cod)} <span className="nota">{t('pontaj.motive_unde', {numar: String(m.numar), coloane: m.coloane.map(c => t(`pontaj.total_${c}`)).join(', ')})}</span></li>)}</ul>

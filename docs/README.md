@@ -1,5 +1,7 @@
 # Documentația Pontix
 
+Lotul 5 din analize: [meniuri și filtre consecvente, 1.0.6](rezultate-F16-T55.md).
+
 Lotul 4 din analize: [continuitate lunară și corecturi din verificări, 1.0.5](rezultate-F16-T54.md).
 
 Lotul 3 din analize: [Planificare compactă, măsurători și probe în 1.0.4](rezultate-F16-T53.md).

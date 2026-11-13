@@ -1,3 +1,4 @@
+import {RezumatFiltre} from './FiltreAfisare';
 import {ButonStergereAdmin} from './ButonStergereAdmin';
 import {FiltruStare,corespundeStare,type StareLista} from './FiltruStare';
 import {useEffect, useRef, useState} from 'react';
@@ -64,6 +65,11 @@ export function Schimburi({date,onDate,codInitial=''}:{date:datebaza.Date;onDate
             <label>{t('schimburi.categorie')} <select aria-label={t('schimburi.categorie')} value={categorie} disabled={ocupat} onChange={e => setCategorie(e.target.value)}><option value="">{t('schimburi.toate_categoriile')}</option>{categorii.map(c => <option key={c.id} value={c.id}>{numeCategorie(c.id)}{!c.activ?` (${t('ui.inactiv')})`:''}</option>)}</select></label>
             <label>{t('schimburi.regim')} <select aria-label={t('schimburi.regim')} value={regim} disabled={ocupat} onChange={e => setRegim(e.target.value)}><option value="">{t('schimburi.toate_regimurile')}</option>{regimuri.map(r => <option key={r.id} value={r.id}>{r.denumire[i18n.language]||r.denumire.ro}</option>)}</select></label>
         </div>
+        <RezumatFiltre numar={filtrate.length} disabled={ocupat} valori={[
+            categorie&&`${t('schimburi.categorie')}: ${numeCategorie(categorie)}`,
+            regim&&`${t('schimburi.regim')}: ${regimuri.find(r=>r.id===regim)?.denumire[i18n.language]||regimuri.find(r=>r.id===regim)?.denumire.ro||regim}`,
+            stareLista!=='ACTIVE'&&`${t('ui.stare')}: ${t('ui.filtru_stare_'+stareLista)}`,
+        ]} reseteaza={()=>{setCategorie('');setRegim('');setStareLista('ACTIVE');}}/>
         {!editare && eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}{mesaj && <p className="mesaj succes" role="status">{mesaj}</p>}
         {incarcare ? <p role="status">{t('ui.incarcare')}</p> : <div className="panou tabel-derulant"><table className="tabel-schimburi"><thead><tr>
             {['cod', 'denumire', 'categorie', 'inceput', 'sfarsit', 'durata', 'pauza', 'tip', 'regim'].map(c => <th key={c}>{t(`schimburi.${c}`)}</th>)}<th>{t('ui.stare')}</th><th>{t('ui.actiuni')}</th></tr></thead><tbody>

@@ -1,3 +1,4 @@
+import {normalizat} from './FiltreAfisare';
 import {FormularAbsente} from './Absente';
 import {useSalvareParasire,confirmaParasire} from './Parasire';
 import {SelectieRezumat} from './SelectieRezumat';
@@ -169,26 +170,26 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
     },[avertismenteEchitate]);
 
     const randuri=useMemo(()=>{
-        const termen=cautare.trim().toLocaleLowerCase();
+        const termen=normalizat(cautare.trim());
         return date.angajati.filter(a=>{
  if(!corespundeProfesional(a,filtruProfesional))return false;
             if(!corespundeStare(a.activ,stareLista)||(sectie&&a.sectie_id!==sectie)||(departament&&a.departament_id!==departament))return false;
-            if(termen&&!`${numeAngajatFaraPrefix(a)} ${a.marca}`.toLocaleLowerCase().includes(termen))return false;
+            if(termen&&!normalizat(`${numeAngajatFaraPrefix(a)} ${a.marca}`).includes(termen))return false;
             return true;
         });
     },[stareLista,filtruProfesional,date.angajati,plan,sectie,departament,cautare]);
 
     const angajatActivSumar=useMemo(()=>{
         if(angajatSumarId){
-            const gasit=date.angajati.find(a=>a.id===angajatSumarId);
+            const gasit=randuri.find(a=>a.id===angajatSumarId);
             if(gasit)return gasit;
         }
-        return randuri[0]||date.angajati[0]||null;
+        return randuri[0]||null;
     },[angajatSumarId,randuri,date.angajati]);
 
     const pozitiiLista=(plan?.pozitii??[]).filter(p=>{
-        const a=date.angajati.find(a=>a.id===p.angajat_id),termen=cautare.trim().toLocaleLowerCase();
-        return Boolean(a&&corespundeStare(a.activ,stareLista)&&corespundeProfesional(a,filtruProfesional))&&(sectiune==='TOATE'||p.sectiune===sectiune)&&corespundeStare(p.activ,starePozitii)&&(!sectie||a?.sectie_id===sectie)&&(!departament||a?.departament_id===departament)&&(!termen||`${nume(p.angajat_id)} ${a?.marca??''}`.toLocaleLowerCase().includes(termen));
+        const a=date.angajati.find(a=>a.id===p.angajat_id),termen=normalizat(cautare.trim());
+        return Boolean(a&&corespundeStare(a.activ,stareLista)&&corespundeProfesional(a,filtruProfesional))&&(sectiune==='TOATE'||p.sectiune===sectiune)&&corespundeStare(p.activ,starePozitii)&&(!sectie||a?.sectie_id===sectie)&&(!departament||a?.departament_id===departament)&&(!termen||normalizat(`${nume(p.angajat_id)} ${a?.marca??''}`).includes(termen));
     });
 
     const inceputRand=Math.min(selectie.inceput.rand,selectie.sfarsit.rand),sfarsitRand=Math.max(selectie.inceput.rand,selectie.sfarsit.rand);
@@ -773,7 +774,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                 ocupat={ocupat}
                 onSelectAngajat={id=>setAngajatSumarId(id)}
                 salveazaPozitii={salveazaPozitiiLista}/>
-        </>:plan&&mod==='lista'?<>
+        </>:plan&&mod==='sumar'?<p className="fara-rezultate" role="status">{t('ux30.fara_rezultate')}</p>:plan&&mod==='lista'?<>
             <div className="unelte-calendar actiuni-planificare">
                 <button className="buton primar" disabled={ocupat} onClick={()=>{setEroare('');setEditare(new datebaza.PozitiePlanificare({id:'',angajat_id:'',data:`${an}-${String(luna).padStart(2,'0')}-01`,schimb_id:'',sectiune:sectiune==='TOATE'?'GARZI':sectiune,activ:true,revizie:'',stare:'NEPUBLICATA',publicat_la:''}));}}>{t('planificare.adauga')}</button>
                 <p className="nota-calendar">{t('planificare.scop_publicare',{numar:pozitiiLista.filter(p=>p.activ).length})}</p>
@@ -1159,8 +1160,8 @@ function PanouComparativPlanificatVsRealizat({
         return dateComparate.randuri.filter(r => {
             if (doarDiscrepante && r.discAng === 0 && r.difOre === 0) return false;
             if (filtruNume.trim()) {
-                const q = filtruNume.toLowerCase();
-                const text = `${numeAngajatFaraPrefix(r.angajat)} ${r.angajat.marca}`.toLowerCase();
+                const q = normalizat(filtruNume.trim());
+                const text = normalizat(`${numeAngajatFaraPrefix(r.angajat)} ${r.angajat.marca}`);
                 if (!text.includes(q)) return false;
             }
             return true;

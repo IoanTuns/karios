@@ -2,6 +2,8 @@
 
 ## Urmărirea remedierilor
 
+- [x] Lotul 5, F16-T55, 1.0.6: navigare secundară unică în Setări; Mai multe din Pontaj grupat și cu derulare/tastatură; valori active vizibile și resetare completă locală în Pontaj/Angajați/Rapoarte/Schimburi/Categorii/Jurnal. Perioada și parametrii raportului se păstrează; Jurnalul păstrează luna explicit. Căutarea din Planificare ignoră diacriticele, iar sumarul are stare goală fără persoane ascunse. [Rezultate și limite](rezultate-F16-T55.md).
+
 Lotul 4, 1.0.5: [luna comună și navigarea din verificări](rezultate-F16-T54.md). Evidența Absențelor primește un filtru lunar local, separat de Sumar/Gantt; resetarea lui păstrează anul. Simplificarea generală a Setărilor, resetarea și căutarea uniforme rămân în lotul 5.
 
 - [x] P1 Angajați: selecția vizibilă/ascunsă și verificarea listei complete înainte de atribuirea categoriei; F16-T51, 1.0.1.
@@ -9,7 +11,7 @@ Lotul 4, 1.0.5: [luna comună și navigarea din verificări](rezultate-F16-T54.m
 - [x] P1 Absențe: filtre locale explicite pentru evidență, Sumar și Gantt, cu rezumat și resetare; F16-T52, 1.0.3.
 - [x] P1 Configurare pontaj: „Cui se aplică regula”, domeniu și efectul eliminării criteriilor; F16-T52, 1.0.3.
 - [x] P2 Planificare: panouri retractabile, valori active vizibile, resetare locală și Mai multe grupat; F16-T53, 1.0.4. [Rezultate](rezultate-F16-T53.md).
-- [ ] Restul recomandărilor P2/P3, inclusiv resetarea globală, căutarea uniformă și navigarea Setărilor — de făcut.
+- [ ] Restul recomandărilor P2/P3: reorganizarea administrării Schimburilor, gruparea parametrilor rapoartelor, terminologia/domeniul previzualizării AI, căutarea backend a Jurnalului și controale pentru volume mari rămân deschise. Resetările noi sunt locale vederilor; nu există o resetare care să schimbe simultan toate ecranele.
 
 Implementare și probe: [rezultate F16-T51](rezultate-F16-T51.md). Inventarul de mai jos descrie 1.0.0.
 

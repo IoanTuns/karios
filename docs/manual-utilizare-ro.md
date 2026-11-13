@@ -49,6 +49,12 @@ Meniul principal conține **Angajați**, **Pontaj**, **Planificare**, **Concedii
 
 În Setări găsești și zilele libere, schimburile, categoriile de program, configurarea pontajului, definițiile rapoartelor, jurnalul modificărilor și, pentru administrator, conturile. În unele ecrane denumirile sunt grupate în file sau subsecțiuni.
 
+Destinațiile Setărilor apar o singură dată în navigarea secundară de sub titlu, pe mai multe rânduri când este necesar. Bara laterală păstrează intrarea **Setări**. Destinațiile pentru administratori rămân condiționate de rol.
+
+În Angajați, Pontaj, Rapoarte, Schimburi, Categorii de program și Jurnal, filtrele active au un rezumat cu numărul rezultatelor și **Resetează filtrele de afișare**. În Angajați și Pontaj, resetarea include și filtrele profesionale și revine la persoane active. Păstrează selecția explicită de atribuire din Angajați și editările nesalvate din Pontaj. În Rapoarte, elimină restricțiile asupra persoanelor și cere regenerare; păstrează perioada, modelul, limba și paginarea. În Jurnal, golește tabelul, persoana și textul, păstrând luna. Resetările privesc numai vederea curentă și nu salvează date.
+
+În Planificare, căutarea persoanelor ignoră majusculele și diacriticele în grilă, listă și comparație. Dacă filtrele nu găsesc persoane, **Sumar angajat** afișează lipsa rezultatelor. În Pontaj, **Mai multe** grupează Completare, Verificare și ajutor, Export și Afișare; meniul poate derula, iar **Escape** îl închide și readuce focusul pe buton. Deschiderea lui închide panoul de filtre/completare pentru a evita suprapunerea.
+
 - **Anul și luna** stabilesc luna de lucru comună în sesiune pentru Pontaj, Planificare și Rapoarte. Navigarea între acestea păstrează perioada afișată în antet. Raportul anual indică separat anul; filtrele persoanelor rămân locale. Verifică perioada înaintea fiecărei operații.
 - **Căutarea și filtrele** restrâng persoanele afișate. Dacă lipsește un angajat, golește mai întâi căutarea și filtrele.
 - **Tema** poate urma inițial Windows. După ce alegi manual tema luminoasă sau întunecată, alegerea este păstrată.

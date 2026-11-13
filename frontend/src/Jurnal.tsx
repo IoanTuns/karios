@@ -1,3 +1,4 @@
+import {RezumatFiltre} from './FiltreAfisare';
 import {numeAngajat} from './numeAngajat';
 // Ecranul jurnalului de modificări (F12-T02): cine a schimbat ce și când, cu filtre și export.
 import {useEffect, useMemo, useState} from 'react';
@@ -92,6 +93,11 @@ export function Jurnal({date}: {date: datebaza.Date}) {
             <label>{t('jurnal.filtru_text')}<input type="search" value={filtru.text} placeholder={t('jurnal.filtru_text_indiciu')} onChange={e => schimba('text', e.target.value)}/></label>
             <button type="button" className="buton secundar" disabled={ocupat || !total} onClick={() => void exporta()}>{t('jurnal.exporta')}</button>
         </div>
+        <RezumatFiltre indiciu="filtre_comune.pastreaza_jurnal" numar={total} disabled={ocupat} valori={[
+            filtru.tabel&&`${t('jurnal.filtru_tabel')}: ${eticheta(filtru.tabel)}`,
+            filtru.angajat_id&&`${t('ui.angajat')}: ${numeAngajat(angajati.get(filtru.angajat_id))}`,
+            filtru.text&&`${t('ui.cautare')}: ${filtru.text}`,
+        ]} reseteaza={()=>{setFiltru(f=>({...f,tabel:'',angajat_id:'',text:''}));setDeplasare(0);}}/>
         {eroare && <div className="mesaj eroare" role="alert">{eroare}</div>}
         <p className="text-discret" role="status">{ocupat ? t('ui.incarcare') : t('jurnal.numar', {numar: String(total)})}</p>
         <div className="tabel-jurnal-derulare">

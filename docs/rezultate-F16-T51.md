@@ -48,7 +48,7 @@ Primul build complet a folosit CLI-ul global 2.17.0. Încercarea de compilare lo
 | 2. Filtre Absențe și criterii ale regulilor | gata, F16-T52, 1.0.3 | [Rezultate și verificări](rezultate-F16-T52.md); proba operatorului. |
 | 3. Compactarea Planificării | gata, F16-T53, 1.0.4 | [Cinci persoane la 1024×640, zece la 1440×900](rezultate-F16-T53.md); proba operatorului. |
 | 4. Continuitatea între ecrane | gata, F16-T54, 1.0.5 | [Perioadă comună, corecturi și reverificare](rezultate-F16-T54.md); proba operatorului și limitele rămase. |
-| 5. Meniuri și filtre consecvente | de făcut | Navigarea Setări, gruparea comenzilor, resetarea și căutarea. |
+| 5. Meniuri și filtre consecvente | gata, F16-T55, 1.0.6 | [Setări, meniuri, resetări și căutare](rezultate-F16-T55.md); limitele detaliate și proba operatorului. |
 | 6. Lizibilitate și învățare | de făcut | Probe la DPI Windows și cu operatori. |
 
 F16-T51 nu a rezolvat aglomerarea Planificării; aceasta a fost tratată ulterior în F16-T53, conform tabelului. Resetarea globală a filtrelor și restul recomandărilor încă deschise nu sunt marcate ca rezolvate.
