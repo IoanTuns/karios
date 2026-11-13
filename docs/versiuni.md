@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.2 - 2026-11-13
+
+F16-T52, commit separat de dependențe: modulul `github.com/ncruces/go-sqlite3-wasm/v6` actualizat de la 6.6.35401 la 6.7.35401, conform verificării D007. Go 1.27.4 și pachetele npm declarate nu au actualizări semnalate. Manual revizuit, fără schimbări de conținut.
+
 ## 1.0.1 - 2026-11-13
 
 F16-T51. Selecțiile Angajaților arată persoanele vizibile și ascunse de filtre; atribuirea categoriei în lot cere verificarea listei complete și confirmare. Publicarea Planificării explică domeniul întregii secțiuni de programe și afișează perioada și persoanele ascunse în previzualizare. Închiderea și redeschiderea lunii precizează efectul asupra întregii luni, independent de filtre. Textele sunt disponibile în română și engleză. Manual ediția 1.75. Fără modificări de calcul, rapoarte sau bază de date.
