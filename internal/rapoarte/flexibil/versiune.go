@@ -10,5 +10,6 @@ package flexibil
 // concediului (tabelul istoric_contract, norma la inceputul lunii, dreptul pe an; 20, D101),
 // optiunea pentru turele din noptile cu schimbarea orei (21, D102),
 // coloana os (ore suplimentare) in pontaj_totaluri si zilele libere din ZNL (22, D107),
-// total_OS in tabelul de date pontaj_detaliat (23, F09-T37).
-const Versiune = 23
+// total_OS in tabelul de date pontaj_detaliat (23, F09-T37),
+// grila pontaj_interval cu datele complete de la marginile lunii (24, F09-T38).
+const Versiune = 24

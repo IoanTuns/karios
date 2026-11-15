@@ -257,6 +257,8 @@ Duratele sunt nominale. Pentru nopțile cu schimbarea orei, vezi opțiunea de ma
 
 ## 10. Rapoarte, Excel și tipărire
 
+Pentru grila tuturor asistenților cu zilele libere complete de la marginile lunii (din 1.0.16), duplică modelul Pontaj lunar cu tabel adaptiv și folosește SQL-ul `SELECT * FROM pontaj_interval WHERE grup = 0 ORDER BY rand`. Ascunde coloanele `rand, grup`, bifează **Include grupurile de zile libere la ambele margini ale lunii**, apoi verifică și salvează modelul. În Rapoarte alege luna/anul și **Filtre avansate → Grup profesional → Asistenți**, toate secțiile/compartimentele și Toți angajații. Același SQL se folosește lunar. Coloanele `zi_001` etc. reprezintă datele consecutive ale intervalului, cu data completă în antet; celulele păstrează orele și absențele Pontajului, inclusiv din lunile vecine. Calendarul trebuie configurat pentru anii intersectați. Nu se adaugă totaluri pe interval și nu se modifică datele operaționale.
+
 În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.
 
 ### Generează un PDF

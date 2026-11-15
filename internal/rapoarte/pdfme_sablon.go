@@ -251,6 +251,18 @@ func SablonPentruDocument(d Document) (string, error) {
 				medie = suma / float64(len(latimi))
 			}
 			nouHead, nouLatimi, gol, coduri := []any{}, []float64{}, []any{}, []any{}
+			// Grila pe interval pastreaza latimea zilelor, inclusiv cand apar
+			// coloane noi sau cand modelul provine din Pontajul cu z01-z31.
+			medieZi, nrZile := 0.0, 0
+			for i, cod := range vechi {
+				if (codZi.MatchString(cod) || strings.HasPrefix(cod, "zi_")) && i < len(latimi) {
+					medieZi += latimi[i]
+					nrZile++
+				}
+			}
+			if nrZile > 0 {
+				medieZi /= float64(nrZile)
+			}
 			for _, c := range d.Coloane {
 				i := -1
 				for k, v := range vechi {
@@ -261,7 +273,14 @@ func SablonPentruDocument(d Document) (string, error) {
 				if i >= 0 && i < len(head) && i < len(latimi) && latimi[i] > 0 {
 					nouHead, nouLatimi = append(nouHead, head[i]), append(nouLatimi, latimi[i])
 				} else {
-					nouHead, nouLatimi = append(nouHead, titluColoanaSablon(ColoanaSablon{Cod: c.Cod, Titlu: c.Titlu})), append(nouLatimi, medie)
+					latime := medie
+					if strings.HasPrefix(c.Cod, "zi_") && nrZile > 0 {
+						latime = medieZi
+					}
+					if len(vechi) == 0 && strings.Contains(strings.Join(noi, ","), "zi_001") && c.Pondere > 0 {
+						latime = float64(c.Pondere)
+					}
+					nouHead, nouLatimi = append(nouHead, titluColoanaSablon(ColoanaSablon{Cod: c.Cod, Titlu: c.Titlu})), append(nouLatimi, latime)
 				}
 				gol, coduri = append(gol, ""), append(coduri, c.Cod)
 			}

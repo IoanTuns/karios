@@ -68,3 +68,5 @@ TODO rapoarte si coloane calculate configurabile: [specificatie utilizator 2026-
 Rapoarte flexibile implementate: [ghid SQL, formule si aspect](ghid-rapoarte-flexibile.md), [D082](decizii/D082-rapoarte-flexibile.md), F09-T13/T14.
 
 Filtrarea angajatului in Absente: [remediere F16-T64](rezultate-F16-T64.md), versiunea 1.0.15.
+
+Pontajul asistentilor cu interval extins, 1.0.16: [SQL si configurare](exemple/pontaj-asistenti-interval.md).

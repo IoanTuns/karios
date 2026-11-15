@@ -1,5 +1,7 @@
 # Rapoarte flexibile - SQL, coloane calculate si aspect
 
+Grila lunară a tuturor asistenților cu grupurile complete de zile libere la ambele margini: [script și configurare](exemple/pontaj-asistenti-interval.md), din 1.0.16. Tabelul `pontaj_interval` are `rand`, `grup`, `angajat`, `marca` și coloane cronologice `zi_001` etc., cu titlurile datelor complete. Folosește filtrul profesional din Rapoarte și opțiunea de extindere a intervalului.
+
 Disponibil din 0.92.25. Setari > Definire rapoarte > Adauga model de raport sau Duplica. Alegeti sursa noua, completati denumirea si verificati PDF-ul inainte de salvare. Modificarea definitiei retrage previzualizarea; este necesara o noua verificare pentru salvare.
 
 ## Sursele noi
