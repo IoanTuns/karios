@@ -123,7 +123,7 @@ Deschide **Setări → Zile libere legale**, alege anul și verifică lista. Po�
 
 ## 6. Concedii și absențe: înregistrarea corectă
 
-În **Absențe → Zile înregistrate**, câmpul **Caută angajat după nume sau marcă** restrânge opțiunile selectorului Angajat, inclusiv fără diacritice și cu termeni în altă ordine. Alege apoi persoana din listă pentru a filtra evidența. Tastarea nu schimbă persoana selectată; aceasta rămâne într-un grup explicit dacă nu corespunde căutării. **Golește căutarea** sau **Escape** reafișează toate opțiunile. Resetarea evidenței golește și această căutare. Căutarea separată a înregistrărilor păstrează domeniul ei.
+În **Absențe → Zile înregistrate**, câmpul **Caută angajat după nume sau marcă** filtrează atât opțiunile selectorului, cât și evidența **Pe zile / Pe cereri**, inclusiv fără diacritice și cu termeni în altă ordine. Dacă nu există rezultate exacte, pot apărea nume apropiate cu o literă lipsă sau greșită, marcate distinct; verifică numele și marca. Mărcile nu sunt aproximate. Nu se selectează automat o persoană. Căutarea se intersectează cu persoana deja aleasă și celelalte filtre; selecția rândurilor se golește la schimbarea ei. **Golește căutarea** sau **Escape** păstrează celelalte filtre. Resetarea evidenței golește toate criteriile locale. Căutarea separată a înregistrărilor se aplică împreună cu cea a angajatului; Sumarul și Gantt-ul rămân independente.
 
 Anul ales este comun secțiunilor, iar filtrele sunt locale:
 

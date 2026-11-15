@@ -1,23 +1,26 @@
 import assert from 'node:assert/strict';
 export function simulareCautareAngajat(){
- const api=window.go.main.App,citeste=api.DateInitiale,salveaza=api.SalveazaAbsente;
+ const api=window.go.main.App,citeste=api.DateInitiale,salveaza=api.SalveazaAbsente,citesteAbsente=api.CitesteAbsente;
+ api.CitesteAbsente=async an=>{const r=await citesteAbsente(an);r.absente.zile=[0,1,239,3].map((i,n)=>({angajat_id:'cautare-'+i,data:an+'-11-02',cod:n===1?'CM':'CO',activ:true,stare_aprobare:'APROBATA',revizie:'1'}));return r;};
  window.__scrieriCautare=0;
  api.SalveazaAbsente=async(...v)=>{window.__scrieriCautare++;return salveaza(...v)};
  api.DateInitiale=async()=>{const r=await citeste(),model=r.date.angajati[0];r.date.angajati=Array.from({length:240},(_,i)=>({...model,id:'cautare-'+i,nume:i<2?'\u0218erban':'Demo '+i,prenume:i<2?'Ana':'Persoana',marca:'FICTIV-'+String(i).padStart(4,'0'),garda:i===1,angajat_principal_id:i===1?'cautare-0':''}));return r;};
 }
 export async function verificaCautareAngajat({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba,captura}){
- const t=k=>cataloage[limba][k],input='input[name=cautare_angajat_evidenta]',select='select[name=angajat_evidenta]';
+ const t=(k,p={})=>cataloage[limba][k].replace(/{{(\w+)}}/g,(s,n)=>p[n]??s),input='input[name=cautare_angajat_evidenta]',select='select[name=angajat_evidenta]';
+ const randuri=()=>evalueaza("document.querySelectorAll('.tabel-absente tbody tr').length");
  const nr=()=>evalueaza("document.querySelector('select[name=angajat_evidenta]').options.length");
  await asteapta(()=>evalueaza("Boolean(document.querySelector('.lista-angajati'))"),'Aplicatie lipsa');
  if(limba==='en')await evalueaza("document.documentElement.setAttribute('data-theme','dark')");
  await apasa(t('ui.absente'));await asteapta(()=>evalueaza(`Boolean(document.querySelector('${input}'))`),'Cautare lipsa');
+ await asteapta(()=>randuri().then(n=>n===4),'Datele fictive nu s-au incarcat');
  assert.equal(await nr(),241);
- await completeaza(input,'ana SERBAN');assert.equal(await nr(),3);
+ await completeaza(input,'ana SERBAN');assert.equal(await nr(),3);assert.equal(await randuri(),2,'Cautarea nu a filtrat tabelul');
  assert.equal(await evalueaza(`document.querySelector('${select}').value`),'','Tastarea a selectat automat o persoana');
- await completeaza(select,'cautare-1');
+ await completeaza(select,'cautare-1');assert.equal(await randuri(),1);
  assert(await evalueaza("document.querySelector('.selector-angajat-cautabil select').selectedOptions[0].textContent.includes('FICTIV-0001')"));
  await completeaza(input,'zzzz-inexistent');
- assert.equal(await nr(),2);assert.equal(await evalueaza(`document.querySelector('${select}').value`),'cautare-1');
+ assert.equal(await nr(),2);assert.equal(await randuri(),0,'Cautarea fara potriviri a lasat evidentele vizibile');assert.equal(await evalueaza(`document.querySelector('${select}').value`),'cautare-1');
  assert((await evalueaza("document.querySelector('.selector-angajat-cautabil [role=status]').textContent")).includes(t('selector_angajat.nimic')));
  assert(await evalueaza("Boolean(document.querySelector('.selector-angajat-cautabil optgroup'))"));
  await captura('cautare-fara-potriviri.png');
@@ -25,12 +28,22 @@ export async function verificaCautareAngajat({cdp,evalueaza,asteapta,apasa,compl
  await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
  assert.equal(await nr(),241);assert.equal(await evalueaza(`document.querySelector('${select}').value`),'cautare-1');
  await completeaza(input,'FICTIV-0239');assert.equal(await nr(),3);
- await completeaza(select,'cautare-239');assert.equal(await nr(),2);
+ await completeaza(select,'cautare-239');assert.equal(await nr(),2);assert.equal(await randuri(),1);
  await apasa(t('selector_angajat.goleste'));assert.equal(await nr(),241);
  assert.equal(await evalueaza(`document.activeElement===document.querySelector('${input}')`),true);
  await completeaza(input,'serban');
  await apasa(t('filtre_absente.reseteaza_evidenta'));
  assert.equal(await evalueaza(`document.querySelector('${input}').value`),'');assert.equal(await evalueaza(`document.querySelector('${select}').value`),'');
+ assert.equal(await randuri(),4);
+ await completeaza(input,'serbn');assert.equal(await randuri(),2,'Numele cu o litera lipsa nu are potriviri apropiate');
+ await apasa(t('absente.vedere_cereri'));assert.equal(await evalueaza("document.querySelectorAll('.tabel-cereri-absente tbody tr').length"),2,'Cautarea nu a filtrat cererile');
+ await apasa(t('absente.vedere_zile'));
+ assert((await evalueaza("document.querySelector('.selector-angajat-cautabil [role=status]').textContent")).includes(t('selector_angajat.apropiate',{numar:2})));
+ assert((await evalueaza("document.querySelector('[data-filtre-evidenta]').textContent")).includes('serbn'));
+ await completeaza('input[name=cautare_absente]','CM');assert.equal(await randuri(),1,'Cautarile nu se intersecteaza');
+ await apasa(t('filtre_absente.reseteaza_evidenta'));assert.equal(await randuri(),4);
+ await completeaza(input,'FICTIV-0240');assert.equal(await randuri(),0,'Marca inexacta a fost aproximata');
+ await apasa(t('filtre_absente.reseteaza_evidenta'));
  assert.equal(await evalueaza('window.__scrieriCautare'),0);
  await completeaza(input,'serban');
  await captura('cautare-angajat.png');

@@ -66,3 +66,5 @@ Analiza UX dupa remediile 0.92.19: [avantaje, riscuri si prioritati UX30](analiz
 TODO rapoarte si coloane calculate configurabile: [specificatie utilizator 2026-11-02](todo-rapoarte-configurabile.md), F09-T13/F09-T14.
 
 Rapoarte flexibile implementate: [ghid SQL, formule si aspect](ghid-rapoarte-flexibile.md), [D082](decizii/D082-rapoarte-flexibile.md), F09-T13/T14.
+
+Filtrarea angajatului in Absente: [remediere F16-T64](rezultate-F16-T64.md), versiunea 1.0.15.

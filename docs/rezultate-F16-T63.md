@@ -15,3 +15,5 @@ Verificări trecute: build TypeScript/Vite (avertismentele PDF/pachete mari exis
 Dependențe declarate Go/npm verificate, fără actualizări; Go stabil 1.27.4. Fără schimbări de calcul, rapoarte, backend sau migrări. Predare: verificare în utilizare, apoi reluarea F16-T61/T62 deja autorizate; F16-T57 rămâne proba umană.
 
 Căutarea este inclusă în [pachetul reunit 1.0.13](rezultate-restante-secventiale.md), după încheierea F16-T61/T62, cu manualele ediția 1.87. Proba reală a operatorului rămâne separată.
+
+Actualizare 2026-11-15: comportamentul de cautare exclusiv in optiuni este inlocuit in 1.0.15 de [F16-T64](rezultate-F16-T64.md): cautarea filtreaza si evidenta.

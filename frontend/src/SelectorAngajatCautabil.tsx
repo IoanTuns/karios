@@ -1,14 +1,13 @@
 import {useId, useRef} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {datebaza} from '../wailsjs/go/models';
-import {normalizat} from './FiltreAfisare';
+import {cautaAngajati} from './cautareAngajati';
 import {numeAngajat} from './numeAngajat';
 
 // Cautarea restrange optiunile; alegerea persoanei ramane explicita.
 export function SelectorAngajatCautabil({angajati,valoare,schimba,cautare,schimbaCautare,nume,disabled=false}:{angajati:datebaza.Angajat[];valoare:string;schimba:(id:string)=>void;cautare:string;schimbaCautare:(text:string)=>void;nume:string;disabled?:boolean}){
     const {t}=useTranslation();const id=useId(),input=useRef<HTMLInputElement>(null);
-    const termeni=normalizat(cautare.trim()).split(/\s+/).filter(Boolean);
-    const gasiti=angajati.filter(a=>{const text=normalizat(`${numeAngajat(a)} ${a.marca}`);return termeni.every(q=>text.includes(q));});
+    const {gasiti,apropiate}=cautaAngajati(angajati,cautare);
     const selectat=angajati.find(a=>a.id===valoare),selectatAscuns=selectat&&!gasiti.some(a=>a.id===valoare);
     const optiune=(a:datebaza.Angajat)=><option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>;
     return <div className="selector-angajat-cautabil" role="group" aria-label={t('ui.angajat')}>
@@ -17,8 +16,8 @@ export function SelectorAngajatCautabil({angajati,valoare,schimba,cautare,schimb
         <select id={id} name={nume} aria-label={t('ui.angajat')} disabled={disabled} value={valoare} onChange={e=>schimba(e.target.value)}>
             <option value="">{t('absente.toti_angajatii')}</option>
             {selectatAscuns&&<optgroup label={t('selector_angajat.selectat')}>{optiune(selectat)}</optgroup>}
-            {gasiti.map(optiune)}
+            {apropiate?<optgroup label={t('selector_angajat.apropiate_grup')}>{gasiti.map(optiune)}</optgroup>:gasiti.map(optiune)}
         </select>
-        {termeni.length>0&&<small role="status">{t(gasiti.length?'selector_angajat.rezultate':'selector_angajat.nimic',{numar:gasiti.length})}{selectatAscuns?' '+t('selector_angajat.pastrat'):''}</small>}
+        {cautare.trim()&&<small role="status">{t(apropiate?'selector_angajat.apropiate':gasiti.length?'selector_angajat.rezultate':'selector_angajat.nimic',{numar:gasiti.length})}{selectatAscuns?' '+t('selector_angajat.pastrat'):''}</small>}
     </div>;
 }
