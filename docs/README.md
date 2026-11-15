@@ -70,3 +70,5 @@ Rapoarte flexibile implementate: [ghid SQL, formule si aspect](ghid-rapoarte-fle
 Filtrarea angajatului in Absente: [remediere F16-T64](rezultate-F16-T64.md), versiunea 1.0.15.
 
 SQL pentru pontajul lunar al asistentilor, compatibil 1.0.15: [script si limitarea intervalului](exemple/pontaj-asistenti-interval.md). Extensia experimentala 1.0.16 retrasa.
+
+SQL verificat pe toate lunile, cu filtrul asistentilor inclus si margini din sursele existente: [script si limitele E/P](exemple/pontaj-asistenti.md). Aplicatia ramane 1.0.15.

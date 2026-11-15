@@ -1,3 +1,5 @@
+Actualizare: [SQL livrat ulterior pe sursele existente, verificat pe toate lunile](exemple/pontaj-asistenti.md). Codul ramane restaurat la 1.0.15; E/P la margini sunt surse distincte de ciornele neexpuse.
+
 # RETRAS: implementarea experimentala F09-T38
 
 2026-11-15: la cererea explicita a utilizatorului, codul si versiunile 1.0.16 au fost restaurate la 8595097 (1.0.15). Pachetul experimental 1.0.16 nu trebuie folosit. Scriptul a fost inlocuit cu varianta pentru pontaj_lunar, compatibila cu aplicatia existenta. Aceasta livreaza numai luna selectata; cerinta orelor din lunile vecine nu este indeplinita, fiindca grila calculata a acelor luni nu este expusa SQL. Nu se pretinde rezolvarea integrala.

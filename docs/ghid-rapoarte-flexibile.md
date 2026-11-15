@@ -222,3 +222,5 @@ Totalurile Pontajului pe angajat, pentru luna raportului: `angajat_id`, `angajat
 
 
 F09-T38: [SQL lunar pentru asistenti si limitele datelor disponibile](exemple/pontaj-asistenti-interval.md). Extensia pontaj_interval a fost retrasa; nu este disponibila in codul restaurat 1.0.15.
+
+F09-T38, verificare ulterioara: [SQL cu toate datele intervalului si filtru asistenti](exemple/pontaj-asistenti.md), din sursele deja expuse. In luna foloseste Pontajul calculat; la margini diferentiaza Efectiv/Planificat si lipsa sursei, fara a pretinde acces la ciornele lunilor vecine.
