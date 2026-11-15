@@ -14,3 +14,5 @@ Prima probă nouă a întâlnit un defect în aserțiunea de test: textul tradus
 Dependențe actualizate separat în c009b08: Echo 4.16.5, i18next 27.1.2; Go stabil 1.27.4. Fără bibliotecă nouă, calcul, rapoarte sau migrare. Predare: verificare în utilizare pe datele operatorului; F16-T57 rămâne proba umană.
 
 Verificari finale trecute: gofmt, go vet, toate testele Go, documentatie zero erori si sapte teste de livrare Python. Urmeaza compilarea locala din commit curat.
+
+Pachet local final: `build/bin/pontix-1.0.15-20261115-152907-0e084057f6064dc1a4279f4a976fa17c.zip`, compilat din e9ec257 cu Wails CLI 2.17.1 exact prin build.ps1. Executabil si manuale MD/HTML/PDF editia 1.89 regenerate; versiunea produsului, commitul si manifestul verificate de script. Arbore curat dupa build; fara push/merge/publicare.

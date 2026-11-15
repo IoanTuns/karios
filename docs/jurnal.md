@@ -4,6 +4,7 @@ Toate acțiunile proiectului, cele mai noi primele. O intrare = ce s-a făcut, d
 
 | Data | Acțiune | Cine | Legături |
 | --- | --- | --- | --- |
+| 2026-11-15 | F16-T64: pachet local 1.0.15 din e9ec257 generat complet prin build.ps1 si Wails CLI 2.17.1 exact. Executabil, manuale MD/HTML/PDF 1.89 si ZIP; metadate/manifest verificate, arbore curat dupa build. Fara push/merge/publicare. Predare: proba operatorului si F16-T57. | Codex | [Pachet si rezultate](rezultate-F16-T64.md) |
 | 2026-11-15 | F16-T64 gata: gofmt/go vet/toate testele Go trecute, documentatie zero erori si sapte teste livrare trecute. Pregatit commitul functional 1.0.15, apoi pachet local prin build.ps1 cu manuale regenerate. | Codex | [Rezultate](rezultate-F16-T64.md) |
 | 2026-11-15 | F16-T64: implementat matching comun selector/tabel, zero randuri fara rezultate, nume apropiate marcate si marci fara aproximare. Probe frontend 60 trecute/unul sarit, build si Edge cautare ro/en, filtre si continuitate trecute. Corectata interpolarea textului asteptat din harness dupa prima incercare. Manual 1.89, aplicatie 1.0.15; verificarile Go finale si pachetul local urmeaza. | Codex | [Rezultate](rezultate-F16-T64.md) |
 | 2026-11-15 | F16-T64, actualizarea separată a dependențelor: Echo 4.16.4 → 4.16.5 și i18next 27.1.1 → 27.1.2, fixate exact. gofmt/go vet/toate testele Go trecute; frontend 56 teste/unul sărit și build trecut. Fără vulnerabilități semnalate de npm la instalare. Versiune 1.0.14/manual revizuit 1.88. Remedierea filtrării rămâne în lucru în commitul următor. | Codex | D007, F16-T64 |
