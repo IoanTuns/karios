@@ -1,5 +1,9 @@
 # SQL: toți asistenții și zilele libere de la marginile lunii
 
+**Variantă pentru șablonul automat:** [pontaj-asistenti-lizibil.sql](pontaj-asistenti-lizibil.sql). Are 8 coloane, în blocuri consecutive de 7 date, numele și marca împreună. Fiecare celulă conține data completă și valoarea pe două linii, deci paginarea nu pierde corespondența datei. După înlocuirea SQL-ului în modelul existent, apasă **Actualizează tabelul din SQL**, apoi verifică și salvează. A4 peisaj/font 8 pt a fost verificat cu lățimi egale, fără reglaje individuale. Sunt păstrate filtrul, sursele și limitele E/P descrise mai jos. Această variantă repetă persoanele pentru fiecare bloc și produce mai multe pagini; nu este grila lunară lată într-un singur rând.
+
+Verificare vizuală: PDF real cu 15 persoane fictive, nume lungi, ore de 7 h, margine efectivă și margine planificată; 75 rânduri, 8 pagini. Primele două pagini randate Windows și inspectate. Probe SQL octombrie/noiembrie/decembrie, inclusiv celula lunară de 9 ore, trecute. Exemplu în `build/bin/verificare-F09-T38-lizibil/pontaj-asistenti-exemplu.pdf`. Captura cu persoane reale nu a fost copiată în repo.
+
 [Script de copiat](pontaj-asistenti.sql), compatibil cu Pontix 1.0.15. Nu folosește pontaj_interval și nu necesită modificarea aplicației.
 
 ## Configurare
