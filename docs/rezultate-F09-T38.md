@@ -17,3 +17,5 @@ Dependențe verificate: Go stabil 1.27.4, npm outdated fără actualizări, modu
 Predare: alegerea grupului profesional Asistenți și verificarea raportului pe datele operatorului. Nu au fost accesate date reale; nu s-a publicat și nu s-a trimis raportul.
 
 Verificari finale trecute: gofmt, go vet si toate testele Go; 60 teste frontend/unul sarit si TypeScript/Vite (avertismentele PDF si pachete mari existente); regresia Edge rapoarte flexibile (build/bin/verificare-ui-2026-11-15T14-14-49-155Z); sapte teste de livrare Python si documentatie zero erori. PDF final fictiv inspectat dupa randare: nume separat, date complete pe trei linii si orele 7/9/7 la datele insamantate. Pachetul local se compileaza din commit curat.
+
+Pachet final local: `build/bin/pontix-1.0.16-20261115-161720-d10eed842d774d9891d746b4f1e17b34.zip`, din commit f37b752, prin build.ps1 si Wails CLI 2.17.1 exact. Executabil si manuale MD/HTML/PDF 1.90 regenerate; metadatele produsului/commitului si manifestul verificate de script. Arbore curat dupa build. Scriptul SQL este separat in docs/exemple, cu ghidul de configurare. Fara push/merge/publicare.
