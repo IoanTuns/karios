@@ -1,6 +1,5 @@
 # Rapoarte flexibile - SQL, coloane calculate si aspect
 
-Grila lunară a tuturor asistenților cu grupurile complete de zile libere la ambele margini: [script și configurare](exemple/pontaj-asistenti-interval.md), din 1.0.16. Tabelul `pontaj_interval` are `rand`, `grup`, `angajat`, `marca` și coloane cronologice `zi_001` etc., cu titlurile datelor complete. Folosește filtrul profesional din Rapoarte și opțiunea de extindere a intervalului.
 
 Disponibil din 0.92.25. Setari > Definire rapoarte > Adauga model de raport sau Duplica. Alegeti sursa noua, completati denumirea si verificati PDF-ul inainte de salvare. Modificarea definitiei retrage previzualizarea; este necesara o noua verificare pentru salvare.
 
@@ -221,3 +220,5 @@ Aspectele Tabel, Markdown si Pozitionare libera descrise mai sus nu mai sunt des
 
 Totalurile Pontajului pe angajat, pentru luna raportului: `angajat_id`, `angajat`, `marca`, `ol` (ore lucrate: salvate + FMP), `co`, `cm`, `cfp`, `cve`, `dlg`, `fmp` (zile), `tzln` (zile lucrătoare nete) și `tocn` (TZLN × norma zilnică, ore). O valoare necalculabilă (de exemplu TOCN fără normă zilnică) este NULL. `tzln` și `tocn` sunt egale cu `total_zile_cf_contract` și `total_ore_cf_contract` din `lunar`. Tabelul nu e folosit de niciun model predefinit.
 
+
+F09-T38: [SQL lunar pentru asistenti si limitele datelor disponibile](exemple/pontaj-asistenti-interval.md). Extensia pontaj_interval a fost retrasa; nu este disponibila in codul restaurat 1.0.15.

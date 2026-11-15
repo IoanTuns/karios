@@ -76,11 +76,6 @@ func definitieStandard(sursa string) Definitie {
 
 // adaugaStandard calculeaza numai tabelele standard folosite de SQL-ul raportului.
 func (b *bazaRaport) adaugaStandard(ctx context.Context, tx *sql.Tx, c Cerere, text string, acum time.Time) error {
-	if folosesteTabel(text, "pontaj_interval") {
-		if err := b.adaugaPontajInterval(ctx, tx, c, acum); err != nil {
-			return err
-		}
-	}
 	for _, t := range tabeleStandard {
 		if !folosesteTabel(text, t.Tabel) {
 			continue
@@ -152,9 +147,6 @@ func aplicaMetadateStandard(doc *Document, b *bazaRaport) {
 		if i, ok := orig[c.Cod]; ok {
 			doc.Coloane[j].Titlu = s.doc.Coloane[i].Titlu
 			doc.Coloane[j].Culoare = s.doc.Coloane[i].Culoare
-			if s.tabel == "pontaj_interval" {
-				doc.Coloane[j].Pondere = s.doc.Coloane[i].Pondere
-			}
 		}
 	}
 	// Legenda explica doar coloanele alese, in ordinea rezultatului.

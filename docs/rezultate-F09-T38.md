@@ -1,3 +1,9 @@
+# RETRAS: implementarea experimentala F09-T38
+
+2026-11-15: la cererea explicita a utilizatorului, codul si versiunile 1.0.16 au fost restaurate la 8595097 (1.0.15). Pachetul experimental 1.0.16 nu trebuie folosit. Scriptul a fost inlocuit cu varianta pentru pontaj_lunar, compatibila cu aplicatia existenta. Aceasta livreaza numai luna selectata; cerinta orelor din lunile vecine nu este indeplinita, fiindca grila calculata a acelor luni nu este expusa SQL. Nu se pretinde rezolvarea integrala.
+
+Cele de mai jos sunt exclusiv istoricul implementarii retrase.
+
 # F09-T38 · Pontajul asistenților cu grupuri complete de zile libere
 
 Responsabil Codex, 2026-11-15. Ramura F09-T38-pontaj-asistenti-interval-extins. Aplicație 1.0.16, raport flexibil 24, manual 1.90. D119 propusă; cerința utilizatorului: script lunar reutilizabil și grilă cu ore pe fiecare zi.

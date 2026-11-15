@@ -1,16 +1,9 @@
-# Pontajul tuturor asistenților, cu interval extins
+# SQL pentru grila lunara a asistentilor
 
-Disponibil în Pontix 1.0.16. [Script SQL](pontaj-asistenti-interval.sql). Se folosește același model în fiecare lună; se schimbă doar anul și luna în Rapoarte.
+[Script compatibil cu 1.0.15](pontaj-asistenti-interval.sql), fara tabel nou sau modificari ale aplicatiei.
 
-1. În **Setări → Definire rapoarte**, adaugă un model cu sursa **Raport SQL personalizat** și copiază scriptul.
-2. La **Coloane ascunse**, introdu `rand, grup`.
-3. Bifează **Include grupurile de zile libere la ambele margini ale lunii**. Calendarul sărbătorilor trebuie configurat pentru toți anii intersectați.
-4. Folosește A3 peisaj, font 6–7 pt și un tabel vizual adaptiv la coloanele SQL (`pontixTitluri`). Poți duplica modelul predefinit Pontaj lunar și înlocui SQL-ul, păstrând tabelul adaptiv. Evită un tabel cu zile fixate manual în antet; numărul coloanelor variază cu luna. Verifică previzualizarea și salvează modelul.
-5. În **Rapoarte**, alege modelul, anul/luna, **Filtre avansate → Grup profesional → Asistenți** (denumirea locală a grupului), toate secțiile/compartimentele și **Toți angajații**. Celelalte filtre profesionale rămân pe Toate. Verifică numărul persoanelor din rezumat înainte de generare.
-6. Generează raportul și exportă PDF sau Excel. Dacă ulterior alegi alt grup profesional, scriptul îl respectă: nu are un ID de grup fixat în SQL.
+Duplica modelul Pontaj lunar, inlocuieste SQL-ul cu scriptul, pastreaza tabelul adaptiv si ascunde numai `rand`. La generare alege luna/anul, Grup profesional = Asistenti, toate sectiile/compartimentele, Toti angajatii si celelalte filtre profesionale pe Toate. Acelasi script se foloseste in fiecare luna.
 
-Tabelul are câte un rând pe marcă inclusă în Pontajul lunii alese: angajat, marcă și câte o coloană pe data intervalului complet. `zi_001` este prima dată inclusă, nu neapărat ziua 1 a lunii. Titlurile sunt date complete, fără confuzie între luni. Celulele reproduc orele și codurile de absență din raportul Pontaj lunar; nu afișează codul turei în locul orelor. Celulele fără ore păstrează reprezentarea standard, fără a inventa ore pentru zile fără pontaj.
+**Limitare verificata:** scriptul livreaza grila lunii selectate, nu cerinta completa cu orele din lunile vecine. `pontaj_lunar` este calculat numai pentru acea luna. Optiunea existenta de extindere modifica intervalul calendarului si al garzilor, nu grila calculata. `pontaj_schita` si absentele expuse SQL raman lunare. Datele brute de planificare sau intervalele efective nu inlocuiesc toate valorile calculate ale Pontajului; nu au fost folosite pentru a inventa celule din lunile vecine.
 
-Cu calendarul românesc 2026 deja configurat, noiembrie include **31 octombrie–1 decembrie**, iar decembrie **28 noiembrie–31 decembrie**. Extinderea nu sare peste zile lucrătoare. Datele lunilor vecine trebuie să existe în Pontaj pentru a apărea orele lor. Scriptul nu completează și nu modifică Pontajul.
-
-Nu sunt adăugate totaluri pe interval: acestea ar avea altă semnificație decât totalurile lunare. Totalurile raportate separat pentru luna aleasă rămân lunare. Persoanele inactive fără date în luna aleasă sunt tratate la fel ca în raportul Pontaj lunar.
+Cerinta completa nu poate fi livrata corect exclusiv prin SQL-ul permis de versiunea existenta. Introducerea tabelului pontaj_interval in 1.0.16 a fost retrasa la cererea utilizatorului. Codul si versiunile sunt restaurate la starea 1.0.15; nu folosi pachetul experimental 1.0.16.
