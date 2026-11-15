@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.14 - 2026-11-15
+
+F16-T64, commit separat de dependențe: Echo v4.16.4 → v4.16.5 și i18next 27.1.1 → 27.1.2, versiuni patch stabile identificate la verificarea D007. Go stabil rămâne 1.27.4. Manual revizuit, fără modificări de conținut. Remedierea filtrării urmează separat.
+
 ## 1.0.13 - 2026-11-13
 
 F16-T62. După anularea reușită a absențelor, retragerea pozițiilor din Planificare sau anularea unei operații AI, persoanele și zilele cunoscute au legături către celula din Pontaj. Navigarea filtrează persoana, selectează/focalizează ziua și păstrează protecția editărilor nesalvate. Legăturile nu restaurează automat programe. Paginare pentru loturi mari, ținte duplicate eliminate. Manual ediția 1.87, ro/en; fără schimbarea anulărilor sau calculelor din backend.
