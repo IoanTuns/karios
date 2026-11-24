@@ -198,3 +198,37 @@ func TestGarziExtindereCalendarBoldSiTotalLunarNeschimbat(t *testing.T) {
 		t.Fatal("data invalida acceptata")
 	}
 }
+
+func TestRaportFlexibilSarbatoriLaTrecereaDintreAni(t *testing.T) {
+	m := pregateste(t)
+	fixture(t, m)
+	for _, zi := range []string{"2027-01-01", "2027-01-02", "2027-01-06"} {
+		if _, err := m.db.Exec(`INSERT INTO sarbatori (data, denumire, creat_la, modificat_la) VALUES (?, '{"ro":"Sărbătoare de test"}', 'x', 'x')`, zi); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d := modelFlexTest()
+	f := d.Continut.Flexibil
+	f.SQL = "SELECT data FROM calendar WHERE data >= :de_la AND data < :pana_la AND data >= '2026-12-31' ORDER BY data"
+	cerere := Cerere{An: 2026, Luna: 12, Limba: "ro"}
+	for _, caz := range []struct {
+		extinde  bool
+		asteptat []string
+	}{
+		{false, []string{"2026-12-31"}},
+		{true, []string{"2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"}},
+	} {
+		f.ExtindeZileLibereFinal = logic(caz.extinde)
+		doc, err := m.s.PrevizualizeazaFlexibil(context.Background(), d, cerere, momentFix)
+		if err != nil {
+			t.Fatal(err)
+		}
+		date := make([]string, 0, len(doc.Randuri))
+		for i := range doc.Randuri {
+			date = append(date, valoriRand(doc, i)["data"])
+		}
+		if !reflect.DeepEqual(date, caz.asteptat) {
+			t.Fatalf("datele %v, așteptate %v", date, caz.asteptat)
+		}
+	}
+}

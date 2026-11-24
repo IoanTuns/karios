@@ -1993,7 +1993,7 @@
   "rapoarte.coloana_data_indiciu": "Exemplu SQL: g.data AS data_calendar. Introdu data_calendar la Coloane ascunse dacă nu vrei această coloană în raport.",
   "rapoarte.extinde_zile_libere_inceput": "Include grupurile de zile libere la începutul lunii",
   "rapoarte.extinde_zile_libere_final": "Include grupurile de zile libere la finalul lunii",
-  "rapoarte.extinde_zile_libere_indiciu": "Fiecare opțiune extinde marginea aleasă prin zile consecutive de weekend sau sărbătoare. Totalurile lunare se referă la luna selectată.",
+  "rapoarte.extinde_zile_libere_indiciu": "Fiecare opțiune include zilele consecutive de weekend sau sărbătoare imediat înainte sau după lună. Totalurile lunare se referă la luna selectată.",
   "rapoarte.tinta_titlu": "Titlu",
   "rapoarte.tinta_introducere": "Introducere / paragrafe Markdown",
   "rapoarte.tinta_antet_stanga": "Antet stânga",

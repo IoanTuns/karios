@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.19 - 2026-11-24
+
+F09-T41. Extinderea raportului include zilele libere consecutive imediat înainte sau după lună, inclusiv când prima sau ultima zi din lună este lucrătoare. Cu bifa de final activă și sărbătorile configurate, raportul pentru decembrie 2026 include 1–3 ianuarie 2027. Raport flexibil 25, manual 1.92.
+
 ## 1.0.18 - 2026-11-24
 
 F09-T39, actualizare de dependențe. Go: Echo 4.16.5 → 4.16.6, go-sqlite3 0.37.0 → 0.38.0, mscfb 1.0.9 → 1.0.10, stringprep 1.0.4 → 1.0.5 și x/net 0.62.0 → 0.63.0. Frontend: i18next 27.1.2 → 27.2.7, react-i18next 18.0.1 → 18.0.3 și Vitest 5.1.0 → 5.1.1. Go-retry rămâne la 0.5.0 din cauza incompatibilității cu Goose 3.30.1. Manualul a fost revizuit pentru această versiune.

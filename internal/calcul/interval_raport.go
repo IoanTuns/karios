@@ -2,7 +2,7 @@ package calcul
 
 import "time"
 
-// IntervalRaportZileLibere pastreaza grupurile consecutive care ating marginile lunii.
+// IntervalRaportZileLibere include zilele libere consecutive imediat in afara lunii.
 // Limita protejeaza raportarea de calendare configurate cu perioade excesiv de lungi.
 func IntervalRaportZileLibere(deLa, panaLa time.Time, sarbatori map[string]bool, extindeInceput, extindeFinal bool) (time.Time, time.Time, error) {
 	if !deLa.Before(panaLa) {
@@ -12,7 +12,7 @@ func IntervalRaportZileLibere(deLa, panaLa time.Time, sarbatori map[string]bool,
 		return d.Weekday() == time.Saturday || d.Weekday() == time.Sunday || sarbatori[d.Format(time.DateOnly)]
 	}
 	n := 0
-	if extindeInceput && liber(deLa) {
+	if extindeInceput {
 		for liber(deLa.AddDate(0, 0, -1)) {
 			if n >= 366 || deLa.Year() <= 1 {
 				return deLa, panaLa, &Eroare{Cod: "rapoarte.interval_invalid"}
@@ -21,7 +21,7 @@ func IntervalRaportZileLibere(deLa, panaLa time.Time, sarbatori map[string]bool,
 			n++
 		}
 	}
-	if extindeFinal && liber(panaLa.AddDate(0, 0, -1)) {
+	if extindeFinal {
 		for liber(panaLa) {
 			if n >= 366 || panaLa.Year() > 9999 {
 				return deLa, panaLa, &Eroare{Cod: "rapoarte.interval_invalid"}

@@ -61,3 +61,23 @@ func TestIntervalRaportMarginiIndependente(t *testing.T) {
 		})
 	}
 }
+
+func TestIntervalRaportZiLucratoareLaMargineaLunii(t *testing.T) {
+	libere := map[string]bool{"2026-11-30": true, "2027-01-01": true, "2027-01-02": true, "2027-01-06": true}
+	for _, caz := range []struct {
+		an             int
+		luna           time.Month
+		inceput, final bool
+		deLa, panaLa   string
+	}{
+		{2026, time.December, false, true, "2026-12-01", "2027-01-04"},
+		{2026, time.December, true, false, "2026-11-28", "2027-01-01"},
+		{2027, time.November, true, false, "2027-10-30", "2027-12-01"},
+	} {
+		prima := time.Date(caz.an, caz.luna, 1, 0, 0, 0, 0, time.UTC)
+		a, b, err := IntervalRaportZileLibere(prima, prima.AddDate(0, 1, 0), libere, caz.inceput, caz.final)
+		if err != nil || a.Format(time.DateOnly) != caz.deLa || b.Format(time.DateOnly) != caz.panaLa {
+			t.Fatalf("interval %v – %v, așteptat %s – %s, eroare %v", a, b, caz.deLa, caz.panaLa, err)
+		}
+	}
+}
