@@ -100,3 +100,25 @@ func TestValidareSarbatori(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestCompletitudineListaLegala2027(t *testing.T) {
+	m := pregateste(t)
+	ctx := context.Background()
+	for _, data := range []string{"2027-01-01", "2027-01-02", "2027-01-04"} {
+		if err := m.serviciu.SalveazaSarbatoare(ctx, "", Sarbatoare{Data: data, Denumire: i18n.Text{i18n.Romana: "Zi salvată"}, Tip: TipZiLibera}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	verifica := func(lipsa int) {
+		t.Helper()
+		c, err := m.serviciu.CitesteCalendar(ctx, 2027)
+		if err != nil || !c.ImportDisponibil || c.TotalListaLegala != 17 || c.DateLipsa != lipsa {
+			t.Fatalf("calendar %+v, lipsă așteptate %d, eroare %v", c, lipsa, err)
+		}
+	}
+	verifica(15)
+	if n, err := m.serviciu.CompleteazaSarbatoriAn(ctx, 2027); err != nil || n != 15 {
+		t.Fatalf("import %d, eroare %v", n, err)
+	}
+	verifica(0)
+}

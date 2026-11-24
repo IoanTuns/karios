@@ -7,6 +7,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
 | I144 | 2026-11-13 | Restanțele rămase, una câte una: Schimburi înaintea administrării, gruparea parametrilor rapoartelor, domeniul AI explicit și acces la persoana/ziua după anulări; suplimentar căutare în selectorul Angajat al Absențelor. | Utilizator, Codex | transformată | [F16-T59/T60/T61/T62/T63](rezultate-restante-secventiale.md), D116/D117 propuse; proba umană rămâne F16-T57. |
+| I148 | 2026-11-24 | Afișează completitudinea calendarului și numărul de date de adăugat | Utilizator, Codex | transformata | F07-T45 |
 | I147 | 2026-11-24 | Anul selectat în eticheta și confirmarea completării sărbătorilor legale | Utilizator | transformata | F07-T44 |
 | I146 | 2026-11-24 | Raportul lunar include grupul liber adiacent și după o zi lucrătoare la marginea din lună | Utilizator | transformata | F09-T41 |
 | I145 | 2026-11-24 | Extindere independentă a intervalului raportului la începutul și finalul lunii | Utilizator | transformata | F09-T39 |

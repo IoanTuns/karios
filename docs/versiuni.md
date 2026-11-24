@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.21 - 2026-11-24
+
+F07-T45. Calendarul arată câte date din lista națională sunt prezente și câte lipsesc. Acțiunea indică numărul de date care se pot adăuga, iar o listă completă are mesaj propriu. Manual 1.94.
+
 ## 1.0.20 - 2026-11-24
 
 F07-T44. Butonul de completare a sărbătorilor legale, dialogul și nota calendarului afișează anul selectat. Manual 1.93.

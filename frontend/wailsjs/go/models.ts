@@ -1204,6 +1204,8 @@ export namespace datebaza {
 	    an: number;
 	    sarbatori: Sarbatoare[];
 	    import_disponibil: boolean;
+	    total_lista_legala: number;
+	    date_lipsa: number;
 
 	    static createFrom(source: any = {}) {
 	        return new CalendarAn(source);
@@ -1214,6 +1216,8 @@ export namespace datebaza {
 	        this.an = source["an"];
 	        this.sarbatori = this.convertValues(source["sarbatori"], Sarbatoare);
 	        this.import_disponibil = source["import_disponibil"];
+	        this.total_lista_legala = source["total_lista_legala"];
+	        this.date_lipsa = source["date_lipsa"];
 	    }
 
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

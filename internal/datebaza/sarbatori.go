@@ -32,6 +32,8 @@ type CalendarAn struct {
 	An               int          `json:"an"`
 	Sarbatori        []Sarbatoare `json:"sarbatori"`
 	ImportDisponibil bool         `json:"import_disponibil"`
+	TotalListaLegala int          `json:"total_lista_legala"`
+	DateLipsa        int          `json:"date_lipsa"`
 }
 
 //go:embed calendare/romania-2025.json
@@ -52,7 +54,12 @@ func (s *Serviciu) CitesteCalendar(ctx context.Context, an int) (CalendarAn, err
 	if err != nil {
 		return CalendarAn{}, traduceEroare(err)
 	}
-	rez := CalendarAn{An: an, Sarbatori: []Sarbatoare{}, ImportDisponibil: an == 2025 || an == 2026 || an == 2027}
+	lista, err := sarbatoriNationale(an)
+	if err != nil {
+		return CalendarAn{}, traduceEroare(err)
+	}
+	rez := CalendarAn{An: an, Sarbatori: []Sarbatoare{}, ImportDisponibil: lista != nil, TotalListaLegala: len(lista)}
+	existente := make(map[string]bool, len(randuri))
 	tipuri, err := acces.New(s.db).TipuriSarbatori(ctx)
 	if err != nil {
 		return CalendarAn{}, traduceEroare(err)
@@ -63,6 +70,12 @@ func (s *Serviciu) CitesteCalendar(ctx context.Context, an int) (CalendarAn, err
 			return CalendarAn{}, traduceEroare(err)
 		}
 		rez.Sarbatori = append(rez.Sarbatori, Sarbatoare{Data: r.Data, Denumire: denumire, Tip: tipuri[r.Data]})
+		existente[r.Data] = true
+	}
+	for _, zi := range lista {
+		if !existente[zi.Data] {
+			rez.DateLipsa++
+		}
 	}
 	return rez, nil
 }
@@ -126,7 +139,7 @@ func (s *Serviciu) SalveazaSarbatoare(ctx context.Context, initiala string, sarb
 	})
 }
 
-func (s *Serviciu) CompleteazaSarbatoriAn(ctx context.Context, an int) (int64, error) {
+func sarbatoriNationale(an int) ([]Sarbatoare, error) {
 	var dateCalendar []byte
 	switch an {
 	case 2025:
@@ -136,14 +149,25 @@ func (s *Serviciu) CompleteazaSarbatoriAn(ctx context.Context, an int) (int64, e
 	case 2027:
 		dateCalendar = calendar2027
 	default:
-		return 0, eroare("sarbatori.an_fara_import")
+		return nil, nil
 	}
 	var sarbatori []Sarbatoare
 	if err := json.Unmarshal(dateCalendar, &sarbatori); err != nil {
+		return nil, err
+	}
+	return sarbatori, nil
+}
+
+func (s *Serviciu) CompleteazaSarbatoriAn(ctx context.Context, an int) (int64, error) {
+	sarbatori, err := sarbatoriNationale(an)
+	if err != nil {
 		return 0, traduceEroare(err)
 	}
+	if sarbatori == nil {
+		return 0, eroare("sarbatori.an_fara_import")
+	}
 	var adaugate int64
-	err := s.modifica(ctx, func(q *acces.Queries) error {
+	err = s.modifica(ctx, func(q *acces.Queries) error {
 		for _, sarbatoare := range sarbatori {
 			text, err := json.Marshal(sarbatoare.Denumire)
 			if err != nil {

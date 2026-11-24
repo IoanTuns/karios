@@ -70,13 +70,21 @@ export function Sarbatori({anInitial=2026}:{anInitial?:number}) {
                 <button type="button" className="buton secundar" disabled={ocupat || incarcare || !calendar} onClick={() => { setEroare(''); setImportFisier(true); }}>
                     📁 {t('ui.importa')}
                 </button>
-                {calendar?.import_disponibil && <button className="buton secundar" disabled={ocupat || incarcare || !calendar} onClick={() => { setEroare(''); setImporta(true); }}>{t('sarbatori.completeaza', {an})}</button>}
+                {calendar?.import_disponibil && calendar.date_lipsa > 0 &&
+                    <button className="buton secundar" disabled={ocupat || incarcare} onClick={() => { setEroare(''); setImporta(true); }}>
+                        {t('sarbatori.adauga_lipsa', {numar: calendar.date_lipsa})}
+                    </button>}
                 <button className="buton primar" disabled={ocupat || incarcare || !calendar} onClick={() => { setEroare(''); setEditare(new datebaza.Sarbatoare({data: `${String(an).padStart(4, '0')}-01-01`, denumire: {ro: '', en: ''}})); }}>{t('sarbatori.adauga')}</button>
             </div>
         </div>
         {!editare && !importa && eroare && <div role="alert" className="mesaj eroare">{eroare}</div>}
         {mesaj && <div className="mesaj succes" role="status">{mesaj}</div>}
         {incarcare ? <p role="status">{t('ui.incarcare')}</p> : !calendar ? <button className="buton secundar" disabled={ocupat} onClick={() => executa(() => CitesteCalendar(an))}>{t('ui.reincearca')}</button> : <>
+            {calendar.import_disponibil && <p className="nota-calendar">
+                {calendar.date_lipsa > 0
+                    ? t('sarbatori.acoperire_lista', {prezente: calendar.total_lista_legala - calendar.date_lipsa, total: calendar.total_lista_legala, lipsa: calendar.date_lipsa})
+                    : t('sarbatori.lista_completa', {an})}
+            </p>}
             <div className="indicatori">
                 <div className="indicator"><span>{t('sarbatori.date_distincte')}</span><strong>{zile.length}</strong></div>
                 <div className="indicator"><span>{t('sarbatori.luni_vineri')}</span><strong>{zile.length - nelucratoare}</strong></div>

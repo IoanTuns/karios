@@ -226,7 +226,12 @@ function simulare(demo, cataloage, limba, calendarSursa, versiuneAplicatie, schi
         localStorage.setItem('pontix-test', JSON.stringify(stare));
         return {date: structuredClone(stare), eroare: null};
     };
-    const calendar = an => ({calendar: {an, sarbatori: structuredClone(stare.sarbatori.filter(s => Number(s.data.slice(0, 4)) === an).sort((a, b) => a.data.localeCompare(b.data))), import_disponibil: calendarSursa.some(s => s.data.startsWith(String(an)))}, adaugate: 0, eroare: null});
+    const calendar = an => {
+        const lista = calendarSursa.filter(s => s.data.startsWith(String(an)));
+        const sarbatori = stare.sarbatori.filter(s => s.data.startsWith(String(an))).sort((a, b) => a.data.localeCompare(b.data));
+        const lipsa = lista.filter(s => !sarbatori.some(v => v.data === s.data)).length;
+        return {calendar: {an, sarbatori: structuredClone(sarbatori), import_disponibil: lista.length > 0, total_lista_legala: lista.length, date_lipsa: lipsa}, adaugate: 0, eroare: null};
+    };
     stare.categoriiAbsenta ??= ['ODIHNA','MEDICAL','SPECIAL'].map(c=>({cod:c,denumire:{ro:cataloage.ro['absente.'+c],en:cataloage.en['absente.'+c]},natura:c,efect_ore:'ANTERIOR',activ:true,revizie:'1'}));
     const absente = an => ({absente:{an,categorii:structuredClone(stare.categoriiAbsenta),tipuri:structuredClone(stare.tipuriAbsenta),zile:structuredClone(stare.absente.filter(z => Number(z.data.slice(0,4)) === an).sort((a,b) => a.data.localeCompare(b.data)))},eroare:null});
     const modele = () => ({configuratie:{...structuredClone(rapoarteSursa.configuratie),surse:[...rapoarteSursa.configuratie.surse,...['SQL_LIBER','LISTA_GARZI','CALCULATE_LUNAR'].map(cod=>({cod,coloane:['rezultat']}))],modele:structuredClone(stare.modeleRapoarte)},eroare:null});
@@ -438,13 +443,18 @@ function simulare(demo, cataloage, limba, calendarSursa, versiuneAplicatie, schi
 }
 
 async function verificaImportSarbatori2027() {
+    await evalueaza(`(async () => {
+        for (const data of ['2027-01-01', '2027-01-02']) {
+            await window.go.main.App.SalveazaSarbatoare('', {data, denumire: {ro: 'Zi deja salvată'}}, 2027);
+        }
+    })()`);
     await completeaza('.unelte-calendar input', '2027'); await apasa('Arată anul');
-    await asteapta(() => evalueaza(`document.querySelectorAll('.tabel-sarbatori tbody tr').length === 0 && Boolean(document.querySelector('.fara-rezultate'))`), 'Filtrarea anului nu funcționează.');
-    assert(await evalueaza(`document.querySelector('.nota-calendar').textContent.includes('2027')`), 'Nota nu folosește anul selectat.');
-    await apasa('Completează lista legală 2027');
+    await asteapta(() => evalueaza(`document.querySelectorAll('.tabel-sarbatori tbody tr').length === 2 && document.querySelector('.calendar-sarbatori').textContent.includes('2 din 17 date legale · lipsesc 15')`), 'Filtrarea anului nu funcționează.');
+    assert(await evalueaza(`[...document.querySelectorAll('.nota-calendar')].some(p => p.textContent.includes('România 2027'))`), 'Nota nu folosește anul selectat.');
+    await apasa('Adaugă datele lipsă (15)');
     await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open]')?.textContent.includes('lista națională pentru 2027'))`), 'Confirmarea nu folosește anul selectat.');
     await apasa('Completează datele lipsă');
-    await asteapta(() => evalueaza(`!document.querySelector('dialog') && document.querySelectorAll('.tabel-sarbatori tbody tr').length === 17`), 'Lista 2027 nu a fost completată.');
+    await asteapta(() => evalueaza(`!document.querySelector('dialog') && document.querySelectorAll('.tabel-sarbatori tbody tr').length === 17 && document.querySelector('.calendar-sarbatori').textContent.includes('Lista legală pentru 2027 este completă') && document.querySelector('.tabel-sarbatori').textContent.includes('Zi deja salvată')`), 'Lista 2027 nu a fost completată.');
 }
 
 try {
@@ -623,11 +633,7 @@ try {
     await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open]'))`), 'Editare sărbătoare lipsă.');
     await completeaza('dialog .campuri label:nth-child(2) input', 'An nou personalizat'); await apasa('Salvează');
     await asteapta(() => evalueaza(`!document.querySelector('dialog') && document.querySelector('.tabel-sarbatori').textContent.includes('An nou personalizat')`), 'Editarea sărbătorii nu se salvează.');
-    await apasa('Completează lista legală 2026');
-    await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open]'))`), 'Confirmare import lipsă.');
-    await apasa('Completează datele lipsă');
-    await asteapta(() => evalueaza(`!document.querySelector('dialog') && document.querySelector('.calendar-sarbatori [role="status"]').textContent.includes('0 date')`), 'Import repetat duplicat.');
-    assert(await evalueaza(`document.querySelector('.tabel-sarbatori').textContent.includes('An nou personalizat')`), 'Importul a suprascris denumirea editată.');
+    assert(await evalueaza(`document.querySelector('.calendar-sarbatori').textContent.includes('Lista legală pentru 2026 este completă')`), 'Starea listei complete lipsește.');
     await apasa('Adaugă sărbătoare');
     await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open]'))`), 'Formular sărbătoare lipsă.');
     await completeaza('dialog input[type="date"]', '2026-01-01');
