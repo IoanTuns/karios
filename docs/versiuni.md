@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.20 - 2026-11-24
+
+F07-T44. Butonul de completare a sărbătorilor legale, dialogul și nota calendarului afișează anul selectat. Manual 1.93.
+
 ## 1.0.19 - 2026-11-24
 
 F09-T41. Extinderea raportului include zilele libere consecutive imediat înainte sau după lună, inclusiv când prima sau ultima zi din lună este lucrătoare. Cu bifa de final activă și sărbătorile configurate, raportul pentru decembrie 2026 include 1–3 ianuarie 2027. Raport flexibil 25, manual 1.92.

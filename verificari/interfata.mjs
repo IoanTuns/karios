@@ -47,7 +47,7 @@ assert(browser, 'Microsoft Edge nu este disponibil.');
 assert(existsSync(join(dist, 'index.html')), 'Rulează întâi npm run build în frontend.');
 const catalogAjutor = JSON.parse(readFileSync(join(radacina, 'internal/ajutor/catalog.json'), 'utf8'));
 const demo = JSON.parse(readFileSync(join(radacina, 'internal/datebaza/demo/angajati.json'), 'utf8'));
-const calendarSursa = JSON.parse(readFileSync(join(radacina, 'internal/datebaza/calendare/romania-2026.json'), 'utf8'));
+const calendarSursa = [2026, 2027].flatMap(an => JSON.parse(readFileSync(join(radacina, `internal/datebaza/calendare/romania-${an}.json`), 'utf8')));
 const schimburiSursa = JSON.parse(readFileSync(join(radacina, 'internal/datebaza/initiale/schimburi.json'), 'utf8'));
 const versiuneAplicatie = readFileSync(join(radacina, 'internal/versiune/versiune.go'), 'utf8').match(/const Aplicatie = "([^"]+)"/)[1];
 const cataloage = Object.fromEntries(['ro', 'en'].map(limba => [limba,
@@ -161,7 +161,7 @@ async function completeaza(selector, valoare) {
 // din profilul temporar al testului, cu datele fictive incluse în repo.
 function simulare(demo, cataloage, limba, calendarSursa, versiuneAplicatie, schimburiSursa, rapoarteSursa) {
     let stare = JSON.parse(localStorage.getItem('pontix-test') || 'null') || {angajati: [], sectii: [], norma_intreaga_minute: 420, demo_disponibil: true};
-    stare.sarbatori ??= structuredClone(calendarSursa);
+    stare.sarbatori ??= structuredClone(calendarSursa.filter(s => s.data.startsWith('2026-')));
     stare.schimburi ??= structuredClone(schimburiSursa);
     stare.tipuri_program ??= ['NORMAL','TURA','NOAPTE','GARDA'].map(c=>({id:c,denumire:{ro:c,en:c},comportament:c,activ:true,revizie:'1',utilizari:0}));
     stare.regimuri_program ??= ['LUCRATOARE','NELUCRATOARE','INTRARE_ZI_LIBERA'].map(c=>({id:c,denumire:{ro:cataloage.ro['schimburi.regim_'+c]||c,en:cataloage.en['schimburi.regim_'+c]||c},comportament:c,activ:true,revizie:'1',utilizari:0}));
@@ -226,7 +226,7 @@ function simulare(demo, cataloage, limba, calendarSursa, versiuneAplicatie, schi
         localStorage.setItem('pontix-test', JSON.stringify(stare));
         return {date: structuredClone(stare), eroare: null};
     };
-    const calendar = an => ({calendar: {an, sarbatori: structuredClone(stare.sarbatori.filter(s => Number(s.data.slice(0, 4)) === an).sort((a, b) => a.data.localeCompare(b.data))), import_disponibil: an === 2026}, adaugate: 0, eroare: null});
+    const calendar = an => ({calendar: {an, sarbatori: structuredClone(stare.sarbatori.filter(s => Number(s.data.slice(0, 4)) === an).sort((a, b) => a.data.localeCompare(b.data))), import_disponibil: calendarSursa.some(s => s.data.startsWith(String(an)))}, adaugate: 0, eroare: null});
     stare.categoriiAbsenta ??= ['ODIHNA','MEDICAL','SPECIAL'].map(c=>({cod:c,denumire:{ro:cataloage.ro['absente.'+c],en:cataloage.en['absente.'+c]},natura:c,efect_ore:'ANTERIOR',activ:true,revizie:'1'}));
     const absente = an => ({absente:{an,categorii:structuredClone(stare.categoriiAbsenta),tipuri:structuredClone(stare.tipuriAbsenta),zile:structuredClone(stare.absente.filter(z => Number(z.data.slice(0,4)) === an).sort((a,b) => a.data.localeCompare(b.data)))},eroare:null});
     const modele = () => ({configuratie:{...structuredClone(rapoarteSursa.configuratie),surse:[...rapoarteSursa.configuratie.surse,...['SQL_LIBER','LISTA_GARZI','CALCULATE_LUNAR'].map(cod=>({cod,coloane:['rezultat']}))],modele:structuredClone(stare.modeleRapoarte)},eroare:null});
@@ -331,7 +331,7 @@ function simulare(demo, cataloage, limba, calendarSursa, versiuneAplicatie, schi
             raspuns(); return calendar(an);
         },
         CompleteazaSarbatori2026: async () => {
-            const lipsa = calendarSursa.filter(s => !stare.sarbatori.some(v => v.data === s.data));
+            const lipsa = calendarSursa.filter(s => s.data.startsWith('2026-') && !stare.sarbatori.some(v => v.data === s.data));
             stare.sarbatori.push(...structuredClone(lipsa)); raspuns(); return {...calendar(2026), adaugate: lipsa.length};
         },
         // Aplicatia cere acum anul afisat; simularea are lista nationala doar pentru 2026.
@@ -437,6 +437,16 @@ function simulare(demo, cataloage, limba, calendarSursa, versiuneAplicatie, schi
     window.go.main.App = new Proxy(window.go.main.App, {get(t, k) { if (typeof k === 'string' && !(k in t) && !window.__lipsaSimulare.includes(k)) window.__lipsaSimulare.push(k); return t[k]; }});
 }
 
+async function verificaImportSarbatori2027() {
+    await completeaza('.unelte-calendar input', '2027'); await apasa('Arată anul');
+    await asteapta(() => evalueaza(`document.querySelectorAll('.tabel-sarbatori tbody tr').length === 0 && Boolean(document.querySelector('.fara-rezultate'))`), 'Filtrarea anului nu funcționează.');
+    assert(await evalueaza(`document.querySelector('.nota-calendar').textContent.includes('2027')`), 'Nota nu folosește anul selectat.');
+    await apasa('Completează lista legală 2027');
+    await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open]')?.textContent.includes('lista națională pentru 2027'))`), 'Confirmarea nu folosește anul selectat.');
+    await apasa('Completează datele lipsă');
+    await asteapta(() => evalueaza(`!document.querySelector('dialog') && document.querySelectorAll('.tabel-sarbatori tbody tr').length === 17`), 'Lista 2027 nu a fost completată.');
+}
+
 try {
     let port;
     await asteapta(() => {
@@ -476,7 +486,16 @@ try {
     if(oreCod) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareOreCod})()`});
     if(cautareAngajat) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareCautareAngajat})()`});
     await cdp('Page.navigate', {url});
-    if(cautareAngajat){await verificaCautareAngajat({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});assert.deepEqual(erori,[],'Erori JS');console.log('Cautare angajat verificata: '+capturi);}
+    if (process.argv.includes('--sarbatori')) {
+        await asteapta(() => evalueaza(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Setări' && !b.disabled)`), 'Navigarea spre Setări lipsește.');
+        await apasa('Setări');
+        await asteapta(() => evalueaza(`Boolean(document.querySelector('.taburi-setari'))`), 'Taburile din Setări lipsesc.');
+        await evalueaza(`[...document.querySelectorAll('.taburi-setari button')].find(b => b.textContent.trim() === 'Zile libere legale').click()`);
+        await asteapta(() => evalueaza(`Boolean(document.querySelector('.tabel-sarbatori'))`), 'Calendarul lipsește.');
+        await verificaImportSarbatori2027();
+        assert.deepEqual(erori, [], 'Erori JavaScript.');
+        console.log('Importul sarbatorilor pentru 2027 a fost verificat.');
+    } else if(cautareAngajat){await verificaCautareAngajat({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});assert.deepEqual(erori,[],'Erori JS');console.log('Cautare angajat verificata: '+capturi);}
     else if(restante){await verificaRestante({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',pasi:Number(process.argv.find(a=>a.startsWith('--pasi='))?.split('=')[1]||1)});assert.deepEqual(erori,[],'Erori JS');console.log('Restante verificate: '+capturi);}
     else if(oreCod){await verificaOreCod({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});assert.deepEqual(erori,[],'Erori JS');console.log('Ore si cod verificate: '+capturi);}
     else if(lizibilitate){const m=await verificaLizibilitate({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba:process.argv.includes('--en')?'en':'ro',strict:process.argv.includes('--strict'),captura:async nume=>{const r=await cdp('Page.captureScreenshot',{format:'png'});writeFileSync(join(capturi,nume),Buffer.from(r.data,'base64'));}});writeFileSync(join(capturi,'masuri-lizibilitate.json'),JSON.stringify(m,null,2));assert.deepEqual(erori,[],'Erori JS');console.log('Lizibilitate masurata: '+capturi);}
@@ -616,8 +635,7 @@ try {
     await asteapta(() => evalueaza(`document.querySelector('dialog [role="alert"]')?.textContent.includes('Există deja')`), 'Data duplicată nu este semnalată.');
     await completeaza('dialog input[type="date"]', '2026-02-01'); await apasa('Salvează');
     await asteapta(() => evalueaza(`!document.querySelector('dialog') && document.querySelectorAll('.tabel-sarbatori tbody tr').length === 17`), 'Sărbătoarea nouă nu apare.');
-    await completeaza('.unelte-calendar input', '2027'); await apasa('Arată anul');
-    await asteapta(() => evalueaza(`document.querySelectorAll('.tabel-sarbatori tbody tr').length === 0 && Boolean(document.querySelector('.fara-rezultate'))`), 'Filtrarea anului nu funcționează.');
+    await verificaImportSarbatori2027();
     await apasa('Schimburi');
     await asteapta(() => evalueaza(`Boolean(document.querySelector('.tabel-schimburi'))`), 'Nomenclator lipsă.');
     assert.equal(await evalueaza(`document.querySelectorAll('.tabel-schimburi tbody tr').length`), 7, 'Programele confirmate nu apar.');

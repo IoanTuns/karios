@@ -1124,7 +1124,7 @@ Textele aplicației se pot corecta, iar o limbă nouă se poate adăuga, fără 
 
 ## Zilele libere adăugate și ZNL (0.92.109)
 
-În **Sărbători legale**, fiecare zi are un **Tip**: **Sărbătoare legală** sau **Zi liberă adăugată** (de exemplu o punte acordată de unitate). Zilele existente din 2025–2027 au fost clasificate automat după calendarul legal; verificați-le o dată.
+În **Sărbători legale**, fiecare zi are un **Tip**: **Sărbătoare legală** sau **Zi liberă adăugată** (de exemplu o punte acordată de unitate). Zilele existente din 2025–2027 au fost clasificate automat după calendarul legal; verificați-le o dată. Pentru a completa lista națională, alegeți anul, apăsați **Arată anul**, apoi **Completează lista legală** pentru anul afișat și **Completează datele lipsă**. Înregistrările existente se păstrează.
 
 În **Setări › Configurare pontaj**, opțiunea **Zilele libere adăugate în calendar, în ZNL** alege dacă orele lucrate într-o zi liberă adăugată intră în ZNL (implicit, ca până acum) sau nu (atunci intră doar weekendul și sărbătorile legale). Opțiunea nu se poate schimba cât timp e închisă o lună care conține o zi liberă adăugată.
 

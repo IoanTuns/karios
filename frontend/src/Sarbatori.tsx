@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {useTranslation} from 'react-i18next';
-import {CitesteCalendar, CompleteazaSarbatori2026, CompleteazaSarbatoriAn, SalveazaSarbatoare} from '../wailsjs/go/main/App';
+import {CitesteCalendar, CompleteazaSarbatoriAn, SalveazaSarbatoare} from '../wailsjs/go/main/App';
 import {datebaza, main} from '../wailsjs/go/models';
 import {Dialog} from './Formulare';
 import {DialogImportSarbatori} from './ImportDialogs';
@@ -70,7 +70,7 @@ export function Sarbatori({anInitial=2026}:{anInitial?:number}) {
                 <button type="button" className="buton secundar" disabled={ocupat || incarcare || !calendar} onClick={() => { setEroare(''); setImportFisier(true); }}>
                     📁 {t('ui.importa')}
                 </button>
-                {calendar?.import_disponibil && <button className="buton secundar" disabled={ocupat || incarcare || !calendar} onClick={() => { setEroare(''); setImporta(true); }}>{t('sarbatori.completeaza')}</button>}
+                {calendar?.import_disponibil && <button className="buton secundar" disabled={ocupat || incarcare || !calendar} onClick={() => { setEroare(''); setImporta(true); }}>{t('sarbatori.completeaza', {an})}</button>}
                 <button className="buton primar" disabled={ocupat || incarcare || !calendar} onClick={() => { setEroare(''); setEditare(new datebaza.Sarbatoare({data: `${String(an).padStart(4, '0')}-01-01`, denumire: {ro: '', en: ''}})); }}>{t('sarbatori.adauga')}</button>
             </div>
         </div>
@@ -82,7 +82,7 @@ export function Sarbatori({anInitial=2026}:{anInitial?:number}) {
                 <div className="indicator"><span>{t('sarbatori.luni_vineri')}</span><strong>{zile.length - nelucratoare}</strong></div>
                 <div className="indicator"><span>{t('sarbatori.weekend')}</span><strong>{nelucratoare}</strong></div>
             </div>
-            {calendar?.import_disponibil && <p className="nota-calendar">{t('sarbatori.precizare')}</p>}
+            {calendar?.import_disponibil && <p className="nota-calendar">{t('sarbatori.precizare', {an})}</p>}
             <div className="panou tabel-derulant"><table className="tabel-sarbatori"><thead><tr><th>{t('sarbatori.data')}</th><th>{t('sarbatori.zi')}</th><th>{t('sarbatori.denumire')}</th><th>{t('sarbatori.tip')}</th><th>{t('ui.actiuni')}</th></tr></thead>
                 <tbody>{zile.map(s => <tr key={s.data}><td>{formatData(i18n.language).format(new Date(`${s.data}T12:00:00Z`))}</td>
                     <td>{formatData(i18n.language, {weekday: 'long', timeZone: 'UTC'}).format(new Date(`${s.data}T12:00:00Z`))}</td>
@@ -92,8 +92,8 @@ export function Sarbatori({anInitial=2026}:{anInitial?:number}) {
         {editare && <FormularSarbatoare sarbatoare={editare} exista={zile.some(s => s === editare)} ocupat={ocupat} eroare={eroare}
             inchide={() => { setEditare(null); setEroare(''); }}
             salveaza={s => executa(() => SalveazaSarbatoare(zile.some(z => z === editare) ? editare.data : '', s, an))}/>}
-        {importa && <Dialog titlu={t('sarbatori.completeaza')} ocupat={ocupat} inchide={() => { setImporta(false); setEroare(''); }}>
-            <div className="corp-dialog"><p>{t('sarbatori.import_indiciu')}</p><p className="text-discret">{t('sarbatori.precizare')}</p>{eroare && <p role="alert" className="mesaj eroare">{eroare}</p>}</div>
+        {importa && <Dialog titlu={t('sarbatori.completeaza', {an})} ocupat={ocupat} inchide={() => { setImporta(false); setEroare(''); }}>
+            <div className="corp-dialog"><p>{t('sarbatori.import_indiciu', {an})}</p><p className="text-discret">{t('sarbatori.precizare', {an})}</p>{eroare && <p role="alert" className="mesaj eroare">{eroare}</p>}</div>
             <footer className="subsol-dialog"><button className="buton secundar" disabled={ocupat} onClick={() => setImporta(false)}>{t('ui.anuleaza')}</button>
                 <button className="buton primar" disabled={ocupat} onClick={() => executa(() => CompleteazaSarbatoriAn(an), true)}>{t(ocupat ? 'ui.salvare' : 'sarbatori.confirma_import')}</button></footer>
         </Dialog>}
