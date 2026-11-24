@@ -2481,5 +2481,16 @@
   "verifica_luna.absente_in_asteptare": "{{numar}} absence days are awaiting approval.",
   "verifica_luna.fara_sarbatori": "The {{an}} calendar has no holidays (Settings › Public holidays).",
   "verifica_luna.fara_inregistrari": "{{numar}} active employees have no record in the month.",
-  "verifica_luna.luna_inchisa": "The month is already closed or locked ({{stare}})."
+  "verifica_luna.luna_inchisa": "The month is already closed or locked ({{stare}}).",
+  "rapoarte.interval_solicitat": "Requested range: {{inceput}} – {{final}}",
+  "rapoarte.interval_randuri": "Dates in results: {{inceput}} – {{final}}",
+  "rapoarte.sarbatori_lipsa": "Legal holiday dates missing near the report boundary: {{date}}",
+  "rapoarte.deschide_calendar": "Open the {{an}} calendar",
+  "rapoarte.calendar_regenereaza": "If you edit the calendar, generate the report again after closing this window.",
+  "rapoarte.data_luna_vecina": "{{data}} · adjacent month",
+  "rapoarte.timpi_etape": "Generation timings",
+  "rapoarte.timp_date": "Data preparation: {{ms}} ms",
+  "rapoarte.timp_sql": "Model SQL queries: {{ms}} ms",
+  "rapoarte.timp_pdf": "PDF generation and validation: {{ms}} ms",
+  "sarbatori.vezi_date_import": "View dates to add ({{numar}})"
 }

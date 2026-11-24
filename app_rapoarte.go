@@ -27,6 +27,7 @@ type RaspunsModeleRapoarte struct {
 	Eroare       *MesajEroare                 `json:"eroare"`
 }
 type RaspunsRaport struct {
+	TimpiMS    map[string]int64   `json:"timpi_ms,omitempty"`
 	Document   *rapoarte.Document `json:"document"`
 	PDF        string             `json:"pdf"`
 	Token      string             `json:"token"`
@@ -190,7 +191,7 @@ func (a *App) FinalizeazaRaportPdfme(token, pdfBase64 string) RaspunsRaport {
 		a.raportCache[token] = v
 	}
 	a.raportMu.Unlock()
-	return RaspunsRaport{Document: &r.Document, PDF: base64.StdEncoding.EncodeToString(pdf), Token: token, NumeFisier: r.Nume, Pagini: pagini}
+	return RaspunsRaport{TimpiMS: r.Document.TimpiMS, Document: &r.Document, PDF: base64.StdEncoding.EncodeToString(pdf), Token: token, NumeFisier: r.Nume, Pagini: pagini}
 }
 
 // fonturiSistem citeste fonturile Windows o singura data, la prima cerere (D088).
@@ -275,7 +276,7 @@ func (a *App) raspunsRaportValidat(doc rapoarte.Document, c rapoarte.Cerere, pdf
 		a.raportOrdine = a.raportOrdine[1:]
 	}
 	a.raportMu.Unlock()
-	return RaspunsRaport{Document: &doc, PDF: base64.StdEncoding.EncodeToString(pdf), Token: token, NumeFisier: nume, Pagini: pagini}
+	return RaspunsRaport{TimpiMS: doc.TimpiMS, Document: &doc, PDF: base64.StdEncoding.EncodeToString(pdf), Token: token, NumeFisier: nume, Pagini: pagini}
 }
 func (a *App) PersonalizeazaRaport(token string, editari []rapoarte.EditareTextRaport) RaspunsRaport {
 	r, ok := a.raportPentru(token)

@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type FormEvent} from 'react';
+import {useEffect, useRef, useState, useId, type FormEvent} from 'react';
 import {useTranslation} from 'react-i18next';
 import {CitesteCalendar, CompleteazaSarbatoriAn, SalveazaSarbatoare} from '../wailsjs/go/main/App';
 import {datebaza, main} from '../wailsjs/go/models';
@@ -10,13 +10,15 @@ function denumire(s: datebaza.Sarbatoare, limba: string) {
     return s.denumire[limba] || s.denumire.ro || Object.values(s.denumire).find(Boolean) || '';
 }
 
-export function Sarbatori({anInitial=2026}:{anInitial?:number}) {
+export function Sarbatori({anInitial=2026, onOcupat}:{anInitial?:number; onOcupat?:(ocupat:boolean)=>void}) {
     const {t, i18n} = useTranslation();
+    const idImport = useId();
     const [an, setAn] = useState(anInitial);
     const [anText, setAnText] = useState(String(anInitial));
     const [calendar, setCalendar] = useState<datebaza.CalendarAn | null>(null);
     const [incarcare, setIncarcare] = useState(true);
     const [ocupat, setOcupat] = useState(false);
+    useEffect(() => { onOcupat?.(ocupat); }, [onOcupat, ocupat]);
     const blocat = useRef(false);
     const [eroare, setEroare] = useState('');
     const [mesaj, setMesaj] = useState('');
@@ -101,7 +103,13 @@ export function Sarbatori({anInitial=2026}:{anInitial?:number}) {
             inchide={() => { setEditare(null); setEroare(''); }}
             salveaza={s => executa(() => SalveazaSarbatoare(zile.some(z => z === editare) ? editare.data : '', s, an))}/>}
         {importa && <Dialog titlu={t('sarbatori.completeaza', {an})} ocupat={ocupat} inchide={() => { setImporta(false); setEroare(''); }}>
-            <div className="corp-dialog"><p>{t('sarbatori.import_indiciu', {an})}</p><p className="text-discret">{t('sarbatori.precizare', {an})}</p>{eroare && <p role="alert" className="mesaj eroare">{eroare}</p>}</div>
+            <div className="corp-dialog"><p>{t('sarbatori.import_indiciu', {an})}</p>
+                {!!calendar?.sarbatori_lipsa?.length && <details>
+                    <summary id={idImport}>{t('sarbatori.vezi_date_import', {numar: calendar.sarbatori_lipsa.length})}</summary>
+                    <ul aria-labelledby={idImport}>{calendar.sarbatori_lipsa.map(s => <li key={s.data}>
+                        {formatData(i18n.language, {timeZone: 'UTC'}).format(new Date(s.data))} · {denumire(s, i18n.language)}
+                    </li>)}</ul>
+                </details>}{eroare && <p role="alert" className="mesaj eroare">{eroare}</p>}</div>
             <footer className="subsol-dialog"><button className="buton secundar" disabled={ocupat} onClick={() => setImporta(false)}>{t('ui.anuleaza')}</button>
                 <button className="buton primar" disabled={ocupat} onClick={() => executa(() => CompleteazaSarbatoriAn(an), true)}>{t(ocupat ? 'ui.salvare' : 'sarbatori.confirma_import')}</button></footer>
         </Dialog>}

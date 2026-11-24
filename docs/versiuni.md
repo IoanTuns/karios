@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.22 - 2026-11-24
+
+F09-T43. Rapoartele flexibile afișează intervalele cerut și efectiv, semnalează sărbătorile lipsă lângă marginile extinse și deschid calendarul din previzualizare. Confirmarea importului arată datele lipsă. Celulele cu data vizibilă din luna vecină sunt marcate în raport și export. Previzualizarea afișează timpii etapelor de generare. Raport flexibil 26, manual 1.95.
+
 ## 1.0.21 - 2026-11-24
 
 F07-T45. Calendarul arată câte date din lista națională sunt prezente și câte lipsesc. Acțiunea indică numărul de date care se pot adăuga, iar o listă completă are mesaj propriu. Manual 1.94.

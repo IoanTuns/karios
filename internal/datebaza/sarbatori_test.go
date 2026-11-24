@@ -112,8 +112,11 @@ func TestCompletitudineListaLegala2027(t *testing.T) {
 	verifica := func(lipsa int) {
 		t.Helper()
 		c, err := m.serviciu.CitesteCalendar(ctx, 2027)
-		if err != nil || !c.ImportDisponibil || c.TotalListaLegala != 17 || c.DateLipsa != lipsa {
+		if err != nil || !c.ImportDisponibil || c.TotalListaLegala != 17 || c.DateLipsa != lipsa || len(c.SarbatoriLipsa) != lipsa {
 			t.Fatalf("calendar %+v, lipsă așteptate %d, eroare %v", c, lipsa, err)
+		}
+		if lipsa > 0 && c.SarbatoriLipsa[0].Data != "2027-01-06" {
+			t.Fatalf("prima dată lipsă: %+v", c.SarbatoriLipsa[0])
 		}
 	}
 	verifica(15)

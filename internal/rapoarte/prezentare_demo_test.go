@@ -41,7 +41,7 @@ func TestExempluPublicGarziCuPrezentare(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(doc.Coloane) != 4 || len(doc.Randuri) != 5 || doc.Randuri[0].Aldin || !doc.Randuri[4].Aldin || doc.Randuri[4].Valori[0] != "1" {
+	if len(doc.Coloane) != 4 || len(doc.Randuri) != 5 || doc.Randuri[0].Aldin || !doc.Randuri[4].Aldin || doc.Randuri[4].Valori[0] != "01.12.2026 · lună vecină" {
 		t.Fatal(doc.Randuri)
 	}
 	qCalendar, err := os.ReadFile("../../docs/exemple/garzi-lunar-calendar.sql")
@@ -53,7 +53,7 @@ func TestExempluPublicGarziCuPrezentare(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(complet.Randuri) != 32 || complet.Randuri[0].Valori[0] != "31" || complet.Randuri[0].Valori[2] != "" {
+	if len(complet.Randuri) != 32 || complet.Randuri[0].Valori[0] != "31.10.2026 · lună vecină" || complet.Randuri[0].Valori[2] != "" {
 		t.Fatal("calendar complet incorect", complet.Randuri)
 	}
 	f.SQL = string(q)

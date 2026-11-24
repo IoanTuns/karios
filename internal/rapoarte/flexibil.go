@@ -36,6 +36,7 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 	ctx, stop := context.WithTimeout(ctx, 20*time.Second)
 	defer stop()
 	f := d.Continut.Flexibil
+	inceput := time.Now()
 	b, e := incarcatBazaRaport(ctx, tx, c, f, acum)
 	if e != nil {
 		return Document{}, traduce(e)
@@ -46,7 +47,9 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 		sqlText = sqlImplicit(d.Continut.Sursa)
 	}
 	param := b.parametri
+	inceputSQL := time.Now()
 	r, e := b.query(ctx, sqlText, param)
+	timpSQL := time.Since(inceputSQL)
 	if e != nil {
 		return Document{}, traduce(e)
 	}
@@ -95,7 +98,9 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 				n, e = calcul.EvalueazaFormulaRaport(cc.Expresie, val)
 			} else {
 				var rr DateFlexibile
+				inceputSQL := time.Now()
 				rr, e = b.query(ctx, cc.Expresie, pp, true)
+				timpSQL += time.Since(inceputSQL)
 				if e == nil {
 					if len(rr.Coloane) != 1 || len(rr.Randuri) > 1 {
 						e = eroare("rapoarte.sql_scalar")
@@ -244,6 +249,7 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 	if len(vizibile) == 0 {
 		return Document{}, eroare("rapoarte.sql_toate_ascunse")
 	}
+	doc.Interval = intervalPrevizualizare(doc, b, c, ascunse)
 	for i, r := range doc.Randuri {
 		v := []string{}
 		var cul []string
@@ -270,7 +276,70 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 		doc.Legenda = nil
 	}
 	aplicaPrezentare(&doc, d.Continut.Prezentare)
+	doc.TimpiMS = map[string]int64{"sql": timpSQL.Milliseconds(), "date": (time.Since(inceput) - timpSQL).Milliseconds()}
 	return doc, nil
+}
+
+func intervalPrevizualizare(doc Document, b *bazaRaport, c Cerere, ascunse map[string]bool) *IntervalPrevizualizare {
+	interval := &IntervalPrevizualizare{DeLa: b.variabile["de_la"], PanaLa: b.variabile["pana_la"]}
+	candidati := []string{doc.Flexibil.ColoanaData}
+	if candidati[0] == "" {
+		candidati = []string{"data_calendar", "data"}
+	}
+	for _, cod := range candidati {
+		for i, col := range doc.Coloane {
+			if !strings.EqualFold(col.Cod, cod) {
+				continue
+			}
+			var prima, ultima string
+			for _, rand := range doc.valoriRanduri {
+				data := rand[col.Cod]
+				if _, err := time.Parse(time.DateOnly, data); err != nil {
+					return interval
+				}
+				if prima == "" || data < prima {
+					prima = data
+				}
+				if data > ultima {
+					ultima = data
+				}
+			}
+			interval.RanduriDeLa, interval.RanduriPanaLa = prima, ultima
+			pozitie := i
+			if ascunse[col.Cod] {
+				pozitie = coloanaZiCalendar(doc, col.Cod, ascunse)
+			}
+			if pozitie >= 0 {
+				luna := fmt.Sprintf("%04d-%02d", c.An, c.Luna)
+				for j, rand := range doc.valoriRanduri {
+					data := rand[col.Cod]
+					if !strings.HasPrefix(data, luna+"-") && data >= interval.DeLa && data <= interval.PanaLa {
+						doc.Randuri[j].Valori[pozitie] = i18n.T(doc.Limba, "rapoarte.data_luna_vecina", map[string]string{"data": dataAfisata(data, doc.Limba)})
+					}
+				}
+			}
+			return interval
+		}
+	}
+	return interval
+}
+
+// Coloana tehnica poate fi ascunsa in modelele care afiseaza doar ziua lunii.
+func coloanaZiCalendar(doc Document, codData string, ascunse map[string]bool) int {
+	for i, col := range doc.Coloane {
+		if !strings.EqualFold(col.Cod, "data") || ascunse[col.Cod] {
+			continue
+		}
+		for _, rand := range doc.valoriRanduri {
+			zi := rand[codData][8:]
+			valoare := rand[col.Cod]
+			if valoare != zi && valoare != strings.TrimLeft(zi, "0") {
+				return -1
+			}
+		}
+		return i
+	}
+	return -1
 }
 
 func valideazaVariabileFlexibile(d Document) error {

@@ -1205,6 +1205,7 @@ export namespace datebaza {
 	    sarbatori: Sarbatoare[];
 	    import_disponibil: boolean;
 	    total_lista_legala: number;
+	    sarbatori_lipsa?: Sarbatoare[];
 	    date_lipsa: number;
 
 	    static createFrom(source: any = {}) {
@@ -1217,6 +1218,7 @@ export namespace datebaza {
 	        this.sarbatori = this.convertValues(source["sarbatori"], Sarbatoare);
 	        this.import_disponibil = source["import_disponibil"];
 	        this.total_lista_legala = source["total_lista_legala"];
+	        this.sarbatori_lipsa = this.convertValues(source["sarbatori_lipsa"], Sarbatoare);
 	        this.date_lipsa = source["date_lipsa"];
 	    }
 
@@ -3991,6 +3993,7 @@ export namespace main {
 		}
 	}
 	export class RaspunsRaport {
+	    timpi_ms?: Record<string, number>;
 	    document?: rapoarte.Document;
 	    pdf: string;
 	    token: string;
@@ -4007,6 +4010,7 @@ export namespace main {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.timpi_ms = source["timpi_ms"];
 	        this.document = this.convertValues(source["document"], rapoarte.Document);
 	        this.pdf = source["pdf"];
 	        this.token = source["token"];
@@ -5021,7 +5025,26 @@ export namespace rapoarte {
 	        this.campuri = source["campuri"];
 	    }
 	}
+	export class IntervalPrevizualizare {
+	    de_la: string;
+	    pana_la: string;
+	    randuri_de_la?: string;
+	    randuri_pana_la?: string;
+
+	    static createFrom(source: any = {}) {
+	        return new IntervalPrevizualizare(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.de_la = source["de_la"];
+	        this.pana_la = source["pana_la"];
+	        this.randuri_de_la = source["randuri_de_la"];
+	        this.randuri_pana_la = source["randuri_pana_la"];
+	    }
+	}
 	export class Document {
+	    interval?: IntervalPrevizualizare;
 	    stiluri?: Record<string, StilText>;
 	    personalizat?: boolean;
 	    variabile_raport?: Record<string, string>;
@@ -5051,6 +5074,7 @@ export namespace rapoarte {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.interval = this.convertValues(source["interval"], IntervalPrevizualizare);
 	        this.stiluri = this.convertValues(source["stiluri"], StilText, true);
 	        this.personalizat = source["personalizat"];
 	        this.variabile_raport = source["variabile_raport"];
@@ -5127,6 +5151,7 @@ export namespace rapoarte {
 		    return a;
 		}
 	}
+
 
 
 

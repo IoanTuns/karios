@@ -229,8 +229,8 @@ function simulare(demo, cataloage, limba, calendarSursa, versiuneAplicatie, schi
     const calendar = an => {
         const lista = calendarSursa.filter(s => s.data.startsWith(String(an)));
         const sarbatori = stare.sarbatori.filter(s => s.data.startsWith(String(an))).sort((a, b) => a.data.localeCompare(b.data));
-        const lipsa = lista.filter(s => !sarbatori.some(v => v.data === s.data)).length;
-        return {calendar: {an, sarbatori: structuredClone(sarbatori), import_disponibil: lista.length > 0, total_lista_legala: lista.length, date_lipsa: lipsa}, adaugate: 0, eroare: null};
+        const lipsa = lista.filter(s => !sarbatori.some(v => v.data === s.data));
+        return {calendar: {an, sarbatori: structuredClone(sarbatori), import_disponibil: lista.length > 0, total_lista_legala: lista.length, date_lipsa: lipsa.length, sarbatori_lipsa: structuredClone(lipsa)}, adaugate: 0, eroare: null};
     };
     stare.categoriiAbsenta ??= ['ODIHNA','MEDICAL','SPECIAL'].map(c=>({cod:c,denumire:{ro:cataloage.ro['absente.'+c],en:cataloage.en['absente.'+c]},natura:c,efect_ore:'ANTERIOR',activ:true,revizie:'1'}));
     const absente = an => ({absente:{an,categorii:structuredClone(stare.categoriiAbsenta),tipuri:structuredClone(stare.tipuriAbsenta),zile:structuredClone(stare.absente.filter(z => Number(z.data.slice(0,4)) === an).sort((a,b) => a.data.localeCompare(b.data)))},eroare:null});
@@ -453,6 +453,8 @@ async function verificaImportSarbatori2027() {
     assert(await evalueaza(`[...document.querySelectorAll('.nota-calendar')].some(p => p.textContent.includes('România 2027'))`), 'Nota nu folosește anul selectat.');
     await apasa('Adaugă datele lipsă (15)');
     await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open]')?.textContent.includes('lista națională pentru 2027'))`), 'Confirmarea nu folosește anul selectat.');
+    await evalueaza(`document.querySelector('dialog summary').click()`);
+    assert(await evalueaza(`document.querySelectorAll('dialog details[open] li').length === 15 && document.querySelector('dialog details').textContent.includes('Boboteaza')`), 'Lista datelor de adăugat lipsește.');
     await apasa('Completează datele lipsă');
     await asteapta(() => evalueaza(`!document.querySelector('dialog') && document.querySelectorAll('.tabel-sarbatori tbody tr').length === 17 && document.querySelector('.calendar-sarbatori').textContent.includes('Lista legală pentru 2027 este completă') && document.querySelector('.tabel-sarbatori').textContent.includes('Zi deja salvată')`), 'Lista 2027 nu a fost completată.');
 }
@@ -496,7 +498,37 @@ try {
     if(oreCod) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareOreCod})()`});
     if(cautareAngajat) await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(${simulareCautareAngajat})()`});
     await cdp('Page.navigate', {url});
-    if (process.argv.includes('--sarbatori')) {
+    if (process.argv.includes('--interval-raport')) {
+        await asteapta(() => evalueaza(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Rapoarte' && !b.disabled)`), 'Navigarea spre Rapoarte lipsește.');
+        await evalueaza(`(() => {
+            const app = window.go.main.App;
+            const pregateste = app.PregatesteRaport;
+            app.PregatesteRaport = async c => {
+                const r = await pregateste(c);
+                r.document.interval = {de_la:'2026-12-01',pana_la:'2026-12-31',randuri_de_la:'2026-12-05',randuri_pana_la:'2026-12-29'};
+                r.document.flexibil = {extinde_zile_libere_final:true};
+                r.timpi_ms = {date:36, sql:5, pdf:12};
+                return r;
+            };
+        })()`);
+        await apasa('Rapoarte');
+        await asteapta(() => evalueaza(`Boolean(document.querySelector('select[name="model_raport"]'))`), 'Formularul raportului lipsește.');
+        await completeaza('select[name="model_raport"]', 'raport-pontaj');
+        await completeaza('input[name="an_raport"]', '2026');
+        await completeaza('select[name="luna_raport"]', '12');
+        await apasa('Generează și previzualizează');
+        await asteapta(() => evalueaza(`document.querySelector('.rezultat-raport')?.textContent.includes('Interval solicitat: 1 decembrie 2026 – 31 decembrie 2026') && document.querySelector('.rezultat-raport').textContent.includes('Date în rezultat: 5 decembrie 2026 – 29 decembrie 2026')`), 'Intervalele raportului lipsesc.');
+        await asteapta(() => evalueaza(`document.querySelector('.rezultat-raport')?.textContent.includes('marginea raportului: 1 ianuarie 2027')`), 'Sărbătoarea lipsă nu este semnalată.');
+        await evalueaza(`[...document.querySelectorAll('.rezultat-raport summary')].find(e => e.textContent === 'Timpi de generare').click()`);
+        assert(await evalueaza(`document.querySelector('.rezultat-raport details[open]').textContent.includes('Generarea și validarea PDF: 12 ms')`), 'Timpii nu sunt vizibili.');
+        await apasa('Deschide calendarul 2027');
+        await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open] .tabel-sarbatori'))`), 'Calendarul din raport lipsește.');
+        assert.equal(await evalueaza(`document.querySelector('dialog[open] input[aria-label="Anul"]').value`), '2027');
+        await evalueaza(`document.querySelector('dialog[open] .buton-inchidere').click()`);
+        assert(await evalueaza(`!document.querySelector('dialog[open]') && document.querySelector('select[name="model_raport"]').value === 'raport-pontaj' && document.querySelector('select[name="luna_raport"]').value === '12' && Boolean(document.querySelector('.rezultat-raport'))`), 'Revenirea a pierdut raportul sau selecția.');
+        assert.deepEqual(erori, [], 'Erori JavaScript.');
+        console.log('Intervalul, calendarul si timpii raportului au fost verificati.');
+    } else if (process.argv.includes('--sarbatori')) {
         await asteapta(() => evalueaza(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Setări' && !b.disabled)`), 'Navigarea spre Setări lipsește.');
         await apasa('Setări');
         await asteapta(() => evalueaza(`Boolean(document.querySelector('.taburi-setari'))`), 'Taburile din Setări lipsesc.');

@@ -216,12 +216,20 @@ func TestRaportFlexibilSarbatoriLaTrecereaDintreAni(t *testing.T) {
 		asteptat []string
 	}{
 		{false, []string{"2026-12-31"}},
-		{true, []string{"2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"}},
+		{true, []string{"2026-12-31", "01.01.2027 · lună vecină", "02.01.2027 · lună vecină", "03.01.2027 · lună vecină"}},
 	} {
 		f.ExtindeZileLibereFinal = logic(caz.extinde)
 		doc, err := m.s.PrevizualizeazaFlexibil(context.Background(), d, cerere, momentFix)
 		if err != nil {
 			t.Fatal(err)
+		}
+		ultima := "2026-12-31"
+		if caz.extinde {
+			ultima = "2027-01-03"
+		}
+		asteptat := IntervalPrevizualizare{DeLa: "2026-12-01", PanaLa: ultima, RanduriDeLa: "2026-12-31", RanduriPanaLa: ultima}
+		if doc.Interval == nil || *doc.Interval != asteptat || len(doc.TimpiMS) != 2 {
+			t.Fatalf("interval %+v sau timpi %+v neașteptați", doc.Interval, doc.TimpiMS)
 		}
 		date := make([]string, 0, len(doc.Randuri))
 		for i := range doc.Randuri {
@@ -230,5 +238,32 @@ func TestRaportFlexibilSarbatoriLaTrecereaDintreAni(t *testing.T) {
 		if !reflect.DeepEqual(date, caz.asteptat) {
 			t.Fatalf("datele %v, așteptate %v", date, caz.asteptat)
 		}
+		if caz.extinde {
+			continut, err := GenereazaExcel(doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registru, err := excelize.OpenReader(bytes.NewReader(continut))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer registru.Close()
+			valoare, err := registru.GetCellValue(registru.GetSheetName(0), "A6")
+			if err != nil || valoare != caz.asteptat[1] {
+				t.Fatalf("data în Excel %q, eroare %v", valoare, err)
+			}
+		}
 	}
+}
+
+func TestTimpiRaportFlexibilCuRanduriFictive(t *testing.T) {
+	m := pregateste(t)
+	fixture(t, m)
+	d := modelFlexTest()
+	d.Continut.Flexibil.SQL = "SELECT c.data, a.angajat, a.marca FROM calendar c CROSS JOIN angajati a CROSS JOIN calendar repetitie LIMIT 300"
+	doc, err := m.s.PrevizualizeazaFlexibil(context.Background(), d, Cerere{An: 2026, Luna: 12, Limba: "ro"}, momentFix)
+	if err != nil || len(doc.Randuri) != 300 || len(doc.TimpiMS) != 2 {
+		t.Fatalf("rânduri %d, timpi %+v, eroare %v", len(doc.Randuri), doc.TimpiMS, err)
+	}
+	t.Logf("%d rânduri fictive, pregătire %d ms, SQL %d ms", len(doc.Randuri), doc.TimpiMS["date"], doc.TimpiMS["sql"])
 }

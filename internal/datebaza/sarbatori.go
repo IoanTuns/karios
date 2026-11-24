@@ -33,6 +33,7 @@ type CalendarAn struct {
 	Sarbatori        []Sarbatoare `json:"sarbatori"`
 	ImportDisponibil bool         `json:"import_disponibil"`
 	TotalListaLegala int          `json:"total_lista_legala"`
+	SarbatoriLipsa   []Sarbatoare `json:"sarbatori_lipsa,omitempty"`
 	DateLipsa        int          `json:"date_lipsa"`
 }
 
@@ -75,6 +76,7 @@ func (s *Serviciu) CitesteCalendar(ctx context.Context, an int) (CalendarAn, err
 	for _, zi := range lista {
 		if !existente[zi.Data] {
 			rez.DateLipsa++
+			rez.SarbatoriLipsa = append(rez.SarbatoriLipsa, zi)
 		}
 	}
 	return rez, nil

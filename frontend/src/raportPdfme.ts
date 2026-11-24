@@ -153,6 +153,7 @@ export async function genereazaPdfPdfme(sablon: string, intrari: Record<string, 
 // raspuns cu PDF final; celelalte raspunsuri trec neschimbate.
 export async function completeazaRaport(r: main.RaspunsRaport): Promise<main.RaspunsRaport> {
     if (r.eroare || !r.generare_pdfme) return r;
+    const inceput = performance.now();
     let rez: {pdf: Uint8Array; lipsa: string[]};
     try {
         rez = await genereazaPdfPdfme(r.sablon, r.intrari || {});
@@ -160,7 +161,8 @@ export async function completeazaRaport(r: main.RaspunsRaport): Promise<main.Ras
         return new main.RaspunsRaport({...r, eroare: {cod: 'rapoarte.pdfme_eroare_generare'}});
     }
     if (rez.lipsa.length) notifica(i18next.t('rapoarte.pdfme_fonturi_lipsa', {fonturi: rez.lipsa.join(', ')}), 'avertisment', 8000);
-    return FinalizeazaRaportPdfme(r.token, inBase64(rez.pdf));
+    const final = await FinalizeazaRaportPdfme(r.token, inBase64(rez.pdf));
+    return new main.RaspunsRaport({...final, timpi_ms: {...r.timpi_ms, pdf: Math.round(performance.now() - inceput)}});
 }
 
 export interface PaginaRaport {format: string; orientare: string; margine_mm: number; font_pt: number}

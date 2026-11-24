@@ -109,9 +109,15 @@ describe('sablon pdfme', () => {
         const fara = {token: 't', generare_pdfme: false} as never;
         expect(await completeazaRaport(fara)).toBe(fara);
         const sablon = await sablonDinColoane(coloane, pagina, '{currentPage}');
-        const r = await completeazaRaport({token: 'abc', generare_pdfme: true, sablon, intrari: {tabel: '[["a","b","c"]]'}} as never) as unknown as {token: string; pdf: string};
+        const randuri = Array.from({length: 300}, (_, i) => [`Persoană fictivă ${i + 1}`, '01.01.2027 · lună vecină', '8']);
+        const r = await completeazaRaport({token: 'abc', generare_pdfme: true, sablon,
+            timpi_ms: {date: 10, sql: 3}, intrari: {tabel: JSON.stringify(randuri)}} as never);
         expect(r.token).toBe('abc');
-        expect(new TextDecoder('latin1').decode(dinBase64(r.pdf)).startsWith('%PDF-')).toBe(true);
+        const pagini = (await PDFDocument.load(dinBase64(r.pdf))).getPageCount();
+        expect(pagini).toBeGreaterThan(1);
+        expect(r.timpi_ms).toMatchObject({date: 10, sql: 3, pdf: expect.any(Number)});
+        expect(r.timpi_ms!.pdf).toBeGreaterThan(0);
+        console.info(`PDF fictiv: ${randuri.length} rânduri, ${pagini} pagini, ${r.timpi_ms!.pdf} ms`);
     }, 30000);
 
     it('codifica base64 pe bucati mari fara depasirea stivei', () => {

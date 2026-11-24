@@ -2481,5 +2481,16 @@
   "verifica_luna.absente_in_asteptare": "{{numar}} zile de absență așteaptă aprobarea.",
   "verifica_luna.fara_sarbatori": "Calendarul anului {{an}} nu are sărbători (Setări › Sărbători legale).",
   "verifica_luna.fara_inregistrari": "{{numar}} angajați activi nu au nicio înregistrare în lună.",
-  "verifica_luna.luna_inchisa": "Luna este deja închisă sau blocată ({{stare}})."
+  "verifica_luna.luna_inchisa": "Luna este deja închisă sau blocată ({{stare}}).",
+  "rapoarte.interval_solicitat": "Interval solicitat: {{inceput}} – {{final}}",
+  "rapoarte.interval_randuri": "Date în rezultat: {{inceput}} – {{final}}",
+  "rapoarte.sarbatori_lipsa": "Date din lista legală care lipsesc lângă marginea raportului: {{date}}",
+  "rapoarte.deschide_calendar": "Deschide calendarul {{an}}",
+  "rapoarte.calendar_regenereaza": "Dacă modifici calendarul, generează din nou raportul după ce închizi această fereastră.",
+  "rapoarte.data_luna_vecina": "{{data}} · lună vecină",
+  "rapoarte.timpi_etape": "Timpi de generare",
+  "rapoarte.timp_date": "Pregătirea datelor: {{ms}} ms",
+  "rapoarte.timp_sql": "Interogări SQL ale modelului: {{ms}} ms",
+  "rapoarte.timp_pdf": "Generarea și validarea PDF: {{ms}} ms",
+  "sarbatori.vezi_date_import": "Vezi datele de adăugat ({{numar}})"
 }

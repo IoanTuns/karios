@@ -52,9 +52,18 @@ type Rand struct {
 	Valori []string `json:"valori"`
 	Culori []string `json:"culori"`
 }
+type IntervalPrevizualizare struct {
+	DeLa          string `json:"de_la"`
+	PanaLa        string `json:"pana_la"`
+	RanduriDeLa   string `json:"randuri_de_la,omitempty"`
+	RanduriPanaLa string `json:"randuri_pana_la,omitempty"`
+}
+
 type Document struct {
-	Stiluri       map[string]StilText `json:"stiluri,omitempty"`
-	Personalizat  bool                `json:"personalizat,omitempty"`
+	Interval      *IntervalPrevizualizare `json:"interval,omitempty"`
+	TimpiMS       map[string]int64        `json:"-"`
+	Stiluri       map[string]StilText     `json:"stiluri,omitempty"`
+	Personalizat  bool                    `json:"personalizat,omitempty"`
 	valoriRanduri []map[string]string
 	// legendaPentru reface legenda pentru un set de coloane (rapoartele standard
 	// folosite din SQL afiseaza doar explicatiile coloanelor alese, D090).
