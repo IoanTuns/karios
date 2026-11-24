@@ -11,4 +11,4 @@ package flexibil
 // optiunea pentru turele din noptile cu schimbarea orei (21, D102),
 // coloana os (ore suplimentare) in pontaj_totaluri si zilele libere din ZNL (22, D107),
 // total_OS in tabelul de date pontaj_detaliat (23, F09-T37).
-const Versiune = 23
+const Versiune = 24

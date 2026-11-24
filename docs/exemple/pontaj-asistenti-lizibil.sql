@@ -1,5 +1,5 @@
 -- SQL pentru sursa Raport SQL personalizat, Pontix 1.0.15.
--- Bifati Include grupurile de zile libere la ambele margini ale lunii.
+-- Bifati ambele optiuni de includere a zilelor libere: la inceputul si la finalul lunii.
 -- In Rapoarte: toate sectiile/compartimentele, Toti angajatii, fara alte filtre.
 -- Asistentii sunt selectati AICI dupa functie, inclusiv marca asociata
 -- fara functie proprie, care preia functia marcii principale.

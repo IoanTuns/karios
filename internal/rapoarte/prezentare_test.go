@@ -167,6 +167,32 @@ func TestGarziExtindereCalendarBoldSiTotalLunarNeschimbat(t *testing.T) {
 		f.BoldWeekend = true
 		f.BoldSarbatori = true
 	}
+	// O bifă explicit debifată trebuie păstrată la salvare ?i trebuie s?
+	// aib? prioritate față de opțiunea comună a modelului vechi.
+	for _, caz := range []struct {
+		luna, randuri  int
+		inceput, final *bool
+	}{
+		{11, 3, nil, logic(false)},
+		{11, 4, logic(false), nil},
+		{12, 1, logic(false), nil},
+		{12, 4, nil, logic(false)},
+	} {
+		f.ExtindeZileLibereInceput = caz.inceput
+		f.ExtindeZileLibereFinal = caz.final
+		date, err := json.Marshal(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var reincarcat Definitie
+		if err := json.Unmarshal(date, &reincarcat); err != nil {
+			t.Fatal(err)
+		}
+		x, err := m.s.PrevizualizeazaFlexibil(ctx, reincarcat, Cerere{An: 2026, Luna: caz.luna, Limba: "ro", AngajatID: "g"}, momentFix)
+		if err != nil || len(x.Randuri) != caz.randuri {
+			t.Fatalf("luna %d: %d rânduri, așteptate %d, eroare %v", caz.luna, len(x.Randuri), caz.randuri, err)
+		}
+	}
 	f.ColoanaData = "ore"
 	if _, e := m.s.PrevizualizeazaFlexibil(ctx, d, Cerere{An: 2026, Luna: 11, Limba: "ro"}, momentFix); e == nil {
 		t.Fatal("data invalida acceptata")

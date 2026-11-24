@@ -9,7 +9,7 @@ Verificare vizuală: PDF real cu 15 persoane fictive, nume lungi, ore de 7 h, ma
 ## Configurare
 
 1. Adaugă un model **Raport SQL personalizat** și copiază întregul script.
-2. Bifează **Include grupurile de zile libere la ambele margini ale lunii**. Calendarul sărbătorilor trebuie completat pentru anii intersectați.
+2. Bifează **Include grupurile de zile libere la începutul lunii** și **Include grupurile de zile libere la finalul lunii**. Calendarul sărbătorilor trebuie completat pentru anii intersectați.
 3. Nu defini coloane calculate sau coloane ascunse și nu activa boldul după o coloană de dată: fiecare rând de persoană are mai multe date. Alege A3 peisaj, font 6 pt și verifică tabelul vizual după SQL. Rezervă aproximativ 20% numelui, 6% mărcii și restul celor 40 de coloane zilnice; titlurile zilnice pot fi lăsate goale, datele sunt pe rândul DATA. Numărul coloanelor este fix, deci același șablon merge în fiecare lună.
 4. În Rapoarte selectează doar anul/luna și modelul. Lasă toate secțiile/compartimentele, Toți angajații și filtrele profesionale pe Toate, pentru ca interfața să nu elimine persoane înainte de executarea SQL.
 

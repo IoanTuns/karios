@@ -143,9 +143,16 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 	}
 	b.sarbatori = libere
 	intervalStart, intervalEnd := start, end
-	if f.ExtindeZileLibere {
+	extindeInceput, extindeFinal := f.ExtindeZileLibere, f.ExtindeZileLibere
+	if f.ExtindeZileLibereInceput != nil {
+		extindeInceput = *f.ExtindeZileLibereInceput
+	}
+	if f.ExtindeZileLibereFinal != nil {
+		extindeFinal = *f.ExtindeZileLibereFinal
+	}
+	if extindeInceput || extindeFinal {
 		var err error
-		intervalStart, intervalEnd, err = calcul.IntervalRaportZileLibere(start, end, libere)
+		intervalStart, intervalEnd, err = calcul.IntervalRaportZileLibere(start, end, libere, extindeInceput, extindeFinal)
 		if err != nil {
 			return nil, eroare("rapoarte.interval_invalid")
 		}

@@ -4748,6 +4748,8 @@ export namespace rapoarte {
 		}
 	}
 	export class RaportFlexibil {
+	    extinde_zile_libere_inceput?: boolean;
+	    extinde_zile_libere_final?: boolean;
 	    extinde_zile_libere?: boolean;
 	    bold_weekend?: boolean;
 	    bold_sarbatori?: boolean;
@@ -4773,6 +4775,8 @@ export namespace rapoarte {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.extinde_zile_libere_inceput = source["extinde_zile_libere_inceput"];
+	        this.extinde_zile_libere_final = source["extinde_zile_libere_final"];
 	        this.extinde_zile_libere = source["extinde_zile_libere"];
 	        this.bold_weekend = source["bold_weekend"];
 	        this.bold_sarbatori = source["bold_sarbatori"];

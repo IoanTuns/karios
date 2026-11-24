@@ -29,10 +29,13 @@ type ElementRaport struct {
 	Font       float64   `json:"font"`
 }
 type RaportFlexibil struct {
-	ExtindeZileLibere bool   `json:"extinde_zile_libere,omitempty"`
-	BoldWeekend       bool   `json:"bold_weekend,omitempty"`
-	BoldSarbatori     bool   `json:"bold_sarbatori,omitempty"`
-	ColoanaData       string `json:"coloana_data,omitempty"`
+	// Valoarea comună este păstrată pentru modelele salvate anterior.
+	ExtindeZileLibereInceput *bool  `json:"extinde_zile_libere_inceput,omitempty"`
+	ExtindeZileLibereFinal   *bool  `json:"extinde_zile_libere_final,omitempty"`
+	ExtindeZileLibere        bool   `json:"extinde_zile_libere,omitempty"`
+	BoldWeekend              bool   `json:"bold_weekend,omitempty"`
+	BoldSarbatori            bool   `json:"bold_sarbatori,omitempty"`
+	ColoanaData              string `json:"coloana_data,omitempty"`
 	// ColoanaFundal este coloana SQL cu culoarea #RRGGBB a randului (D099); nu se afiseaza.
 	// FundalColoane alege coloanele colorate; goala = tot randul.
 	ColoanaFundal string   `json:"coloana_fundal,omitempty"`

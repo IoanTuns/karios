@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.17 - 2026-11-24
+
+F09-T39. Modelele rapoartelor flexibile au bife independente pentru grupurile de zile libere de la începutul și finalul lunii. Modelele existente moștenesc opțiunea comună pentru fiecare margine. Parametrii SQL se extind după bife, iar totalurile rămân aferente lunii selectate. Raport flexibil 24, manual 1.91.
+
 ## 1.0.15 - 2026-11-15
 
 F16-T64. Căutarea Angajatului filtrează acum și evidența Pe zile/Pe cereri, nu doar selectorul. Fără potriviri, tabelul nu mai rămâne complet. Selectorul și evidența folosesc același rezultat; numele apropiate pentru o literă lipsă/greșită sunt marcate distinct, numai în absența rezultatelor exacte. Mărcile nu sunt aproximate. Căutarea activă apare în rezumat, se combină cu celelalte filtre și golește selecția de rânduri ca acestea. Manual ediția 1.89, ro/en; fără schimbări ale datelor/calculului.
