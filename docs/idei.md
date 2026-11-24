@@ -6,6 +6,11 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I149 | 2026-11-24 | Previzualizarea raportului arată luna selectată, intervalul transmis sursei și, dacă raportul expune o coloană de dată, intervalul efectiv din rânduri | Codex | nouă | F09-T42. Prioritatea 1. Caz decembrie 2026 cu final până la 3 ianuarie 2027. |
+| I150 | 2026-11-24 | Trimitere din previzualizare către anul relevant din calendar și revenire cu selecția raportului păstrată | Codex | nouă | F09-T42. Afișează datele legale cunoscute care lipsesc în apropierea marginii raportului, când lista națională există. |
+| I151 | 2026-11-24 | Confirmarea importului afișează datele și denumirile care urmează să fie adăugate | Codex | nouă | F09-T42. Completează indicatorul F07-T45, cu lista restrânsă implicit dacă este lungă. |
+| I152 | 2026-11-24 | Marchează în raport zilele provenite din lunile învecinate, inclusiv în export | Codex | nouă | F09-T42. Exemplu: antet cu data completă la trecerea dintre luni, dacă modelul expune datele. |
+| I153 | 2026-11-24 | Măsoară separat durata interogării, pregătirii datelor și generării PDF pe rapoarte reprezentative | Codex | nouă | F09-T42. Date anonimizate. Optimizările se aleg după măsurători. |
 | I144 | 2026-11-13 | Restanțele rămase, una câte una: Schimburi înaintea administrării, gruparea parametrilor rapoartelor, domeniul AI explicit și acces la persoana/ziua după anulări; suplimentar căutare în selectorul Angajat al Absențelor. | Utilizator, Codex | transformată | [F16-T59/T60/T61/T62/T63](rezultate-restante-secventiale.md), D116/D117 propuse; proba umană rămâne F16-T57. |
 | I148 | 2026-11-24 | Afișează completitudinea calendarului și numărul de date de adăugat | Utilizator, Codex | transformata | F07-T45 |
 | I147 | 2026-11-24 | Anul selectat în eticheta și confirmarea completării sărbătorilor legale | Utilizator | transformata | F07-T44 |
