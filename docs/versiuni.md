@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.18 - 2026-11-24
+
+F09-T39, actualizare de dependențe. Go: Echo 4.16.5 → 4.16.6, go-sqlite3 0.37.0 → 0.38.0, mscfb 1.0.9 → 1.0.10, stringprep 1.0.4 → 1.0.5 și x/net 0.62.0 → 0.63.0. Frontend: i18next 27.1.2 → 27.2.7, react-i18next 18.0.1 → 18.0.3 și Vitest 5.1.0 → 5.1.1. Go-retry rămâne la 0.5.0 din cauza incompatibilității cu Goose 3.30.1. Manualul a fost revizuit pentru această versiune.
+
 ## 1.0.17 - 2026-11-24
 
 F09-T39. Modelele rapoartelor flexibile au bife independente pentru grupurile de zile libere de la începutul și finalul lunii. Modelele existente moștenesc opțiunea comună pentru fiecare margine. Parametrii SQL se extind după bife, iar totalurile rămân aferente lunii selectate. Raport flexibil 24, manual 1.91.
