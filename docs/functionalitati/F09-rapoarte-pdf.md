@@ -12,7 +12,7 @@ F09-T08 extinde modelele cu imagini locale în antet și subsol și verifică ra
 
 | ID | Task | Stare | Responsabil | Note |
 | --- | --- | --- | --- | --- |
-| F09-T43 | Implementează propunerile UX I149–I153 în ordinea aprobată | în lucru | Codex | [D124](../decizii/D124-previzualizare-calendar-si-timpi.md). Cinci propuneri implementate; probe Edge de previzualizare și import, verificare Excel și PDF sintetic. Pas următor: pachetul Windows. |
+| F09-T43 | Implementează propunerile UX I149–I153 în ordinea aprobată | gata | Codex | [D124](../decizii/D124-previzualizare-calendar-si-timpi.md). Cinci propuneri implementate; probe Edge de previzualizare și import, verificare Excel și PDF sintetic. Pachet Windows 1.0.23 verificat. Pas următor: probă cu modelul operatorului și măsurarea pe configurația lui. |
 | F09-T42 | Propuneri UX pentru legătura dintre calendar și rapoarte | gata | Codex | Propuneri I149–I153 în [registrul de idei](../idei.md). Pas următor: alegerea unei propuneri pentru implementare. |
 | F09-T41 | Include zilele libere consecutive imediat în afara lunii | gata | Codex | [D121](../decizii/D121-zile-libere-adiacente.md). Test SQL de integrare: cu bifa de final activă, decembrie 2026 include 1–3 ianuarie 2027 și se oprește înainte de 4 ianuarie. Pachet local Windows 1.0.19 verificat. Pas următor: probă în modelul operatorului. |
 | F09-T39 | Configurare separată a zilelor libere la începutul și la finalul lunii | gata | Codex | [D120](../decizii/D120-margini-raport-flexibil.md). Testate cele patru combinații și reîncărcarea unui model vechi cu o bifă dezactivată explicit. Pachet local 1.0.18 cu manualele generate. Pas următor: verificarea vizuală cu un model în aplicația Windows. |
