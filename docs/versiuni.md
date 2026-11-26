@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.26 - 2026-11-26
+
+- Actualizări de întreținere ale dependențelor tranzitive Go și npm.
+
 ## 1.0.25 - 2026-11-26
 
 - Actualizări de întreținere pentru SQLite, Goose și dependențele frontend.

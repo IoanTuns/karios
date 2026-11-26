@@ -12,6 +12,7 @@ F09-T08 extinde modelele cu imagini locale în antet și subsol și verifică ra
 
 | ID | Task | Stare | Responsabil | Note |
 | --- | --- | --- | --- | --- |
+| F09-T45 | Verifică și actualizează dependențele tranzitive identificate în inventarul Pontix | gata | Codex | Patru module Go și 30 de intrări npm. Actualizările npm respectă intervalele declarate. Ant Design 6.7.2 cere Cascader ~1.26.0 și Color Picker ~3.1.1; versiunile 1.27.0 și 3.2.1 se reevaluează după actualizarea intervalelor de către Ant Design. |
 | F09-T44 | Confirmare cu deschidere, filtre multiple și previzualizare pe tot ecranul | gata | Codex | [D125](../decizii/D125-selectie-multipla-rapoarte.md). Verificate selecția multiplă, resetarea și previzualizarea în Edge, cu deschiderea fișierului simulată. Pas următor: probă în aplicația Windows cu asocierea PDF și Excel a operatorului. |
 | F09-T43 | Implementează propunerile UX I149–I153 în ordinea aprobată | gata | Codex | [D124](../decizii/D124-previzualizare-calendar-si-timpi.md). Cinci propuneri implementate; probe Edge de previzualizare și import, verificare Excel și PDF sintetic. Pachet Windows 1.0.23 verificat. Pas următor: probă cu modelul operatorului și măsurarea pe configurația lui. |
 | F09-T42 | Propuneri UX pentru legătura dintre calendar și rapoarte | gata | Codex | Propuneri I149–I153 în [registrul de idei](../idei.md). Pas următor: alegerea unei propuneri pentru implementare. |
