@@ -504,6 +504,7 @@ try {
             const app = window.go.main.App;
             const pregateste = app.PregatesteRaport;
             app.PregatesteRaport = async c => {
+                window.__pozitiiRaport = c.pozitii;
                 const r = await pregateste(c);
                 r.document.interval = {de_la:'2026-12-01',pana_la:'2026-12-31',randuri_de_la:'2026-12-05',randuri_pana_la:'2026-12-29'};
                 r.document.flexibil = {extinde_zile_libere_final:true};
@@ -516,11 +517,34 @@ try {
         await completeaza('select[name="model_raport"]', 'raport-pontaj');
         await completeaza('input[name="an_raport"]', '2026');
         await completeaza('select[name="luna_raport"]', '12');
+        await evalueaza(`(() => {
+            const filtre = document.querySelector('.generare-rapoarte .detalii-filtre');
+            filtre.open = true;
+            filtre.querySelector('input[name=pozitii][value=CONDUCERE]').click();
+            filtre.querySelector('input[name=pozitii][value=EXECUTIE]').click();
+        })()`);
         await apasa('Generează și previzualizează');
         await asteapta(() => evalueaza(`document.querySelector('.rezultat-raport')?.textContent.includes('Interval solicitat: 1 decembrie 2026 – 31 decembrie 2026') && document.querySelector('.rezultat-raport').textContent.includes('Date în rezultat: 5 decembrie 2026 – 29 decembrie 2026')`), 'Intervalele raportului lipsesc.');
         await asteapta(() => evalueaza(`document.querySelector('.rezultat-raport')?.textContent.includes('marginea raportului: 1 ianuarie 2027')`), 'Sărbătoarea lipsă nu este semnalată.');
         await evalueaza(`[...document.querySelectorAll('.rezultat-raport summary')].find(e => e.textContent === 'Timpi de generare').click()`);
         assert(await evalueaza(`document.querySelector('.rezultat-raport details[open]').textContent.includes('Generarea și validarea PDF: 12 ms')`), 'Timpii nu sunt vizibili.');
+        assert.deepEqual(await evalueaza('window.__pozitiiRaport'), ['CONDUCERE', 'EXECUTIE']);
+        await apasa(cataloage.ro['rapoarte.ecran_complet']);
+        await asteapta(() => evalueaza(`Boolean(document.querySelector('.dialog-previzualizare-raport[open] iframe'))`), 'Previzualizarea extinsa lipseste.');
+        assert(await evalueaza(`(() => {
+            const r = document.querySelector('.dialog-previzualizare-raport').getBoundingClientRect();
+            return Math.abs(r.width - innerWidth) <= 1 && Math.abs(r.height - innerHeight) <= 1;
+        })()`), 'Previzualizarea nu acopera fereastra.');
+        await evalueaza(`document.querySelector('.dialog-previzualizare-raport .buton-inchidere').click()`);
+        assert(await evalueaza(`Boolean(document.querySelector('.rezultat-raport > iframe'))`), 'Previzualizarea nu a revenit in pagina.');
+        await evalueaza(`window.go.main.App.DeschideRaportSalvat = async () => {
+            window.__raportSalvatDeschis = true;
+            return {cale:'raport-demo.pdf',eroare:null};
+        }`);
+        await apasa(cataloage.ro['rapoarte.salveaza_pdf']);
+        await asteapta(() => evalueaza(`document.querySelector('.confirmare-salvare-raport [role="status"]')?.textContent.includes('raport-demo.pdf')`), 'Confirmarea salvarii lipseste.');
+        await apasa(cataloage.ro['rapoarte.deschide_salvat']);
+        await asteapta(() => evalueaza('window.__raportSalvatDeschis === true'), 'Comanda de deschidere lipseste.');
         await apasa('Deschide calendarul 2027');
         await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog[open] .tabel-sarbatori'))`), 'Calendarul din raport lipsește.');
         assert.equal(await evalueaza(`document.querySelector('dialog[open] input[aria-label="Anul"]').value`), '2027');

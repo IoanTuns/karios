@@ -2,7 +2,7 @@ package main
 
 import "golang.org/x/sys/windows"
 
-func deschidePDFAplicatie(cale string) error {
+func deschideFisierAsociat(cale string) error {
 	verb, err := windows.UTF16PtrFromString("open")
 	if err != nil {
 		return err

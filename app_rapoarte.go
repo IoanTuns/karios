@@ -344,8 +344,29 @@ func (a *App) SalveazaPDFRaport(token string) RaspunsFisierRaport {
 	if err := os.WriteFile(cale, r.PDF, 0600); err != nil {
 		return RaspunsFisierRaport{Eroare: mesajRaport(err)}
 	}
+	return a.retineRaportSalvat(cale)
+}
+
+func (a *App) retineRaportSalvat(cale string) RaspunsFisierRaport {
+	a.raportMu.Lock()
+	defer a.raportMu.Unlock()
+	a.ultimulRaportSalvat = cale
 	return RaspunsFisierRaport{Cale: cale}
 }
+
+// DeschideRaportSalvat folosește exclusiv calea ultimei salvări confirmate în Go.
+func (a *App) DeschideRaportSalvat() RaspunsFisierRaport {
+	a.raportMu.Lock()
+	cale := a.ultimulRaportSalvat
+	a.raportMu.Unlock()
+
+	info, err := os.Stat(cale)
+	if err != nil || !info.Mode().IsRegular() || deschideFisierAsociat(cale) != nil {
+		return RaspunsFisierRaport{Eroare: &MesajEroare{Cod: "rapoarte.deschidere_salvat_esuata"}}
+	}
+	return RaspunsFisierRaport{Cale: cale}
+}
+
 func (a *App) DeschidePDFPentruTiparire(token string) RaspunsFisierRaport {
 	r, ok := a.raportPentru(token)
 	if !ok {
@@ -363,7 +384,7 @@ func (a *App) DeschidePDFPentruTiparire(token string) RaspunsFisierRaport {
 	if err := os.WriteFile(cale, r.PDF, 0600); err != nil {
 		return RaspunsFisierRaport{Eroare: mesajRaport(err)}
 	}
-	if err := deschidePDFAplicatie(cale); err != nil {
+	if err := deschideFisierAsociat(cale); err != nil {
 		return RaspunsFisierRaport{Eroare: &MesajEroare{Cod: "rapoarte.deschidere_esuata"}}
 	}
 	return RaspunsFisierRaport{Cale: cale}
@@ -395,5 +416,5 @@ func (a *App) SalveazaExcelRaport(token string) RaspunsFisierRaport {
 	if err := exportexcel.SalveazaVerificat(cale, continut); err != nil {
 		return RaspunsFisierRaport{Eroare: &MesajEroare{Cod: "excel.salvare_esuata"}}
 	}
-	return RaspunsFisierRaport{Cale: cale}
+	return a.retineRaportSalvat(cale)
 }

@@ -300,3 +300,5 @@ export function VerificaLuna(arg1:number,arg2:number):Promise<main.RaspunsVerifi
 export function VerificaPontajAI(arg1:ai.IntentiePlan):Promise<main.RaspunsInstrumenteAI>;
 
 export function VerificaReguliPlanificare(arg1:number,arg2:number):Promise<main.RaspunsVerificaReguli>;
+
+export function DeschideRaportSalvat():Promise<main.RaspunsFisierRaport>;

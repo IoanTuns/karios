@@ -4598,6 +4598,11 @@ export namespace rapoarte {
 		}
 	}
 	export class Cerere {
+	    grupuri_id?: string[];
+	    functii_id?: string[];
+	    contracte_id?: string[];
+	    pozitii?: string[];
+	    garzi?: string[];
 	    grup_id: string;
 	    functie_id: string;
 	    contract_id: string;
@@ -4618,6 +4623,11 @@ export namespace rapoarte {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.grupuri_id = source["grupuri_id"];
+	        this.functii_id = source["functii_id"];
+	        this.contracte_id = source["contracte_id"];
+	        this.pozitii = source["pozitii"];
+	        this.garzi = source["garzi"];
 	        this.grup_id = source["grup_id"];
 	        this.functie_id = source["functie_id"];
 	        this.contract_id = source["contract_id"];

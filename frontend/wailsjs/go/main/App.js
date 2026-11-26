@@ -577,3 +577,7 @@ export function VerificaPontajAI(arg1) {
 export function VerificaReguliPlanificare(arg1, arg2) {
   return window['go']['main']['App']['VerificaReguliPlanificare'](arg1, arg2);
 }
+
+export function DeschideRaportSalvat() {
+  return window['go']['main']['App']['DeschideRaportSalvat']();
+}

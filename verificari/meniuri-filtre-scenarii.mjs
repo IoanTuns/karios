@@ -74,10 +74,14 @@ export async function verificaMeniuriFiltre({cdp,evalueaza,asteapta,apasa,comple
  await completeaza('select[name=luna_raport]','9');
  const an=await evalueaza("document.querySelector('input[name=an_raport]').value");
  await completeaza('select[name=angajat_raport]',await evalueaza("document.querySelector('select[name=angajat_raport] option:nth-child(2)').value"));
- await completeaza('select[name=filtru_pozitie]','CONDUCERE');
+ await evalueaza(`(() => {
+     const filtre = document.querySelector('.generare-rapoarte .detalii-filtre');
+     filtre.open = true;
+     filtre.querySelector('input[name=pozitii][value=CONDUCERE]').click();
+ })()`);
  await reset('.generare-rapoarte');
  assert.equal(await evalueaza("document.querySelector('select[name=angajat_raport]').value"),'');
- assert.equal(await evalueaza("document.querySelector('select[name=filtru_pozitie]').value"),'');
+ assert.equal(await evalueaza("document.querySelectorAll('input[name=pozitii]:checked').length"),0);
  assert.equal(await evalueaza("document.querySelector('select[name=luna_raport]').value"),'9');
  assert.equal(await evalueaza("document.querySelector('input[name=an_raport]').value"),an);
  assert.equal(await evalueaza("document.querySelector('select[name=model_raport]').value"),'raport-pontaj');

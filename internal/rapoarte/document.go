@@ -39,6 +39,12 @@ type Cerere struct {
 	DepartamentID string `json:"departament_id"`
 	AngajatID     string `json:"angajat_id"`
 	Limba         string `json:"limba"`
+
+	GrupuriID   []string `json:"grupuri_id,omitempty"`
+	FunctiiID   []string `json:"functii_id,omitempty"`
+	ContracteID []string `json:"contracte_id,omitempty"`
+	Pozitii     []string `json:"pozitii,omitempty"`
+	Garzi       []string `json:"garzi,omitempty"`
 }
 type Coloana struct {
 	Cod     string `json:"cod"`

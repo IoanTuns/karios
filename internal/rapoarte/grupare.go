@@ -8,6 +8,7 @@ import (
 	"pontix/internal/bd/acces"
 	"pontix/internal/calcul"
 	"pontix/internal/i18n"
+	"slices"
 	"sort"
 )
 
@@ -69,7 +70,25 @@ func profileRapoarte(ctx context.Context, tx *sql.Tx, limba i18n.Limba) (map[str
 	return rez, legaturi, rows.Err()
 }
 func (p profilRaport) corespunde(c Cerere) bool {
-	return (c.GrupID == "" || p.Grup == c.GrupID) && (c.FunctieID == "" || p.Functie == c.FunctieID) && (c.ContractID == "" || p.Contract == c.ContractID) && (c.Pozitie == "" || p.Conducere == (c.Pozitie == "CONDUCERE")) && (c.Garda == "" || p.Garda == (c.Garda == "DA"))
+	pozitie, garda := "EXECUTIE", "NU"
+	if p.Conducere {
+		pozitie = "CONDUCERE"
+	}
+	if p.Garda {
+		garda = "DA"
+	}
+	return potrivesteFiltru(p.Grup, c.GrupID, c.GrupuriID) &&
+		potrivesteFiltru(p.Functie, c.FunctieID, c.FunctiiID) &&
+		potrivesteFiltru(p.Contract, c.ContractID, c.ContracteID) &&
+		potrivesteFiltru(pozitie, c.Pozitie, c.Pozitii) &&
+		potrivesteFiltru(garda, c.Garda, c.Garzi)
+}
+
+func potrivesteFiltru(valoare, unic string, multiple []string) bool {
+	if len(multiple) > 0 {
+		return slices.Contains(multiple, valoare)
+	}
+	return unic == "" || unic == valoare
 }
 func ordoneazaProfesional(oameni []acces.ListaAngajatiRow, profile map[string]profilRaport, legaturi map[string]string) {
 	index := map[string]acces.ListaAngajatiRow{}

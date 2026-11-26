@@ -36,7 +36,7 @@ func (a *App) DeschideManualAjutor(id string) *MesajEroare {
 	if err != nil {
 		return err
 	}
-	if deschidePDFAplicatie(cale) != nil {
+	if deschideFisierAsociat(cale) != nil {
 		return &MesajEroare{Cod: "ajutor.manual_lipsa"}
 	}
 	return nil

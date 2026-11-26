@@ -263,10 +263,10 @@ Duratele sunt nominale. Pentru nopțile cu schimbarea orei, vezi opțiunea de ma
 
 1. Salvează mai întâi datele ecranului în care ai lucrat.
 2. Deschide **Rapoarte** și alege modelul, perioada și limba documentului.
-3. Alege filtrele și angajatul, dacă raportul îl cere.
+3. În **Filtre profesionale**, bifează una sau mai multe valori în fiecare categorie. Raportul include persoanele care au una dintre valorile bifate în fiecare categorie activă. O categorie fără bife include toate valorile. Alege angajatul dacă raportul îl cere.
 4. Apasă **Generează și previzualizează**.
-5. Verifică antetul, perioada, persoanele, paginile și totalurile.
-6. Alege **Salvează PDF** pentru fișier sau **Deschide pentru tipărire** pentru aplicația de PDF din Windows.
+5. Verifică antetul, perioada, persoanele, paginile și totalurile. Apasă **Previzualizare pe tot ecranul** pentru a folosi toată fereastra. Revino cu butonul de închidere.
+6. Alege **Salvează PDF** pentru fișier sau **Deschide pentru tipărire** pentru aplicația de PDF din Windows. După salvare, butonul **Deschide fișierul** din confirmare deschide documentul de la locația indicată.
 
 Tipărirea se confirmă în aplicația PDF, alegând imprimanta și paginile. Schimbarea filtrelor impune o nouă generare. Un PDF deja exportat nu se actualizează când modifici ulterior datele.
 

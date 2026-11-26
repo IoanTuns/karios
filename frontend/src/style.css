@@ -1723,3 +1723,29 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
 .cautare-selector-angajat input { min-width:0; width:100%; }
 .cautare-selector-angajat .legatura { flex-shrink:0; }
 .selector-angajat-cautabil select { min-width:0; width:100%; }
+
+.filtre-raport-multiple { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 8px; }
+.filtre-raport .filtre-raport-multiple fieldset {
+    flex: 1 1 150px; min-width: 0; padding: 6px 10px;
+    border: 1px solid var(--linie); border-radius: 6px; align-items: start;
+}
+.optiuni-filtru-raport { width: 100%; max-height: 12rem; overflow: auto; }
+.filtre-raport .optiuni-filtru-raport .bifa {
+    display: flex; align-items: center; min-width: 0; padding: 4px;
+}
+.confirmare-salvare-raport {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.confirmare-salvare-raport [role="status"] { min-width: 0; overflow-wrap: anywhere; }
+.confirmare-salvare-raport strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+.dialog.dialog-previzualizare-raport[open] {
+    display: flex; flex-direction: column;
+    width: calc(100vw / var(--zoom-interfata, 1)) !important;
+    max-width: calc(100vw / var(--zoom-interfata, 1)) !important;
+    height: calc(100vh / var(--zoom-interfata, 1)) !important;
+    max-height: calc(100vh / var(--zoom-interfata, 1)) !important;
+    border: 0; border-radius: 0;
+}
+.dialog-previzualizare-raport .previzualizare-pdf {
+    flex: 1; min-height: 0; height: auto; border: 0; border-radius: 0;
+}

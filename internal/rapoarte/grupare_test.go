@@ -2,6 +2,7 @@ package rapoarte
 
 import (
 	"context"
+	"slices"
 	"testing"
 )
 
@@ -61,6 +62,22 @@ func TestRaportGrupuriSefiAlfabeticSiFiltre(t *testing.T) {
 	d = citeste()
 	if len(d.Randuri) != 4 {
 		t.Fatal("functie/contract", d.Randuri)
+	}
+
+	c = Cerere{ModelID: c.ModelID, An: c.An, Luna: c.Luna, Limba: c.Limba,
+		GrupuriID: []string{"med", "as"}, FunctiiID: []string{"sef", "as"}, Garzi: []string{"NU"}}
+	d = citeste()
+	var selectate []string
+	for i, r := range d.Randuri {
+		if !r.Grup {
+			marca := valoriRand(d, i)["marca"]
+			if marca != "" {
+				selectate = append(selectate, marca)
+			}
+		}
+	}
+	if !slices.Equal(selectate, []string{"AS", "SEF"}) {
+		t.Fatal("selecție multiplă grup/funcție/gardă", selectate)
 	}
 }
 

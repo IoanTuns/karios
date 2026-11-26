@@ -1,15 +1,15 @@
-import {RezumatFiltre,descrieFiltreProfesionale} from './FiltreAfisare';
+import {RezumatFiltre} from './FiltreAfisare';
 import {EditorPrezentare,EditorCopieRaport,stilCSS} from './PrezentareRaport';
 import type {TFunction} from 'i18next';
 import {EditorFlexibil,esteFlexibil,flexibilInitial} from './RaportFlexibil';
 import {ButonStergereAdmin} from './ButonStergereAdmin';
 import {FiltruStare,corespundeStare,type StareLista} from './FiltruStare';
 import {numeAngajat} from './numeAngajat';
-import {FiltreProfesionale,filtruProfesionalGol,corespundeProfesional} from './FiltreProfesionale';
+import {FiltreProfesionaleRaport,filtreRaportGoale,corespundeProfesionalRaport} from './FiltreProfesionale';
 import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {semnaleazaModificari} from './modificariNesalvate';
-import {ListaModeleRapoarte, SalveazaModelRaport, PregatesteRaport, SalveazaPDFRaport, DeschidePDFPentruTiparire, SalveazaExcelRaport, UnesteRapoarteSectii} from '../wailsjs/go/main/App';
+import {ListaModeleRapoarte, SalveazaModelRaport, PregatesteRaport, SalveazaPDFRaport, DeschideRaportSalvat, DeschidePDFPentruTiparire, SalveazaExcelRaport, UnesteRapoarteSectii} from '../wailsjs/go/main/App';
 import {datebaza, main, rapoarte} from '../wailsjs/go/models';
 import {Dialog, denumireDepartament, denumireSectie} from './Formulare';
 import {completeazaRaport, sablonPePagina} from './raportPdfme';
@@ -156,7 +156,7 @@ const ceAngajat=(m?:rapoarte.Definitie|null)=>m?.continut.sursa==='FISA_INDIVIDU
 export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}: {date: datebaza.Date;initial?:{an:number;luna:number};onPerioada?:(p:{an:number;luna:number})=>void;onModificari?:(v:boolean)=>void;onOcupat?:(v:boolean)=>void}) {
     const {t,i18n} = useTranslation();
     const {configuratie,incarcare,eroare,setEroare,reincarca} = useModele();
-    const [filtruProfesional,setFiltruProfesional]=useState({...filtruProfesionalGol});
+    const [filtruProfesional,setFiltruProfesional]=useState(filtreRaportGoale);
     const [selectie,setSelectie] = useState({model:'',an:initial?.an??new Date().getFullYear(),luna:initial?.luna??new Date().getMonth()+1,sectie:'',departament:'',angajat:'',limba:limbaRapoarte()});
     useEffect(()=>onPerioada?.({an:selectie.an,luna:selectie.luna}),[selectie.an,selectie.luna,onPerioada]);
     const [ocupat,setOcupat] = useState(false);
@@ -170,9 +170,16 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
     const [rezultat,setRezultat] = useState<main.RaspunsRaport | null>(null);
     const [url,setURL] = useState('');
     const [mesaj,setMesaj] = useState('');
+    const [salvat, setSalvat] = useState('');
+    const [eroareDeschidere, setEroareDeschidere] = useState('');
+    const [ecranComplet, setEcranComplet] = useState(false);
+    const confirmareSalvare = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (salvat) confirmareSalvare.current?.scrollIntoView({block: 'nearest'});
+    }, [salvat]);
     const modele = (configuratie?.modele || []).filter(d => d.activ);
     const model = modele.find(d => d.id===(selectie.model || modele[0]?.id));
-    const persoaneRaport=date.angajati.filter(a=>corespundeProfesional(a,filtruProfesional)&&(!selectie.sectie||a.sectie_id===selectie.sectie)&&(!selectie.departament||a.departament_id===selectie.departament));
+    const persoaneRaport=date.angajati.filter(a=>corespundeProfesionalRaport(a,filtruProfesional)&&(!selectie.sectie||a.sectie_id===selectie.sectie)&&(!selectie.departament||a.departament_id===selectie.departament));
     // Sectiile cu angajati in raport, in ordinea din Setari; '-' (FaraSectie) pentru cei fara sectie.
     const sectiiRaport=[...date.sectii.filter(s=>persoaneRaport.some(a=>a.sectie_id===s.id)).map(s=>s.id),...(persoaneRaport.some(a=>!a.sectie_id||!date.sectii.some(s=>s.id===a.sectie_id))?['-']:[])];
     const pePaginiPosibil=Boolean(model)&&model?.continut.sursa!=='SQL_LIBER'&&model?.continut.sursa!=='FISA_INDIVIDUALA'&&!selectie.sectie&&!selectie.departament&&!selectie.angajat&&sectiiRaport.length>1;
@@ -183,7 +190,7 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
     useEffect(() => { if (!rezultat?.pdf) { setURL('');return; } const octeti=Uint8Array.from(atob(rezultat.pdf),c => c.charCodeAt(0)),nou=URL.createObjectURL(new Blob([octeti],{type:'application/pdf'}));setURL(nou);return () => URL.revokeObjectURL(nou); },[rezultat]);
     async function genereaza() {
         if (!model || blocat.current || (selectie.angajat&&!persoaneRaport.some(a=>a.id===selectie.angajat))) return;
-        blocat.current = true;setOcupat(true);setEroare('');setMesaj('');setRezultat(null);setRezultatPeSectii(false);
+        blocat.current = true;setOcupat(true);setEroare('');setMesaj('');setSalvat('');setRezultat(null);setRezultatPeSectii(false);
         const baza={model_id:model.id,revizie:model.revizie,an:selectie.an,luna:selectie.luna,sectie_id:selectie.sectie,departament_id:selectie.departament,...filtruProfesional,angajat_id:selectie.angajat,limba:selectie.limba};
         try {
             if (pePagini) {
@@ -201,13 +208,35 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
             const r=await completeazaRaport(await PregatesteRaport(new rapoarte.Cerere(baza)));if (r.eroare) setEroare(t(r.eroare.cod,r.eroare.param || {}));else setRezultat(r); }
         catch { setEroare(t('rapoarte.eroare')); } finally { blocat.current=false;setOcupat(false); }
     }
+    function confirmaSalvarea(cale: string) {
+        setEroareDeschidere('');
+        setSalvat(cale);
+    }
     async function fisier(tipareste: boolean) {
         if (!rezultat || blocat.current) return;
         blocat.current=true;setOcupat(true);setEroare('');setMesaj('');
-        try { const r=await (tipareste?DeschidePDFPentruTiparire:SalveazaPDFRaport)(rezultat.token);if(r.eroare)setEroare(t(r.eroare.cod,r.eroare.param||{}));else if(!r.anulat)setMesaj(t(tipareste?'rapoarte.deschis':'rapoarte.fisier_salvat',{cale:r.cale})); }
+        try { const r=await (tipareste?DeschidePDFPentruTiparire:SalveazaPDFRaport)(rezultat.token);if(r.eroare)setEroare(t(r.eroare.cod,r.eroare.param||{}));else if(!r.anulat){if(tipareste)setMesaj(t('rapoarte.deschis',{cale:r.cale}));else confirmaSalvarea(r.cale);} }
         catch { setEroare(t('rapoarte.eroare')); } finally { blocat.current=false;setOcupat(false); }
     }
-    async function exportaExcelPontaj(){if(!rezultat||blocat.current)return;blocat.current=true;setOcupat(true);setEroare('');try{const r=await SalveazaExcelRaport(rezultat.token);if(r.eroare)setEroare(t(r.eroare.cod,r.eroare.param||{}));else if(!r.anulat)setMesaj(t('rapoarte.fisier_salvat',{cale:r.cale}));}catch{setEroare(t('rapoarte.eroare'));}finally{blocat.current=false;setOcupat(false);}}
+    async function exportaExcelPontaj(){if(!rezultat||blocat.current)return;blocat.current=true;setOcupat(true);setEroare('');try{const r=await SalveazaExcelRaport(rezultat.token);if(r.eroare)setEroare(t(r.eroare.cod,r.eroare.param||{}));else if(!r.anulat)confirmaSalvarea(r.cale);}catch{setEroare(t('rapoarte.eroare'));}finally{blocat.current=false;setOcupat(false);}}
+    async function deschideSalvat() {
+        if (blocat.current) return;
+        blocat.current = true;
+        setOcupat(true);
+        setEroareDeschidere('');
+        try {
+            const r = await DeschideRaportSalvat();
+            if (r.eroare) setEroareDeschidere(t(r.eroare.cod, r.eroare.param || {}));
+        } catch {
+            setEroareDeschidere(t('rapoarte.deschidere_salvat_esuata'));
+        } finally {
+            blocat.current = false;
+            setOcupat(false);
+        }
+    }
+
+    const previzualizare = url && <iframe className="previzualizare-pdf"
+        title={t('rapoarte.previzualizare')} src={`${url}#view=FitH`}/>;
     return <section className="generare-rapoarte">{eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}{mesaj && <p className="mesaj succes" role="status">{mesaj}</p>}
         <p className="nota-calendar">{t('rapoarte.paginare_indiciu')}</p><p className="nota-calendar">{t('continuitate.raport_date_salvate')}</p>
         {incarcare ? <p role="status">{t('ui.incarcare')}</p> : <><form className="panou filtre-raport" onSubmit={e => { e.preventDefault();genereaza(); }}><fieldset disabled={ocupat||stareCopie.modificat||stareCopie.ocupat}><fieldset className="grup-parametri-raport" data-grup-raport="model"><legend>{t('rapoarte.grup_model')}</legend><label className="alegere-model">{t('rapoarte.model')}<select name="model_raport" required value={model?.id || ''} onChange={e => seteaza('model',e.target.value)}>{!modele.length && <option value="">{t('rapoarte.selecteaza_model')}</option>}{modele.map(d => <option key={d.id} value={d.id}>{textIn(d.denumire,i18n.language)}</option>)}</select></label>
@@ -217,17 +246,30 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
             <label>{t('ui.sectie')}<select name="sectie_raport" value={selectie.sectie} onChange={e => seteaza('sectie',e.target.value)}><option value="">{t('ui.toate_sectiile')}</option>{date.sectii.map(s => <option key={s.id} value={s.id}>{denumireSectie(s,i18n.language)}</option>)}</select></label>
             <label>{t('ui.departament')}<select name="departament_raport" value={selectie.departament} onChange={e => seteaza('departament',e.target.value)}><option value="">{t('ui.toate_departamentele')}</option>{(date.departamente||[]).filter(d => !selectie.sectie || d.sectie_id===selectie.sectie).map(d => <option key={d.id} value={d.id}>{denumireDepartament(d,i18n.language)}</option>)}</select></label>
             <label>{t('ui.angajat')}<select name="angajat_raport" required={ceAngajat(model)} value={selectie.angajat} onChange={e => seteaza('angajat',e.target.value)}><option value="">{t(ceAngajat(model)?'absente.alege_angajat':'absente.toti_angajatii')}</option>{persoaneRaport.map(a => <option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>)}</select></label>
-<FiltreProfesionale numarRezultate={persoaneRaport.length} disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} date={date} value={filtruProfesional} onChange={f=>{setFiltruProfesional(f);setRezultat(null);setMesaj('');setEroare('');}}/></fieldset><fieldset className="grup-parametri-raport" data-grup-raport="paginare"><legend>{t('rapoarte.grup_paginare')}</legend>            {pePaginiPosibil && <label className="bifa"><input type="checkbox" name="pagina_pe_sectie" checked={paginaPeSectie} onChange={e => { setPaginaPeSectie(e.target.checked);setRezultat(null);setMesaj(''); }}/>{t('rapoarte.pagina_pe_sectie')}</label>}
+<FiltreProfesionaleRaport date={date} value={filtruProfesional} onChange={f=>{setFiltruProfesional(f);setRezultat(null);setMesaj('');setEroare('');}}/></fieldset><fieldset className="grup-parametri-raport" data-grup-raport="paginare"><legend>{t('rapoarte.grup_paginare')}</legend>            {pePaginiPosibil && <label className="bifa"><input type="checkbox" name="pagina_pe_sectie" checked={paginaPeSectie} onChange={e => { setPaginaPeSectie(e.target.checked);setRezultat(null);setMesaj(''); }}/>{t('rapoarte.pagina_pe_sectie')}</label>}
 <p className="text-discret">{t('rapoarte.paginare_indiciu')}</p></fieldset>            <button className="buton primar" disabled={!model}>{t('rapoarte.genereaza')}</button>
             <button type="button" className="buton secundar" title={!rezultat ? t('motiv.genereaza_intai') : stareCopie.modificat ? t('motiv.copie_nesalvata') : t('pontaj.export_excel_titlu')} disabled={ocupat||stareCopie.modificat||stareCopie.ocupat||!rezultat} onClick={exportaExcelPontaj}>📊 {t('pontaj.export_excel')}</button></fieldset></form>
             <RezumatFiltre etichetaRezultat="filtre_comune.rezumat_persoane" numar={persoaneRaport.filter(a=>!selectie.angajat||a.id===selectie.angajat).length} disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} indiciu="filtre_comune.pastreaza_raport" valori={[
                 selectie.sectie&&`${t('ui.sectie')}: ${date.sectii.find(s=>s.id===selectie.sectie)?denumireSectie(date.sectii.find(s=>s.id===selectie.sectie)!,i18n.language):selectie.sectie}`,
                 selectie.departament&&`${t('ui.departament')}: ${date.departamente?.find(d=>d.id===selectie.departament)?denumireDepartament(date.departamente.find(d=>d.id===selectie.departament)!,i18n.language):selectie.departament}`,
                 selectie.angajat&&`${t('ui.angajat')}: ${numeAngajat(date.angajati.find(a=>a.id===selectie.angajat))}`,
-                ...descrieFiltreProfesionale(date,filtruProfesional,i18n.language,t),
-            ]} reseteaza={()=>{setSelectie(s=>({...s,sectie:'',departament:'',angajat:''}));setFiltruProfesional({...filtruProfesionalGol});setRezultat(null);setMesaj('');setEroare('');}}/>
+                Object.values(filtruProfesional).some(valori => valori.length > 0) && t('rapoarte.filtre_profesionale_active'),
+            ]} reseteaza={()=>{setSelectie(s=>({...s,sectie:'',departament:'',angajat:''}));setFiltruProfesional(filtreRaportGoale);setRezultat(null);setMesaj('');setEroare('');}}/>
             {!modele.length && <p className="fara-rezultate">{t('rapoarte.lista_goala')}</p>}<button className="legatura" disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} onClick={() => { setRezultat(null);reincarca(); }}>{t('rapoarte.reincarca')}</button>
-            {rezultat?.document && <div className="rezultat-raport"><p role="status" data-perioada-raport>{t(model?.continut.sursa==='ABSENTE_ANUALE'?'continuitate.raport_anual':'continuitate.raport_lunar',{an:selectie.an,perioada:String(selectie.luna).padStart(2,'0')+'.'+selectie.an})}</p><RezumatIntervalRaport rezultat={rezultat} an={selectie.an} luna={selectie.luna} calendar={!ocupat && !stareCopie.modificat && !stareCopie.ocupat}/><div className="unelte-calendar"><p role="status">{t('rapoarte.generat',{randuri:rezultat.document.randuri.length,versiune:rezultat.document.versiune_raport,revizie:rezultat.document.revizie_model})} · {t('rapoarte.numar_pagini',{numar:rezultat.pagini})}</p><div className="actiuni-calendar"><button className="buton secundar" disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} onClick={() => fisier(false)}>{t('rapoarte.salveaza_pdf')}</button><button className="buton primar" disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} onClick={() => fisier(true)}>{t('rapoarte.tipareste')}</button></div></div><p className="nota-calendar">{t('rapoarte.tiparire_indiciu')}</p>{!rezultatPeSectii && <EditorCopieRaport key={rezultat.token} rezultat={rezultat} disabled={ocupat} onActualizat={setRezultat} onStare={(modificat,ocupat)=>setStareCopie(v=>v.modificat===modificat&&v.ocupat===ocupat?v:{modificat,ocupat})}/>}{url && <iframe className="previzualizare-pdf" title={t('rapoarte.previzualizare')} src={`${url}#view=FitH`}/>}</div>}
+            {rezultat?.document && <div className="rezultat-raport"><p role="status" data-perioada-raport>{t(model?.continut.sursa==='ABSENTE_ANUALE'?'continuitate.raport_anual':'continuitate.raport_lunar',{an:selectie.an,perioada:String(selectie.luna).padStart(2,'0')+'.'+selectie.an})}</p><RezumatIntervalRaport rezultat={rezultat} an={selectie.an} luna={selectie.luna} calendar={!ocupat && !stareCopie.modificat && !stareCopie.ocupat}/><div className="unelte-calendar"><p role="status">{t('rapoarte.generat',{randuri:rezultat.document.randuri.length,versiune:rezultat.document.versiune_raport,revizie:rezultat.document.revizie_model})} · {t('rapoarte.numar_pagini',{numar:rezultat.pagini})}</p><div className="actiuni-calendar">{url && <button type="button" className="buton secundar" onClick={() => setEcranComplet(true)}>
+                    {t('rapoarte.ecran_complet')}
+                </button>}<button className="buton secundar" disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} onClick={() => fisier(false)}>{t('rapoarte.salveaza_pdf')}</button><button className="buton primar" disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} onClick={() => fisier(true)}>{t('rapoarte.tipareste')}</button></div></div>{salvat && <div className="mesaj succes confirmare-salvare-raport" ref={confirmareSalvare}>
+                <div role="status">
+                    <strong>{t('rapoarte.raport_salvat')}</strong>
+                    <span>{salvat}</span>
+                </div>
+                <button type="button" className="buton primar" disabled={ocupat} onClick={deschideSalvat}>
+                    {t('rapoarte.deschide_salvat')}
+                </button>
+                {eroareDeschidere && <p className="mesaj eroare" role="alert">{eroareDeschidere}</p>}
+            </div>}<p className="nota-calendar">{t('rapoarte.tiparire_indiciu')}</p>{!rezultatPeSectii && <EditorCopieRaport key={rezultat.token} rezultat={rezultat} disabled={ocupat} onActualizat={setRezultat} onStare={(modificat,ocupat)=>setStareCopie(v=>v.modificat===modificat&&v.ocupat===ocupat?v:{modificat,ocupat})}/>}{previzualizare && (ecranComplet ? <Dialog titlu={t('rapoarte.previzualizare')} ocupat={false}
+                    inchide={() => setEcranComplet(false)} permiteMaximizare={false} maximizatInitial
+                    clasa="dialog-previzualizare-raport">{previzualizare}</Dialog> : previzualizare)}</div>}
         </>}
     </section>;
 }
