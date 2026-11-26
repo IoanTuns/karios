@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.25 - 2026-11-26
+
+- Actualizări de întreținere pentru SQLite, Goose și dependențele frontend.
+
 ## 1.0.24 - 2026-11-26
 
 - Rapoarte: selecție multiplă în filtrele profesionale, confirmare cu deschiderea fișierului salvat și previzualizare pe toată fereastra.
