@@ -8,6 +8,10 @@ Utilizatorul poate da comenzi în limbaj natural („pune-l pe Ion de noapte joi
 
 ## Taskuri
 
+F14-T37 · Review al interacțiunii cu Asistentul AI din 1.0.28 · Responsabil: Codex · Stare: gata.
+
+Verificare statică a conversației, planului, ștergerii și anulării. `go test ./internal/ai` și `npm test --prefix frontend -- src/planAsistent.test.ts` au trecut. Pas următor propus: I159–I162, începând cu previzualizarea ștergerii și afișarea stării anulate în conversație. Proba cu modelul local real și WebView2 rămâne de făcut.
+
 | ID | Task | Stare | Responsabil | Note |
 | --- | --- | --- | --- | --- |
 | F14-T25 | Instrumente AI: anulare sigură, selecție explicată, clarificări, sumar, șabloane, verificare, model și export | gata | Codex | 0.84.0, commit de1fb2d. Toate cele opt funcții implementate; 24 probe UI RO/EN, Go/vet, frontend și build oficial trecute. [Implementare și limite](../implementare-asistent-F14-T25.md), D050 propusă. Ramură F14-T25-asistent-instrumente, fără main sau push. Pas următor: probă umană WebView2 și dialog CSV, model real pe calculatorul de 8 GB; evaluarea D050. |

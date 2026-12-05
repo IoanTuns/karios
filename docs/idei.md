@@ -6,6 +6,10 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I159 | 2026-12-05 | Previzualizare verificabilă înainte de ștergerea turelor din conversația AI | Codex | nouă | F14-T37. Arată valorile, intervalul și numărul de celule. Dacă datele se schimbă înainte de confirmare, cere o nouă previzualizare. |
+| I160 | 2026-12-05 | Afișează starea anulată a planului pe cardul din conversația AI | Codex | nouă | F14-T37. Selectorul și planul afișează deja anularea, iar cardul din conversație arată încă aplicarea. |
+| I161 | 2026-12-05 | Confirmare a planului cu domeniul complet lângă buton, inclusiv când tabelul este filtrat | Codex | nouă | F14-T37. Arată numărul de persoane și modificări aplicabile în aceeași zonă cu acțiunea. |
+| I162 | 2026-12-05 | Stări de lucru mai clare și reluarea mesajului AI după eroare sau oprire | Codex | nouă | F14-T37. Păstrează comanda în istoric și oferă refacerea editabilă pentru sarcina eșuată. |
 | I155 | 2026-12-05 | Coloană opțională „Nr. crt.” pentru rândurile cu personal în fiecare model de raport | Utilizator | transformată | F09-T47. Numerotare în ordinea rezultatului SQL, cu antete de grup goale. |
 | I156 | 2026-12-05 | Numele lunii în antetul oricărui raport, în limba documentului | Utilizator | transformată | F09-T47. Câmpuri și inserare din editorul de titlu. |
 | I157 | 2026-12-05 | Opțiune pe modelul de raport pentru afișarea zerourilor din coloanele calculate ca `0` sau celulă goală | Utilizator | transformată | F09-T47. Opțiunea privește afișarea și păstrează valorile lipsă distincte de zero. |
