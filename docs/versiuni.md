@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.29 - 2026-12-05
+
+- Asistent AI: previzualizarea ștergerilor de ture, confirmarea planului cu domeniul complet, starea anulată în conversație și reluarea editabilă a cererilor eșuate sau oprite.
+
 ## 1.0.28 - 2026-12-05
 
 - Rapoarte: afișarea zerourilor și coloana Nr. crt. pe model, editarea directă a titlului PDF cu câmpuri pentru lună și semnalizarea coloanelor care s-au schimbat. Raport flexibil v27.

@@ -27,6 +27,7 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
     const [plan, setPlan] = useState<datebaza.PlanAI>();
     const [eroare, setEroare] = useState('');
     const [ocupat, setOcupat] = useState(false);
+    const [actiuneInCurs, setActiuneInCurs] = useState('ai.plan_in_lucru');
     const [verificat, setVerificat] = useState(false);
     const [pagina, setPagina] = useState(0);
     const [cautare, setCautare] = useState('');
@@ -143,7 +144,7 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
     async function pregateste() {
         if (!complet || blocat || cerereActivaRef.current) return;
         cerereActivaRef.current = true;
-        setOcupat(true); onOcupat(true); setEroare(''); setPlan(undefined); setVerificat(false); setPagina(0);
+        setActiuneInCurs('ai.plan_in_lucru'); setOcupat(true); onOcupat(true); setEroare(''); setPlan(undefined); setVerificat(false); setPagina(0);
         try {
             const r = await PrevizualizeazaPlanAI(new ai.IntentiePlan({...intentie, selectie: {...selectie, valoare: rezolvaValoare || selectie.valoare}}));
             if (r.eroare) setEroare(t(r.eroare.cod, r.eroare.param ?? {}));
@@ -159,7 +160,7 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
     async function confirma() {
         if (!plan || !verificat || blocat || cerereActivaRef.current) return;
         cerereActivaRef.current = true;
-        setOcupat(true); onOcupat(true); setEroare('');
+        setActiuneInCurs('ai.plan_se_aplica'); setOcupat(true); onOcupat(true); setEroare('');
         try {
             const r = await ConfirmaPlanAI(plan.intentie, plan.token);
             if (r.eroare) {
@@ -175,7 +176,7 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
 
     async function verifica() {
         if (!verificabil || blocat || cerereActivaRef.current) return;
-        cerereActivaRef.current = true; setOcupat(true); onOcupat(true); setEroare(''); setVerificare(undefined); setPaginaVerificare(0);
+        cerereActivaRef.current = true; setActiuneInCurs('ai.plan_in_lucru'); setOcupat(true); onOcupat(true); setEroare(''); setVerificare(undefined); setPaginaVerificare(0);
         try {
             const r = await VerificaPontajAI(new ai.IntentiePlan({...intentie, selectie: {...selectie, valoare: rezolvaValoare || selectie.valoare}}));
             if (r.eroare) setEroare(t(r.eroare.cod, r.eroare.param ?? {})); else setVerificare(r.verificare);
@@ -184,7 +185,7 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
     }
     async function exporta() {
         if (!afisat || blocat || cerereActivaRef.current) return;
-        cerereActivaRef.current = true; setOcupat(true); onOcupat(true); setEroare(''); setMesajExport('');
+        cerereActivaRef.current = true; setActiuneInCurs('ai.plan_se_exporta'); setOcupat(true); onOcupat(true); setEroare(''); setMesajExport('');
         try {
             const r = await ExportaPlanAICSV(afisat.intentie, afisat.token, afisat.operatie_id || '', i18n.language);
             if (r.eroare) setEroare(t(r.eroare.cod, r.eroare.param ?? {})); else if (!r.anulat) setMesajExport(t('ai.export_salvat', {cale: r.cale}));
@@ -280,7 +281,6 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
                 <div><dt>{t('ai.rezumat_luni')}</dt><dd>{afisat.luni.map(lunaAfisata).join(', ')}</dd></div>
                 {(['noi', 'inlocuiri', 'identice', 'ocupate', 'blocate'] as const).map(c => <div key={c} data-contor={c}><dt>{t(`ai.rezumat_${c}`)}</dt><dd>{afisat[c]}</dd></div>)}
             </dl>
-            {!aplicat && afisat.inlocuiri > 0 && <p className="mesaj avertisment" role="note">{t('ai.plan_avertisment_inlocuire', {numar: afisat.inlocuiri})}</p>}
             <details><summary>{t('ai.plan_lista_persoane')}</summary><ul>{afisat.persoane.map(a => <li key={a.id}>{numeAngajat(date.angajati.find(p=>p.id===a.id)) || a.nume} ({a.marca})</li>)}</ul></details>
             <AnalizaPlanAI plan={afisat} date={date}/>
             <button type="button" className="buton secundar mic" disabled={blocat || ocupat} onClick={() => void exporta()}>{t('ai.export_titlu')}</button>
@@ -317,15 +317,17 @@ export function PlanAsistentAI({idPlan, intentie, date, rezultat, blocat, onSchi
         </div>}
         </div>
         <footer className="subsol-plan-ai">
-            {ocupat && <p role="status">{t('ai.plan_in_lucru')}</p>}
+            {ocupat && <p role="status">{t(actiuneInCurs)}</p>}
             {aplicat && afisat ? <>
                 <strong role="status">{t(afisat.anulat ? 'ai.anulare_reusita' : 'ai.plan_aplicate', {numar: afisat.aplicate})}</strong>
                 <div className="actiuni-plan-ai">{onDeschidePontaj && afisat.luni.map(luna => <button key={luna} type="button" className="buton secundar mic" onClick={() => onDeschidePontaj(Number(luna.slice(0, 4)), Number(luna.slice(5, 7)))}>{t('ai.plan_deschide', {luna: lunaAfisata(luna)})}</button>)}</div>
             </> : plan && afisat ? <>
+                <p>{t('ai.plan_domeniu_confirmare', {numar: afisat.noi + afisat.inlocuiri, persoane: persoaneAfectate})}</p>
+                {afisat.inlocuiri > 0 && <p className="mesaj avertisment" role="note">{t('ai.plan_avertisment_inlocuire', {numar: afisat.inlocuiri})}</p>}
                 <label className="optiune-plan-ai"><input type="checkbox" checked={verificat} disabled={blocat} onChange={e => setVerificat(e.target.checked)}/>{t('ai.plan_verificat')}</label>
                 <div className="actiuni-plan-ai">
                     <button type="button" className="buton secundar" disabled={blocat} data-actiune="revizuieste" onClick={() => {uitaPrevizualizarea(); setPlan(undefined); setVerificat(false); setPagina(0);}}>{t('ai.plan_revizuieste')}</button>
-                    <button type="button" className="buton primar" disabled={blocat || !verificat || afisat.noi + afisat.inlocuiri === 0} data-actiune="confirma" onClick={() => void confirma()}>{t('ai.plan_confirma', {numar: afisat.noi + afisat.inlocuiri})}</button>
+                    <button type="button" className="buton primar" disabled={blocat || !verificat || afisat.noi + afisat.inlocuiri === 0} data-actiune="confirma" onClick={() => void confirma()}>{t('ai.plan_confirma_domeniu', {numar: afisat.noi + afisat.inlocuiri, persoane: persoaneAfectate})}</button>
                 </div>
             </> : <>
                 {!complet && <div className="lipsuri-plan-ai" role="status"><p>{t('ai.plan_clarifica_lista')}</p>

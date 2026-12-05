@@ -17,6 +17,7 @@ type SelectiePlan struct {
 }
 
 type IntentiePlan struct {
+	ZileStergere  []string     `json:"zile_stergere,omitempty"`
 	AnDeConfirmat bool         `json:"an_de_confirmat"`
 	Selectie      SelectiePlan `json:"selectie"`
 	DeLa          string       `json:"de_la"`

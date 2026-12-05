@@ -87,9 +87,23 @@ func construiestePlanAI(ctx context.Context, tx *sql.Tx, q *acces.Queries, i ai.
 	var surse sursePlanificare
 	prima, e1 := time.Parse(time.DateOnly, i.DeLa)
 	ultima, e2 := time.Parse(time.DateOnly, i.PanaLa)
+	sterge := len(i.ZileStergere) > 0
 	if i.AnDeConfirmat || e1 != nil || e2 != nil || prima.Year() < 2000 || ultima.Year() > 2100 || ultima.Before(prima) || ultima.Sub(prima) > 366*24*time.Hour ||
 		(i.FiltruZile != "lucratoare" && i.FiltruZile != "toate" && i.FiltruZile != "weekend") || (i.ModExistente != "pastreaza" && i.ModExistente != "inlocuieste") {
 		return p, surse, eroare("ai.plan_incomplet")
+	}
+	zileStergere := map[string]bool{}
+	if sterge {
+		if i.Selectie.Tip != "persoane" || len(i.Selectie.Marci) != 1 || i.CodSchimb != "" || i.ModExistente != "inlocuieste" || i.FiltruZile != "toate" {
+			return p, surse, eroare("ai.plan_incomplet")
+		}
+		for _, data := range i.ZileStergere {
+			zi, err := time.Parse(time.DateOnly, data)
+			if err != nil || zi.Before(prima) || zi.After(ultima) || zileStergere[data] {
+				return p, surse, eroare("ai.interval_invalid")
+			}
+			zileStergere[data] = true
+		}
 	}
 	deLa := time.Date(prima.Year(), prima.Month(), 1, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
 	panaLa := time.Date(ultima.Year(), ultima.Month()+1, 0, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
@@ -107,7 +121,7 @@ func construiestePlanAI(ctx context.Context, tx *sql.Tx, q *acces.Queries, i ai.
 		calendar.Sarbatori[zi.Data] = zi.Denumire
 	}
 	program, ok := surse.coduri[strings.ToUpper(i.CodSchimb)]
-	if !ok || !program.Activ {
+	if !sterge && (!ok || !program.Activ) {
 		return p, surse, eroare("ai.plan_program_invalid")
 	}
 	profileIdentitate, e := q.ListaProfilePontaj(ctx)
@@ -251,11 +265,37 @@ func construiestePlanAI(ctx context.Context, tx *sql.Tx, q *acces.Queries, i ai.
 				return p, surse, eroare("ai.plan_prea_mare")
 			}
 			data := d.Format(time.DateOnly)
+			if sterge && !zileStergere[data] {
+				continue
+			}
 			cheie := a.ID + "/" + data
 			veche := surse.ciorne[cheie]
 			r := RandPlanAI{AngajatID: a.ID, Marca: a.Marca, Nume: a.Nume, Data: data, Inainte: veche.Valoare, Dupa: program.Cod, Stare: "noua"}
 			if veche.Revizie > 0 {
 				r.Revizie = strconv.FormatInt(veche.Revizie, 10)
+			}
+			if sterge {
+				r.Dupa = ""
+				switch {
+				case stari[data[:7]] != "DESCHISA":
+					r.Stare, r.Motiv = "blocata", "luna_inchisa"
+				case surse.absente[cheie]:
+					r.Stare, r.Motiv = "blocata", "absenta"
+				case strings.TrimSpace(veche.Valoare) == "":
+					r.Stare = "identica"
+				default:
+					r.Stare = "inlocuire"
+				}
+				switch r.Stare {
+				case "blocata":
+					p.Blocate++
+				case "identica":
+					p.Identice++
+				case "inlocuire":
+					p.Inlocuiri++
+				}
+				p.Randuri = append(p.Randuri, r)
+				continue
 			}
 			ignora := map[string]bool{"c/" + cheie: true}
 			planExistent := false

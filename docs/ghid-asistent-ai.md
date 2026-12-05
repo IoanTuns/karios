@@ -19,7 +19,7 @@ Filtrul „fără pontaj” se evaluează pentru fiecare lună: un angajat cu ce
 
 Pentru model, contextul se selectează după cerere: planificare, absențe, pontaj sau ajutor. Se trimit numai persoanele identificate explicit și înregistrările lor relevante, în limita bugetului; datele omise sunt semnalate modelului ca extras incomplet. Analizele deterministe folosesc datele complete. Nu se garantează precizia răspunsurilor libere ale modelului dintr-un extras.
 
-O singură intenție ghidată folosește un program și un interval continuu de cel mult un an, maximum 10.000 de celule. Cererile complexe, datele relative sau selecțiile neidentificate se corectează în formular. Nu se creează programe sau reguli salariale din text. Ștergerea turelor păstrează fluxul anterior de confirmare; nu este transformată într-o planificare de formular.
+O singură intenție ghidată folosește un program și un interval continuu de cel mult un an, maximum 10.000 de celule. Cererile complexe, datele relative sau selecțiile neidentificate se corectează în formular. Nu se creează programe sau reguli salariale din text. Pentru ștergerea turelor, cardul din conversație arată valorile și zilele care urmează să fie golite din schița de pontaj. Confirmarea folosește tokenul previzualizării, iar operația apare la **Instrumente → Anulare**. Pozițiile distincte din ecranul Planificare se editează acolo.
 
 ## Instrumente disponibile din 0.84.0
 

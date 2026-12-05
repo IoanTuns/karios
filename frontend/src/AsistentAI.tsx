@@ -8,7 +8,7 @@ import {useTranslation} from 'react-i18next';
 import type {CerereConcediu} from './cerereConcediu';
 import {AplicaPropunereAI, EsteAutoPornireAI, OpresteAI, PornesteAI, SeteazaAutoPornireAI, StareAI} from '../wailsjs/go/main/App';
 import {ai, datebaza, main} from '../wailsjs/go/models';
-import {marcheazaVizibil, opresteSarcina, pornesteSarcina, reseteazaConversatie as reseteazaSesiunea, seteazaConversatie, seteazaEroare, seteazaPerioada, useSesiuneAI, type MesajUI} from './asistentSesiune';
+import {marcheazaVizibil, opresteSarcina, pornesteSarcina, PORNIRE, reseteazaConversatie as reseteazaSesiunea, seteazaConversatie, seteazaEroare, seteazaPerioada, useSesiuneAI, type MesajUI} from './asistentSesiune';
 import {formatData, dataAfisata} from './formatare';
 
 function curataText(str: string): string {
@@ -91,6 +91,9 @@ export function AsistentAI({
     const [mesaj, setMesaj] = useState('');
     const [eroare, setEroare] = useState('');
     const [textIntrare, setTextIntrare] = useState('');
+    const intrareAI = useRef<HTMLInputElement>(null);
+    const [stergere, setStergere] = useState<{mesaj: string; propunere: string; plan: datebaza.PlanAI}>();
+    const [eroareStergere, setEroareStergere] = useState<{mesaj: string; propunere: string; text: string}>();
     const sesiune = useSesiuneAI();
     const conversatie = sesiune.conversatie;
     const planuri = conversatie.filter(m => m.intentie);
@@ -252,6 +255,7 @@ export function AsistentAI({
             id: `u_${Date.now()}`,
             rol: 'user',
             text,
+            perioadaCerere: {an: anCurent, luna: lunaCurenta},
         };
 
         const istoricNou = [...conversatie, mesajUtilizator];
@@ -276,7 +280,7 @@ export function AsistentAI({
             actiuni,
             an: anCurent,
             luna: lunaCurenta,
-        }));
+        }), mesajUtilizator.id);
     }
 
     function revedePropunere(propunere: ai.PropunereActiune) {
@@ -292,15 +296,35 @@ export function AsistentAI({
         seteazaConversatie(prev => [...prev, {id: `plan_${Date.now()}`, rol: 'assistant', text: '', intentie}]);
     }
 
-    async function confirmaStergere(mesajId: string, propunere: ai.PropunereActiune) {
+    async function confirmaStergere(mesajId: string, propunere: ai.PropunereActiune, token = '') {
         if (blocat || !propunere.tip.startsWith('sterge_')) return;
         setOcupat(true); setEroare('');
+        setStergere(undefined);
+        setEroareStergere(undefined);
+        const esec = (text: string) => setEroareStergere({mesaj: mesajId, propunere: propunere.id, text});
         try {
-            const r = await AplicaPropunereAI(new main.CerereAplicaPropunereAI({an: anCurent, luna: lunaCurenta, propunere}));
-            if (r.eroare) setEroare(t(r.eroare.cod, r.eroare.param ?? {}));
-            else seteazaConversatie(prev => prev.map(m => m.id === mesajId ? {...m, propuneriAplicata: {...m.propuneriAplicata, [propunere.id]: true}} : m));
-        } catch { setEroare(t('date.eroare')); }
+            const r = await AplicaPropunereAI(new main.CerereAplicaPropunereAI({an: anCurent, luna: lunaCurenta, propunere, token}));
+            if (r.eroare) esec(t(r.eroare.cod, r.eroare.param ?? {}));
+            else if (r.plan && !token) setStergere({mesaj: mesajId, propunere: propunere.id, plan: r.plan});
+            else if (r.succes && r.plan) {
+                const rezultat = r.plan;
+                seteazaConversatie(prev => prev.map(m => m.id === mesajId ? {...m,
+                    propuneriAplicata: {...m.propuneriAplicata, [propunere.id]: true},
+                    rezultateStergere: {...m.rezultateStergere, [propunere.id]: rezultat},
+                } : m));
+            } else esec(t('date.eroare'));
+        } catch { esec(t('date.eroare')); }
         finally { setOcupat(false); }
+    }
+
+    function marcheazaAnularea(id: string) {
+        seteazaConversatie(prev => prev.map(m => {
+            if (m.rezultatPlan?.operatie_id === id) return {...m, rezultatPlan: new datebaza.PlanAI({...m.rezultatPlan, anulat: true})};
+            const stergeri = Object.entries(m.rezultateStergere ?? {});
+            if (!stergeri.some(([, plan]) => plan.operatie_id === id)) return m;
+            return {...m, rezultateStergere: Object.fromEntries(stergeri.map(([cheie, plan]) =>
+                [cheie, plan.operatie_id === id ? new datebaza.PlanAI({...plan, anulat: true}) : plan]))};
+        }));
     }
 
     return (
@@ -403,7 +427,7 @@ export function AsistentAI({
             {mesaj && <div className="mesaj succes" role="status">{mesaj}</div>}
 
             <div className="zona-plan-ai" hidden={vizualizare !== 'instrumente'}>
-                {vizualizare === 'instrumente' && <InstrumenteAsistentAI onDeschidePontaj={onDeschidePontaj} date={date} blocat={blocat} onOcupat={setOcupat} onIncarca={incarcaPlan} onAnulat={id => seteazaConversatie(prev => prev.map(m => m.rezultatPlan?.operatie_id === id ? {...m, rezultatPlan: new datebaza.PlanAI({...m.rezultatPlan, anulat: true})} : m))}/>}
+                {vizualizare === 'instrumente' && <InstrumenteAsistentAI onDeschidePontaj={onDeschidePontaj} date={date} blocat={blocat} onOcupat={setOcupat} onIncarca={incarcaPlan} onAnulat={marcheazaAnularea}/>}
             </div>
 
             <div className="zona-plan-ai" hidden={vizualizare !== 'plan'}>
@@ -439,9 +463,14 @@ export function AsistentAI({
                             {t(m.rol === 'user' ? 'ai.tu' : 'ai.expeditor_asistent')}
                         </div>
                         <div className="continut-mesaj">{m.text}</div>
+                        {m.reluabil && <button type="button" className="buton secundar mic" disabled={blocat} onClick={() => {
+                            if (m.perioadaCerere) seteazaPerioada(m.perioadaCerere);
+                            setTextIntrare(m.text);
+                            intrareAI.current?.focus();
+                        }}>{t('ai.editeaza_retrimite')}</button>}
                         {m.articoleAjutor?.map(id => <button type="button" key={id} className="legatura" onClick={() => onAjutor?.(id, m.versiuneAjutor)}>{t('ajutor.citire', {id})}</button>)}
                         {m.intentie && <div className="referinta-plan-ai">
-                            <span>{m.rezultatPlan ? t('ai.plan_aplicate', {numar: m.rezultatPlan.aplicate}) : t('ai.plan_titlu')}</span>
+                            <span>{m.rezultatPlan?.anulat ? t('ai.plan_ciclu_anulat') : m.rezultatPlan ? t('ai.plan_aplicate', {numar: m.rezultatPlan.aplicate}) : t('ai.plan_titlu')}</span>
                             <button type="button" className="buton secundar mic" disabled={blocat} onClick={() => {setPlanSelectat(m.id); setVizualizare('plan');}}>{t('ai.deschide_plan')}</button>
                         </div>}
 
@@ -450,6 +479,8 @@ export function AsistentAI({
                             <div className="lista-propuneri-ai">
                                 {m.propuneri.map(p => {
                                     const esteAplicata = m.propuneriAplicata?.[p.id];
+                                    const rezultatStergere = m.rezultateStergere?.[p.id];
+                                    const planStergere = stergere?.mesaj === m.id && stergere.propunere === p.id ? stergere.plan : undefined;
                                     return (
                                         <div key={p.id} className={`card-propunere ${esteAplicata ? 'aplicata' : ''}`}>
                                             <div className="antet-propunere">
@@ -497,10 +528,11 @@ export function AsistentAI({
                                                     </span>
                                                 )}
                                             </div>
+                                            {eroareStergere?.mesaj === m.id && eroareStergere.propunere === p.id && <p className="mesaj eroare" role="alert">{eroareStergere.text}</p>}
                                             <div className="actiuni-propunere">
                                                 {esteAplicata ? (
                                                     <div className="grup-actiune-aplicata">
-                                                        <span className="eticheta-aplicat">✓ {t('ai.actiune_aplicata')}</span>
+                                                        <span className="eticheta-aplicat">{rezultatStergere?.anulat ? t('ai.plan_ciclu_anulat') : t('ai.actiune_aplicata')}</span>
                                                         {onDeschidePontaj && (
                                                             <button
                                                                 type="button"
@@ -523,6 +555,22 @@ export function AsistentAI({
                                                             </button>
                                                         )}
                                                     </div>
+                                                ) : planStergere ? (
+                                                    <section aria-label={t('ai.stergere_previzualizare')}>
+                                                        <p role="status">{t('ai.stergere_rezumat', {numar: planStergere.inlocuiri, blocate: planStergere.blocate})}</p>
+                                                        <div className="tabel-plan-ai tabel-stergere-ai" tabIndex={0} role="region" aria-label={t('ai.stergere_previzualizare')}><table>
+                                                            <caption>{t('ai.stergere_previzualizare')}</caption>
+                                                            <thead><tr>{['persoane', 'data', 'inainte', 'stare'].map(cod => <th scope="col" key={cod}>{t(`ai.plan_${cod}`)}</th>)}</tr></thead>
+                                                            <tbody>{planStergere.randuri.map(r => <tr key={`${r.angajat_id}/${r.data}`}>
+                                                                <td>{r.nume} ({r.marca})</td><td>{dataAfisata(r.data)}</td><td>{r.inainte || '—'}</td>
+                                                                <td>{t(r.stare === 'inlocuire' ? 'ai.stergere_va_fi_stearsa' : `ai.plan_stare_${r.stare}`)}{r.motiv && ` · ${t(`ai.plan_motiv_${r.motiv}`)}`}</td>
+                                                            </tr>)}</tbody>
+                                                        </table></div>
+                                                        <div className="actiuni-plan-ai">
+                                                            <button type="button" className="buton secundar mic" disabled={blocat} onClick={() => setStergere(undefined)}>{t('ui.inchide')}</button>
+                                                            <button type="button" className="buton primar mic" disabled={blocat || !planStergere.inlocuiri} onClick={() => void confirmaStergere(m.id, p, planStergere.token)}>{t('ai.stergere_confirma', {numar: planStergere.inlocuiri})}</button>
+                                                        </div>
+                                                    </section>
                                                 ) : p.tip === 'deschide_concediu' ? (
                                                     <button
                                                         type="button"
@@ -544,7 +592,7 @@ export function AsistentAI({
                                                         disabled={blocat}
                                                         onClick={() => p.tip.startsWith('sterge_') ? void confirmaStergere(m.id, p) : revedePropunere(p)}
                                                     >
-                                                        {t(p.tip.startsWith('sterge_') ? 'ai.confirma_actiune' : 'ai.plan_revede')}
+                                                        {t(p.tip.startsWith('sterge_') ? 'ai.stergere_previzualizare' : 'ai.plan_revede')}
                                                     </button>
                                                 )}
                                             </div>
@@ -558,8 +606,8 @@ export function AsistentAI({
                 {lucreaza && (
                     <div className="bula-mesaj assistant scriere">
                         <span className="puncte-asteptare">● ● ●</span>
-                        <span className="text-discret">{t('ai.sarcina_in_lucru')}</span>
-                        <button type="button" className="buton secundar mic" onClick={() => void opresteSarcina()}>⏹ {t('ai.opreste_sarcina')}</button>
+                        <span className="text-discret" role="status">{t(sesiune.oprireCeruta ? 'ai.sarcina_se_opreste' : sesiune.sarcina === PORNIRE ? 'ai.sarcina_se_pregateste' : 'ai.sarcina_in_lucru')}</span>
+                        <button type="button" className="buton secundar mic" disabled={sesiune.oprireCeruta || sesiune.sarcina === PORNIRE} onClick={() => void opresteSarcina()}>⏹ {t('ai.opreste_sarcina')}</button>
                     </div>
                 )}
             </div>
@@ -589,6 +637,7 @@ export function AsistentAI({
                 }}
             >
                 <input
+                    ref={intrareAI}
                     type="text"
                     value={textIntrare}
 					maxLength={4000}

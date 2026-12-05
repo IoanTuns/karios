@@ -19,6 +19,9 @@ export interface MesajUI {
     text: string;
     propuneri?: ai.PropunereActiune[];
     propuneriAplicata?: Record<string, boolean>;
+    rezultateStergere?: Record<string, datebaza.PlanAI>;
+    perioadaCerere?: {an: number; luna: number};
+    reluabil?: boolean;
     // reaplicari: propunerile identice cu una deja aplicată mai sus (F14-T19).
     reaplicari?: Record<string, boolean>;
 }
@@ -35,6 +38,7 @@ interface RezultatSarcinaAI {
 export interface SesiuneAI {
     conversatie: MesajUI[];
     sarcina: string; // id-ul sarcinii în curs; '' dacă nu rulează nimic
+    oprireCeruta?: boolean;
     eroare: string;
     necitit: boolean; // a venit un răspuns cât timp ecranul asistentului era închis
     perioada: {an: number; luna: number}; // luna la care se referă cererile (F14-T10)
@@ -65,7 +69,12 @@ let vizibil = 0;
 const abonati = new Set<() => void>();
 // Un răspuns calculat direct din cod poate sosi înainte ca PornesteSarcinaAI să întoarcă id-ul.
 const sositeDevreme = new Map<string, RezultatSarcinaAI>();
-const PORNIRE = 'pornire';
+export const PORNIRE = 'pornire';
+let mesajSarcina = '';
+
+function conversatieCuReluare(): MesajUI[] {
+    return stare.conversatie.map(m => m.id === mesajSarcina ? {...m, reluabil: true} : m);
+}
 
 function seteaza(schimbare: Partial<SesiuneAI>) {
     stare = {...stare, ...schimbare};
@@ -95,11 +104,13 @@ function laTerminare(rez: RezultatSarcinaAI) {
         if (stare.sarcina === PORNIRE) sositeDevreme.set(rez.id, rez);
         return;
     }
-    const schimbare: Partial<SesiuneAI> = {sarcina: '', eroare: ''};
+    const schimbare: Partial<SesiuneAI> = {sarcina: '', oprireCeruta: false, eroare: ''};
     if (rez.oprita) {
         schimbare.eroare = i18next.t('ai.sarcina_oprita');
+        schimbare.conversatie = conversatieCuReluare();
     } else if (rez.eroare) {
         schimbare.eroare = textEroare(rez.eroare);
+        schimbare.conversatie = conversatieCuReluare();
     } else if (rez.raspuns) {
         const {noi, omise, reaplicari} = faraRepetari(rez.raspuns.propuneri);
         let text = rez.raspuns.mesaj || (noi.length ? i18next.t('ai.propuneri_titlu') : '');
@@ -120,6 +131,7 @@ function laTerminare(rez: RezultatSarcinaAI) {
         schimbare.necitit = true;
         notifica(i18next.t(rez.eroare ? 'ai.sarcina_eroare' : 'ai.sarcina_terminata'), rez.eroare ? 'eroare' : 'info');
     }
+    mesajSarcina = '';
     seteaza(schimbare);
 }
 
@@ -164,13 +176,15 @@ export function reseteazaConversatie() {
     seteaza({conversatie: [mesajBunVenit()], eroare: ''});
 }
 
-export async function pornesteSarcina(cerere: main.CerereInterogareAI): Promise<void> {
+export async function pornesteSarcina(cerere: main.CerereInterogareAI, mesajId: string): Promise<void> {
     if (stare.sarcina) return;
+    mesajSarcina = mesajId;
     seteaza({eroare: '', sarcina: PORNIRE});
     try {
         const r = await PornesteSarcinaAI(cerere);
         if (r.eroare) {
-            seteaza({eroare: textEroare(r.eroare), sarcina: ''});
+            seteaza({eroare: textEroare(r.eroare), sarcina: '', conversatie: conversatieCuReluare()});
+            mesajSarcina = '';
             return;
         }
         seteaza({sarcina: r.id});
@@ -178,14 +192,17 @@ export async function pornesteSarcina(cerere: main.CerereInterogareAI): Promise<
         sositeDevreme.clear();
         if (sosit) laTerminare(sosit);
     } catch {
-        seteaza({eroare: i18next.t('date.eroare'), sarcina: ''});
+        seteaza({eroare: i18next.t('date.eroare'), sarcina: '', conversatie: conversatieCuReluare()});
+        mesajSarcina = '';
     }
 }
 
 export async function opresteSarcina(): Promise<void> {
+    const id = stare.sarcina;
+    if (!id || id === PORNIRE || stare.oprireCeruta) return;
+    seteaza({oprireCeruta: true});
     try {
-        await OpresteSarcinaAI();
-    } catch {
-        // dacă oprirea eșuează, evenimentul de terminare vine oricum
-    }
+        if (await OpresteSarcinaAI()) return;
+    } catch { /* Eroarea opririi se afișează dacă sarcina încă rulează. */ }
+    if (stare.sarcina === id) seteaza({oprireCeruta: false, eroare: i18next.t('ai.sarcina_oprire_eroare')});
 }

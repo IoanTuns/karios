@@ -8,6 +8,8 @@ Utilizatorul poate da comenzi în limbaj natural („pune-l pe Ion de noapte joi
 
 ## Taskuri
 
+F14-T38 · Implementarea I159–I162 · Responsabil: Codex · Stare: în lucru.
+
 F14-T37 · Review al interacțiunii cu Asistentul AI din 1.0.28 · Responsabil: Codex · Stare: gata.
 
 Verificare statică a conversației, planului, ștergerii și anulării. `go test ./internal/ai` și `npm test --prefix frontend -- src/planAsistent.test.ts` au trecut. Pas următor propus: I159–I162, începând cu previzualizarea ștergerii și afișarea stării anulate în conversație. Proba cu modelul local real și WebView2 rămâne de făcut.

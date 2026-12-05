@@ -62,6 +62,7 @@ export namespace ai {
 	    }
 	}
 	export class IntentiePlan {
+	    zile_stergere?: string[];
 	    an_de_confirmat: boolean;
 	    selectie: SelectiePlan;
 	    de_la: string;
@@ -78,6 +79,7 @@ export namespace ai {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.zile_stergere = source["zile_stergere"];
 	        this.an_de_confirmat = source["an_de_confirmat"];
 	        this.selectie = this.convertValues(source["selectie"], SelectiePlan);
 	        this.de_la = source["de_la"];
@@ -2526,6 +2528,7 @@ export namespace fonturi {
 export namespace main {
 
 	export class CerereAplicaPropunereAI {
+	    token?: string;
 	    an: number;
 	    luna: number;
 	    propunere: ai.PropunereActiune;
@@ -2539,6 +2542,7 @@ export namespace main {
 	        this.an = source["an"];
 	        this.luna = source["luna"];
 	        this.propunere = this.convertValues(source["propunere"], ai.PropunereActiune);
+	        this.token = source["token"];
 	    }
 
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -2861,6 +2865,7 @@ export namespace main {
 		}
 	}
 	export class RaspunsAplicaPropunereAI {
+	    plan?: datebaza.PlanAI;
 	    succes: boolean;
 	    eroare?: MesajEroare;
 
@@ -2870,6 +2875,7 @@ export namespace main {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.plan = this.convertValues(source["plan"], datebaza.PlanAI);
 	        this.succes = source["succes"];
 	        this.eroare = this.convertValues(source["eroare"], MesajEroare);
 	    }

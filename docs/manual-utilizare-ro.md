@@ -307,6 +307,10 @@ Exemplu fictiv de planificare:
 
 **Salvat**, **Păstrat**, **Neaplicat** și **Deja identic** descriu rezultate diferite. Cererea „toți angajații” nu garantează modificarea tuturor celulelor: pot exista absențe, programe nepermise, celule păstrate sau luni închise. Verifică explicațiile de selecție și motivele pe zile.
 
+Pentru ștergere, apasă **Verifică ștergerea turelor** în conversație. Tabelul arată valorile din schița de pontaj, zilele vizate și celulele blocate. **Golește celule** aplică propunerea verificată. Dacă datele s-au schimbat, generează din nou previzualizarea. Poți verifica anularea din **Instrumente**, iar cardul operației afișează starea **Anulat** după confirmare.
+
+Dacă o comandă eșuează sau o oprești, **Editează și retrimite** readuce textul și luna de lucru ale cererii. Verifică perioada înainte să trimiți din nou.
+
 ### Solicită un concediu
 
 Exemplu fictiv:

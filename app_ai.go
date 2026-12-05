@@ -36,14 +36,16 @@ type RaspunsInterogareAI struct {
 }
 
 type CerereAplicaPropunereAI struct {
+	Token     string              `json:"token,omitempty"`
 	An        int                 `json:"an"`
 	Luna      int                 `json:"luna"`
 	Propunere ai.PropunereActiune `json:"propunere"`
 }
 
 type RaspunsAplicaPropunereAI struct {
-	Succes bool         `json:"succes"`
-	Eroare *MesajEroare `json:"eroare,omitempty"`
+	Plan   *datebaza.PlanAI `json:"plan,omitempty"`
+	Succes bool             `json:"succes"`
+	Eroare *MesajEroare     `json:"eroare,omitempty"`
 }
 
 func (a *App) folderAI() string {
@@ -390,9 +392,7 @@ func (a *App) AplicaPropunereAI(cerere CerereAplicaPropunereAI) RaspunsAplicaPro
 	p := cerere.Propunere
 	marca, _ := p.Parametri["marca"].(string)
 	codSchimb, _ := p.Parametri["cod_schimb"].(string)
-	if p.Tip == "sterge_tura" || p.Tip == "sterge_interval" {
-		codSchimb = ""
-	}
+	sterge := p.Tip == "sterge_tura" || p.Tip == "sterge_interval" || p.Tip == "sterge_zile"
 
 	date, err := datebaza.Nou(a.db).Citeste(a.contextLucru())
 	if err != nil {
@@ -424,6 +424,9 @@ func (a *App) AplicaPropunereAI(cerere CerereAplicaPropunereAI) RaspunsAplicaPro
 			return RaspunsAplicaPropunereAI{
 				Eroare: &MesajEroare{Cod: "ai.interval_invalid"},
 			}
+		}
+		if sterge && t2.Sub(t1) > 366*24*time.Hour {
+			return RaspunsAplicaPropunereAI{Eroare: &MesajEroare{Cod: "ai.interval_invalid"}}
 		}
 
 		calendar, err := a.calendarZileAI()
@@ -459,6 +462,27 @@ func (a *App) AplicaPropunereAI(cerere CerereAplicaPropunereAI) RaspunsAplicaPro
 		return RaspunsAplicaPropunereAI{
 			Eroare: &MesajEroare{Cod: "ai.fara_zile"},
 		}
+	}
+	if sterge {
+		marcaExacta := ""
+		for _, angajat := range date.Angajati {
+			if angajat.ID == angajatID {
+				marcaExacta = angajat.Marca
+				break
+			}
+		}
+		sort.Strings(zile)
+		intentie := ai.IntentiePlan{
+			Selectie: ai.SelectiePlan{Tip: "persoane", Marci: []string{marcaExacta}},
+			DeLa:     zile[0], PanaLa: zile[len(zile)-1], ZileStergere: zile,
+			FiltruZile: "toate", ModExistente: "inlocuieste", MesajOriginal: p.Descriere,
+		}
+		if cerere.Token == "" {
+			r := a.PrevizualizeazaPlanAI(intentie)
+			return RaspunsAplicaPropunereAI{Plan: r.Plan, Eroare: r.Eroare}
+		}
+		r := a.ConfirmaPlanAI(intentie, cerere.Token)
+		return RaspunsAplicaPropunereAI{Succes: r.Plan != nil, Plan: r.Plan, Eroare: r.Eroare}
 	}
 
 	// Luna se ia din datele propunerii, nu din ecran (F14-T10); un interval peste
