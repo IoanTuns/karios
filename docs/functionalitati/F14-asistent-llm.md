@@ -8,7 +8,9 @@ Utilizatorul poate da comenzi în limbaj natural („pune-l pe Ion de noapte joi
 
 ## Taskuri
 
-F14-T38 · Implementarea I159–I162 · Responsabil: Codex · Stare: în lucru.
+F14-T38 · Implementarea I159–I162 · Responsabil: Codex · Stare: gata.
+
+Pontix 1.0.29 din `a5469fc`. Suitele Go și frontend și pachetul Windows cu manualele sunt verificate. Pas următor: probă operator cu modelul local în WebView2.
 
 F14-T37 · Review al interacțiunii cu Asistentul AI din 1.0.28 · Responsabil: Codex · Stare: gata.
 
