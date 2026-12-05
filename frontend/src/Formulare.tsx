@@ -12,6 +12,7 @@ import {CitesteUltimeleLiniiJurnal, CreeazaBackup, DeschideFolderJurnale, Detali
 import {datebaza, main} from '../wailsjs/go/models';
 import {SetariLimba} from './SetariLimba';
 import {SetariExportSalarizare} from './ExportSalarizare';
+import {semnaleazaModificari} from './modificariNesalvate';
 
 export function durata(minute: number, t: TFunction): string {
     return t(minute % 60 ? 'ui.ore_minute' : 'ui.ore', {ore: Math.floor(minute / 60), minute: minute % 60});
@@ -180,7 +181,8 @@ export function DialogDemo({ocupat, eroare, inchide, confirma}: {ocupat: boolean
     </Dialog>;
 }
 
-export function Setari({date, onDate, ocupat, salveazaNorma, adaugaSectie, adaugaDepartament}: {onDate:(date:datebaza.Date)=>void;date: datebaza.Date; ocupat: boolean;
+export function Setari({date, onDate, ocupat, verificareConfigurare, salveazaNorma, adaugaSectie, adaugaDepartament}: {onDate:(date:datebaza.Date)=>void;date: datebaza.Date; ocupat: boolean;
+    verificareConfigurare?: ReactNode;
     salveazaNorma: (minute: number) => Promise<boolean>; adaugaSectie: (denumire: string) => Promise<boolean>;
     adaugaDepartament: (sectieID: string, denumire: string) => Promise<boolean>;
 }) {
@@ -197,17 +199,26 @@ export function Setari({date, onDate, ocupat, salveazaNorma, adaugaSectie, adaug
     const [eroareBackup, setEroareBackup] = useState('');
     const [dialogDezvoltare, setDialogDezvoltare] = useState(false);
     const [versiuneCurenta, setVersiuneCurenta] = useState('');
-    // R6 (analiza UX 0.92.59): General pe file, ca pagina sa nu mai aiba ~4 ecrane. Sectiunile
-    // raman in pagina (hidden), iar fila aleasa se retine local.
+    // R6 / F16-T67: General pe file; sub-filele cu apeluri RPC (backup/limba/export) se monteaza la prima deschidere.
     const file = ['structura', 'nomenclatoare', 'backup', 'limba', 'export', 'despre'] as const;
-    const [fila, setFilaStare] = useState<typeof file[number]>(() => { try { const v = localStorage.getItem('pontix-setari-fila'); return (file as readonly string[]).includes(v || '') ? v as typeof file[number] : 'structura'; } catch { return 'structura'; } });
-    const setFila = (f: typeof file[number]) => { setFilaStare(f); try { localStorage.setItem('pontix-setari-fila', f); } catch { /* doar in sesiune */ } };
+    type FilaSetari = typeof file[number];
+    const [fila, setFilaStare] = useState<FilaSetari>(() => { try { const v = localStorage.getItem('pontix-setari-fila'); return (file as readonly string[]).includes(v || '') ? v as FilaSetari : 'structura'; } catch { return 'structura'; } });
+    const [fileVizitate, setFileVizitate] = useState<Record<string, boolean>>(() => ({[fila]: true}));
+    const setFila = (f: FilaSetari) => {
+        setFilaStare(f);
+        setFileVizitate(v => v[f] ? v : {...v, [f]: true});
+        try { localStorage.setItem('pontix-setari-fila', f); } catch { /* doar in sesiune */ }
+    };
+    const normaModificata = ore !== String(date.norma_intreaga_minute / 60);
+    useEffect(() => semnaleazaModificari('setari_norma', normaModificata), [normaModificata]);
     useEffect(() => { setOre(String(date.norma_intreaga_minute / 60)); }, [date.norma_intreaga_minute]);
+    useEffect(() => { if (!sectieDepartament && date.sectii.length) setSectieDepartament(date.sectii[0].id); }, [date.sectii, sectieDepartament]);
     useEffect(() => {
+        if (!fileVizitate.despre) return;
         let activ = true;
         Informatii().then(info => { if (activ) setVersiuneCurenta(info.versiune); }).catch(() => {});
         return () => { activ = false; };
-    }, []);
+    }, [fileVizitate.despre]);
 
     async function trimiteNorma(e: FormEvent) {
         e.preventDefault();
@@ -233,10 +244,11 @@ export function Setari({date, onDate, ocupat, salveazaNorma, adaugaSectie, adaug
     }
 
     return <div className="setari">
-        <div className="file-setari-generale taburi-sectiuni" role="group" aria-label={t('ui.setari')}>
+        <div className="file-setari-generale taburi-sectiuni" role="group" aria-label={t('setari.sectiuni_general')}>
             {file.map(f => <button key={f} type="button" className={`buton-tab ${fila === f ? 'activ' : ''}`} aria-pressed={fila === f} onClick={() => setFila(f)}>{t(`setari.fila_${f}`)}</button>)}
         </div>
         <div className="sectiune-setari" hidden={fila !== 'structura'}>
+        {verificareConfigurare}
         <section className="panou card-setari"><h2>{t('ui.norma_titlu')}</h2><p>{t('ui.norma_descriere')}</p>
             <form onSubmit={trimiteNorma}>
                 <label>{t('ui.ore_pe_zi')}<input type="number" min="0" max="24" step="any" required value={ore} disabled={ocupat} onChange={e => setOre(e.target.value)}/></label>
@@ -268,14 +280,14 @@ export function Setari({date, onDate, ocupat, salveazaNorma, adaugaSectie, adaug
             {eroareBackup && <p className="mesaj eroare" role="alert">{eroareBackup}</p>}
             {mesajBackup && <p className="mesaj succes" role="status">{mesajBackup}</p>}
             <button type="button" className="buton secundar" disabled={ocupat || ocupatBackup} onClick={creeazaBackup}>{t(ocupatBackup ? 'ui.salvare' : 'ui.creeaza_backup')}</button>
-            {esteAdministrator && <RestaurareBackup reimprospatare={backupuriCreate} ocupat={ocupat || ocupatBackup}/>}
+            {esteAdministrator && fileVizitate.backup && <RestaurareBackup reimprospatare={backupuriCreate} ocupat={ocupat || ocupatBackup}/>}
         </section>
         </div>
         <div className="sectiune-setari" hidden={fila !== 'nomenclatoare'}>
         <EditorNomenclator tip="grupuri" lista={date.grupuri_profesionale??[]} onDate={onDate} date={date}/><EditorNomenclator tip="functii" lista={date.functii??[]} onDate={onDate} date={date}/><EditorNomenclator tip="prefixe" lista={date.prefixe??[]} onDate={onDate} date={date}/><EditorNomenclator tip="contracte" lista={date.tipuri_contract??[]} onDate={onDate} date={date}/>
         </div>
-        <div className="sectiune-setari" hidden={fila !== 'limba'}><SetariLimba/></div>
-        <div className="sectiune-setari" hidden={fila !== 'export'}><SetariExportSalarizare/></div>
+        <div className="sectiune-setari" hidden={fila !== 'limba'}>{fileVizitate.limba && <SetariLimba/>}</div>
+        <div className="sectiune-setari" hidden={fila !== 'export'}>{fileVizitate.export && <SetariExportSalarizare/>}</div>
         <div className="sectiune-setari" hidden={fila !== 'despre'}>
         <section className="panou card-setari card-despre">
             <h2>{t('ui.despre_titlu')}</h2>

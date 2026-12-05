@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {ExportaSalarizare, ListaModeleExportSalarizare, SalveazaModelExportSalarizare} from '../wailsjs/go/main/App';
 import {exportsalarizare, main} from '../wailsjs/go/models';
 import {Dialog} from './Formulare';
+import {semnaleazaModificari} from './modificariNesalvate';
 import {notifica} from './Toast';
 
 // F10-T03 (D108): exportul pentru salarizare dupa un model (CSV sau Excel) si editorul modelelor.
@@ -77,8 +78,11 @@ export function SetariExportSalarizare() {
     const [surse, setSurse] = useState<string[]>([]);
     const [ales, setAles] = useState('');
     const [model, setModel] = useState<exportsalarizare.Model | null>(null);
+    const [original, setOriginal] = useState('');
     const [eroare, setEroare] = useState('');
     const [ocupat, setOcupat] = useState(false);
+    const modificat = Boolean(model && JSON.stringify(model) !== original);
+    useEffect(() => semnaleazaModificari('export_salarizare', modificat), [modificat]);
 
     function aplica(r: main.RaspunsModeleExport, id?: string) {
         setModele(r.modele ?? []);
@@ -86,7 +90,9 @@ export function SetariExportSalarizare() {
         const tinta = id ?? ales ?? r.modele?.[0]?.id ?? '';
         const gasit = (r.modele ?? []).find(m => m.id === tinta) ?? r.modele?.[0];
         setAles(gasit?.id ?? '');
-        setModel(gasit ? new exportsalarizare.Model(structuredClone(gasit)) : null);
+        const copie = gasit ? new exportsalarizare.Model(structuredClone(gasit)) : null;
+        setModel(copie);
+        setOriginal(copie ? JSON.stringify(copie) : '');
         if (r.eroare) setEroare(t(r.eroare.cod, r.eroare.param ?? {}));
     }
     useEffect(() => { ListaModeleExportSalarizare().then(r => aplica(r)).catch(() => setEroare(t('date.eroare'))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -129,15 +135,15 @@ export function SetariExportSalarizare() {
             {model.format === 'CSV' && <label className="bifa"><input type="checkbox" checked={model.bom} onChange={e => schimba({bom: e.target.checked})}/>{t('export_salarizare.bom')}</label>}
             <label className="bifa"><input type="checkbox" checked={model.activ} onChange={e => schimba({activ: e.target.checked})}/>{t('export_salarizare.activ')}</label>
         </fieldset>}
-        {model && <table className="tabel-coloane-export"><thead><tr><th>#</th><th>{t('export_salarizare.sursa')}</th><th>{t('export_salarizare.titlu_coloana')}</th><th>{t('export_salarizare.valoare_fixa')}</th><th>{t('ui.actiuni')}</th></tr></thead>
+        {model && <div className="tabel-derulant"><table className="tabel-coloane-export"><thead><tr><th>#</th><th>{t('export_salarizare.sursa')}</th><th>{t('export_salarizare.titlu_coloana')}</th><th>{t('export_salarizare.valoare_fixa')}</th><th>{t('ui.actiuni')}</th></tr></thead>
             <tbody>{model.coloane.map((c, i) => <tr key={i}>
                 <td>{i + 1}</td>
                 <td><select name={`sursa_export_${i}`} aria-label={t('export_salarizare.sursa')} disabled={ocupat} value={c.sursa} onChange={e => schimbaColoana(i, {sursa: e.target.value})}>{surse.map(s => <option key={s} value={s}>{numeSursa(s)}</option>)}</select></td>
                 <td><input name={`titlu_export_${i}`} aria-label={t('export_salarizare.titlu_coloana')} disabled={ocupat} value={c.titlu} maxLength={100} onChange={e => schimbaColoana(i, {titlu: e.target.value})}/></td>
                 <td>{c.sursa === 'CONSTANTA' ? <input name={`valoare_export_${i}`} aria-label={t('export_salarizare.valoare_fixa')} disabled={ocupat} value={c.valoare ?? ''} maxLength={100} onChange={e => schimbaColoana(i, {valoare: e.target.value})}/> : '—'}</td>
-                <td><button type="button" className="legatura" disabled={ocupat || i === 0} onClick={() => muta(i, -1)}>↑</button> <button type="button" className="legatura" disabled={ocupat || i === model.coloane.length - 1} onClick={() => muta(i, 1)}>↓</button> <button type="button" className="legatura" disabled={ocupat || model.coloane.length === 1} onClick={() => schimba({coloane: model.coloane.filter((_, j) => j !== i)})}>{t('ui.sterge')}</button></td>
+                <td><button type="button" className="legatura" aria-label={t('export_salarizare.muta_sus')} title={t('export_salarizare.muta_sus')} disabled={ocupat || i === 0} onClick={() => muta(i, -1)}>↑</button> <button type="button" className="legatura" aria-label={t('export_salarizare.muta_jos')} title={t('export_salarizare.muta_jos')} disabled={ocupat || i === model.coloane.length - 1} onClick={() => muta(i, 1)}>↓</button> <button type="button" className="legatura" disabled={ocupat || model.coloane.length === 1} onClick={() => schimba({coloane: model.coloane.filter((_, j) => j !== i)})}>{t('ui.sterge')}</button></td>
             </tr>)}</tbody>
-        </table>}
+        </table></div>}
         {model && <div className="unelte-calendar">
             <button type="button" className="buton secundar" disabled={ocupat} onClick={() => schimba({coloane: [...model.coloane, new exportsalarizare.Coloana({sursa: 'total:OL', titlu: ''})]})}>{t('export_salarizare.adauga_coloana')}</button>
             <button type="button" className="buton primar" disabled={ocupat} onClick={() => void salveaza()}>{t('ui.salveaza')}</button>

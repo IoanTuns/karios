@@ -2528,5 +2528,8 @@
   "rapoarte.timp_date": "Pregătirea datelor: {{ms}} ms",
   "rapoarte.timp_sql": "Interogări SQL ale modelului: {{ms}} ms",
   "rapoarte.timp_pdf": "Generarea și validarea PDF: {{ms}} ms",
-  "sarbatori.vezi_date_import": "Vezi datele de adăugat ({{numar}})"
+  "sarbatori.vezi_date_import": "Vezi datele de adăugat ({{numar}})",
+  "setari.sectiuni_general": "Secțiuni generale",
+  "export_salarizare.muta_sus": "Mută coloana mai sus",
+  "export_salarizare.muta_jos": "Mută coloana mai jos"
 }

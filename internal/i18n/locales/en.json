@@ -2528,5 +2528,8 @@
   "rapoarte.timp_date": "Data preparation: {{ms}} ms",
   "rapoarte.timp_sql": "Model SQL queries: {{ms}} ms",
   "rapoarte.timp_pdf": "PDF generation and validation: {{ms}} ms",
-  "sarbatori.vezi_date_import": "View dates to add ({{numar}})"
+  "sarbatori.vezi_date_import": "View dates to add ({{numar}})",
+  "setari.sectiuni_general": "General sections",
+  "export_salarizare.muta_sus": "Move column up",
+  "export_salarizare.muta_jos": "Move column down"
 }

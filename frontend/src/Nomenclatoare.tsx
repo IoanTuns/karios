@@ -1,15 +1,17 @@
 import {ButonStergereAdmin} from './ButonStergereAdmin';
 import {FiltruStare,corespundeStare,type StareLista} from './FiltruStare';
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {DateInitiale,SalveazaElementNomenclator} from '../wailsjs/go/main/App';
 import {datebaza} from '../wailsjs/go/models';
+import {semnaleazaModificari} from './modificariNesalvate';
 
 export function EditorNomenclator({tip,lista,onDate,date}:{tip:'categorii'|'functii'|'prefixe'|'grupuri'|'contracte'|'tipuri_program'|'regimuri_program';lista:datebaza.ElementNomenclator[];onDate:(date:datebaza.Date)=>void;date?:datebaza.Date}) {
  const {t,i18n}=useTranslation();
  const [stareLista,setStareLista]=useState<StareLista>('ACTIVE');
  const [editare,setEditare]=useState<datebaza.ElementNomenclator|null>(null);
  const [ocupat,setOcupat]=useState(false),[eroare,setEroare]=useState('');
+ useEffect(()=>semnaleazaModificari(`nomenclator_${tip}`,Boolean(editare)),[tip,editare]);
  const nume=(e:datebaza.ElementNomenclator)=>e.denumire[i18n.language]||e.denumire.ro||e.denumire.en||'';
  return <section className="panou card-setari nomenclator" data-nomenclator={tip}>
  <h2>{t('nomenclator.'+tip)}</h2>

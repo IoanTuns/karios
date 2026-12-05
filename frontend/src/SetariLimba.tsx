@@ -95,12 +95,12 @@ function TraduceriFolder({limbi, nume, schimbat}: {limbi: string[]; nume: (l: st
             <button type="button" className="buton primar" disabled={ocupat || !deImportat} onClick={() => { if (window.confirm(t('traduceri.confirma_import'))) void ruleaza(ImportaFolderTraduceri, async () => { setRezumate(undefined); await reincarcaTraduceri(); schimbat(); notifica(t('traduceri.importate')); }); }}>{t('traduceri.importa')}</button>
         </div>
         {rezumate && (rezumate.length && deImportat ? null : <p role="status">{t('traduceri.nimic_de_importat')}</p>)}
-        {rezumate && rezumate.length > 0 && <table className="tabel-traduceri"><thead><tr>
+        {rezumate && rezumate.length > 0 && <div className="tabel-derulant"><table className="tabel-traduceri"><thead><tr>
             {['col_limba', 'col_noi', 'col_modificate', 'col_revenite', 'col_neschimbate', 'col_probleme'].map(c => <th key={c}>{t(`traduceri.${c}`)}</th>)}
         </tr></thead><tbody>{rezumate.map(r => <tr key={r.limba}>
             <td>{nume(r.limba)}</td><td>{r.noi}</td><td>{r.modificate}</td><td>{r.revenite}</td><td>{r.neschimbate}</td>
             <td>{r.probleme?.length ? <details><summary>{r.probleme.length}</summary><ul className="lista-chei">{r.probleme.map(p => <li key={p.cheie}><code>{p.cheie}</code> — {t(`traduceri.motiv_${p.motiv}`)}</li>)}</ul></details> : 0}</td>
-        </tr>)}</tbody></table>}
+        </tr>)}</tbody></table></div>}
         {corecturi.length ? <ul className="lista-corecturi">{corecturi.map(([l, n]) => <li key={l}>
             {t('traduceri.corecturi', {limba: nume(l), numar: String(n)})}{' '}
             <button type="button" className="legatura" disabled={ocupat} onClick={() => { if (window.confirm(t('traduceri.confirma_stergere', {limba: nume(l)}))) void ruleaza(() => StergeTraduceriLimba(l), async () => { await reincarcaTraduceri(); schimbat(); notifica(t('traduceri.sterse')); }); }}>{t('traduceri.sterge')}</button>

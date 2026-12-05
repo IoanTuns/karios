@@ -239,7 +239,14 @@ tr:nth-child(3n) .avatar { background: #f3ede4; color: #8a7251; }
 .pontaj-lunar .nota-calendar { margin-bottom: 12px; padding-block: 9px; font-size: 11px; }
 .pontaj-lunar .indiciu-grila { margin-block: 7px; }
 .pontaj-lunar .mesaj.succes { position: fixed; right: 24px; bottom: 16px; z-index: 5; max-width: min(420px, calc(70vw / var(--zoom-interfata, 1))); margin: 0; box-shadow: 0 4px 20px #163f2514; }
-.card-departamente, .card-backup { grid-column: 1 / -1; }
+.card-departamente, .card-backup, .setari-limba, .setari-export-salarizare, .card-despre { grid-column: 1 / -1; }
+.setari-export-salarizare .tabel-derulant, .setari-limba .tabel-derulant { margin: 14px 0; max-width: 100%; overflow-x: auto; }
+.tabel-coloane-export { width: 100%; border-collapse: collapse; }
+.tabel-coloane-export td input, .tabel-coloane-export td select { margin-bottom: 0; min-width: 120px; }
+.tabel-traduceri { width: 100%; border-collapse: collapse; }
+@media (max-width: 960px) {
+    .setari, .organizare-departamente { grid-template-columns: 1fr; }
+}
 .organizare-departamente { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
 .organizare-departamente form { margin-top: 0; }
 .organizare-departamente select { margin-bottom: 15px; }
@@ -350,11 +357,6 @@ tr:nth-child(3n) .avatar { background: #f3ede4; color: #8a7251; }
 .navigare.navigare-setari { color: #3b5374; border-top: 1px solid var(--linie); margin-top: 4px; padding-top: 15px; border-radius: 0 0 7px 7px; }
 .navigare.navigare-setari:hover { background: #f2f6fb; color: #2b4c7e; border-radius: 7px; }
 .navigare.navigare-setari.selectat { color: #2b4c7e; background: #eef3f9; border-radius: 7px; font-weight: 600; }
-.submeniu-setari { display: grid; gap: 3px; margin: 4px 0 4px 15px; padding-left: 10px; border-left: 2px solid #c5d4e8; }
-.subnavigare { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; color: var(--subnav-text); border: 0; border-radius: 6px; background: transparent; text-align: left; font-size: 12px; font-weight: 500; }
-.subnavigare svg { width: 15px; height: 15px; flex-shrink: 0; }
-.subnavigare:hover:not(:disabled) { background: var(--subnav-selectat-fond); color: var(--subnav-selectat-text); }
-.subnavigare.selectat { color: var(--subnav-selectat-text); background: var(--subnav-selectat-fond); font-weight: 600; }
 .continut-setari { --verde: #2b4c7e; --linie: #dbe3ee; background: linear-gradient(180deg, #f1f5fb 0%, #f5f7f6 220px); }
 .continut-setari .buton.primar:hover:not(:disabled) { background: #1f3a63; }
 .continut-setari .buton.secundar { color: var(--setari-text); border-color: var(--setari-contur); }
@@ -1432,8 +1434,12 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
 .unelte-grila .comutator-vedere .buton-zoom.activ { background: var(--verde); color: var(--text-pe-accent); }
 [data-theme="dark"] .unelte-grila .comutator-vedere .buton-zoom:not(.activ) { background: #1a2522; color: #9bb3a9; }
 
-/* R6: Setari › General pe file; sectiunile isi pastreaza grila pe doua coloane. */
-.file-setari-generale { grid-column: 1 / -1; margin-top: 0; }
+/* R6 / F16-T66: Setari › General pe sub-file cu ierarhie secundara distincta fata de bara principala. */
+.file-setari-generale { grid-column: 1 / -1; margin-top: 0; padding: 4px; border: 1px solid var(--linie); border-radius: 8px; background: var(--suprafata); width: fit-content; max-width: 100%; gap: 4px; }
+.continut-setari .file-setari-generale .buton-tab { border-color: transparent; background: transparent; color: var(--discret); font-weight: 500; padding: 5px 10px; }
+.continut-setari .file-setari-generale .buton-tab:hover:not(:disabled) { color: var(--setari-text); background: var(--subnav-selectat-fond); }
+.continut-setari .file-setari-generale .buton-tab.activ { background: var(--subnav-selectat-fond); color: var(--subnav-selectat-text); border-color: var(--setari-contur); font-weight: 600; }
+.setari .verificare-configurare { grid-column: 1 / -1; margin: 0; }
 .sectiune-setari { display: contents; }
 .sectiune-setari[hidden] { display: none; }
 
