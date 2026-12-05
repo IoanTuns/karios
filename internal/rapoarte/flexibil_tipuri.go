@@ -29,6 +29,10 @@ type ElementRaport struct {
 	Font       float64   `json:"font"`
 }
 type RaportFlexibil struct {
+	ZerouriGoale       bool     `json:"zerouri_goale,omitempty"`
+	ColoaneZeroSQL     []string `json:"coloane_zero_sql,omitempty"`
+	NumeroteazaRanduri bool     `json:"numeroteaza_randuri,omitempty"`
+	ColoanaPersonalSQL string   `json:"coloana_personal_sql,omitempty"`
 	// Valoarea comună este păstrată pentru modelele salvate anterior.
 	ExtindeZileLibereInceput *bool  `json:"extinde_zile_libere_inceput,omitempty"`
 	ExtindeZileLibereFinal   *bool  `json:"extinde_zile_libere_final,omitempty"`
@@ -81,6 +85,17 @@ func valideazaFlexibil(f *RaportFlexibil) error {
 	}
 	if len(f.FundalColoane) > 64 {
 		return eroare("rapoarte.flex_invalid")
+	}
+	if len(f.ColoaneZeroSQL) > 128 {
+		return eroare("rapoarte.flex_invalid")
+	}
+	for _, cod := range f.ColoaneZeroSQL {
+		if !codFlexibil.MatchString(cod) {
+			return eroareColoana("rapoarte.coloana_zero_invalida", cod)
+		}
+	}
+	if f.NumeroteazaRanduri && f.ColoanaPersonalSQL != "" && !codFlexibil.MatchString(f.ColoanaPersonalSQL) {
+		return eroareColoana("rapoarte.coloana_personal_invalida", f.ColoanaPersonalSQL)
 	}
 	for _, c := range f.FundalColoane {
 		if !codFlexibil.MatchString(c) {

@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -275,15 +276,18 @@ func SablonPentruDocument(d Document) (string, error) {
 			}
 			continut, _ := json.Marshal([]any{gol})
 			tabel["head"], tabel["headWidthPercentages"], tabel["content"], tabel["pontixColoane"] = nouHead, procente, string(continut), coduri
-			// Alinierea pe coloane se reface dupa pozitiile noi: zilele centrate.
+			// Alinierea pe coloane urmeaza codurile, chiar daca ordinea s-a schimbat.
 			if cs, ok := tabel["columnStyles"].(obiect); ok {
-				centrate := obiect{}
+				aliniere, _ := cs["alignment"].(obiect)
+				stiluri := obiect{}
 				for i, c := range d.Coloane {
-					if ziSablon.MatchString(c.Cod) {
-						centrate[itoa(i)] = "center"
+					if stil, ok := aliniere[itoa(slices.Index(vechi, c.Cod))]; ok {
+						stiluri[itoa(i)] = stil
+					} else if ziSablon.MatchString(c.Cod) {
+						stiluri[itoa(i)] = "center"
 					}
 				}
-				cs["alignment"] = centrate
+				cs["alignment"] = stiluri
 			}
 			b, err := json.Marshal(t)
 			if err != nil {

@@ -139,12 +139,15 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 	for k, v := range b.variabile {
 		doc.VariabileRaport[k] = v
 	}
+	doc.VariabileRaport["luna_nume"] = t(fmt.Sprintf("luna_%02d", c.Luna))
+	doc.VariabileRaport["luna_an"] = doc.VariabileRaport["luna_nume"] + " " + strconv.Itoa(c.An)
 	prec := map[string]int{}
 	for _, cc := range f.Calculate {
 		if cc.Activ {
 			prec[cc.Cod] = cc.Zecimale
 		}
 	}
+	coloaneZero := coloaneCuZerouriGoale(f, r.Coloane, prec, sqlText)
 	for _, nom := range r.Coloane {
 		label := strings.ReplaceAll(nom, "_", " ")
 		for _, cc := range f.Calculate {
@@ -176,6 +179,9 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 			default:
 				txt = fmt.Sprint(x)
 			}
+			if coloaneZero[i] && valoareZero(x) {
+				txt = ""
+			}
 			v = append(v, txt)
 		}
 		doc.Randuri = append(doc.Randuri, Rand{Valori: v})
@@ -202,6 +208,11 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 	}
 	if err := aplicaFundalDinColoana(&doc, f); err != nil {
 		return Document{}, err
+	}
+	if f.NumeroteazaRanduri {
+		if err := numeroteazaPersonal(&doc, b, f.ColoanaPersonalSQL); err != nil {
+			return Document{}, err
+		}
 	}
 	for _, r := range doc.Randuri {
 		val := map[string]string{}

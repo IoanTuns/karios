@@ -6,9 +6,10 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
-| I155 | 2026-12-05 | Coloană opțională „Nr. crt.” pentru rândurile cu personal în fiecare model de raport | Utilizator | nouă | De verificat numerotarea după filtrare și sortare, pe mai multe pagini și cu antete de grup. |
-| I156 | 2026-12-05 | Numele lunii în antetul oricărui raport, în limba documentului | Utilizator | nouă | Variabilă dedicată disponibilă și în modelele SQL flexibile. |
-| I157 | 2026-12-05 | Opțiune pe modelul de raport pentru afișarea zerourilor din coloanele calculate ca `0` sau celulă goală | Utilizator | nouă | Opțiunea privește afișarea și păstrează valorile lipsă distincte de zero. |
+| I155 | 2026-12-05 | Coloană opțională „Nr. crt.” pentru rândurile cu personal în fiecare model de raport | Utilizator | transformată | F09-T47. Numerotare în ordinea rezultatului SQL, cu antete de grup goale. |
+| I156 | 2026-12-05 | Numele lunii în antetul oricărui raport, în limba documentului | Utilizator | transformată | F09-T47. Câmpuri și inserare din editorul de titlu. |
+| I157 | 2026-12-05 | Opțiune pe modelul de raport pentru afișarea zerourilor din coloanele calculate ca `0` sau celulă goală | Utilizator | transformată | F09-T47. Opțiunea privește afișarea și păstrează valorile lipsă distincte de zero. |
+| I158 | 2026-12-05 | Afișează coloanele modificate și actualizează tabelul din zona de verificare a raportului | Codex, Utilizator | transformată | F09-T47. Păstrează formatarea coloanelor comune. |
 | I149 | 2026-11-24 | Previzualizarea raportului arată luna selectată, intervalul transmis sursei și, dacă raportul expune o coloană de dată, intervalul efectiv din rânduri | Codex | transformată | F09-T42. Prioritatea 1. Caz decembrie 2026 cu final până la 3 ianuarie 2027. |
 | I150 | 2026-11-24 | Trimitere din previzualizare către anul relevant din calendar și revenire cu selecția raportului păstrată | Codex | transformată | F09-T42. Afișează datele legale cunoscute care lipsesc în apropierea marginii raportului, când lista națională există. |
 | I151 | 2026-11-24 | Confirmarea importului afișează datele și denumirile care urmează să fie adăugate | Codex | transformată | F09-T42. Completează indicatorul F07-T45, cu lista restrânsă implicit dacă este lungă. |

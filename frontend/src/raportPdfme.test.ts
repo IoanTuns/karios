@@ -171,6 +171,7 @@ describe('sablon pdfme', () => {
         tabel.head = ['Nume și prenume', 'Marcă', 'Ore'];
         tabel.headWidthPercentages = [50, 20, 30];
         tabel.position = {x: 33, y: 44};
+        tabel.columnStyles.alignment = {0: 'left', 1: 'center', 2: 'right'};
         const sablon = JSON.stringify(initial);
         const noi = [{cod: 'angajat', titlu: 'angajat'}, {cod: 'ore', titlu: 'ore'}, {cod: 'garzi', titlu: 'garzi'}];
         const stare = stareTabel(sablon, noi);
@@ -182,6 +183,7 @@ describe('sablon pdfme', () => {
         // Latimile pastrate raman in aceeasi proportie (50:30).
         expect(t2.headWidthPercentages[0] / t2.headWidthPercentages[1]).toBeCloseTo(50 / 30);
         expect(t2.position).toEqual({x: 33, y: 44});
+        expect(t2.columnStyles.alignment).toEqual({0: 'left', 1: 'right'});
         expect(t2[COLOANE_SQL]).toEqual(['angajat', 'ore', 'garzi']);
         expect(stareTabel(JSON.stringify(dupa), noi).potrivit).toBe(true);
         // Restul paginii nu se schimba.
@@ -202,6 +204,7 @@ describe('sablon pdfme', () => {
         tabel.pontixTitluri = true;
         const coloane = ['data', 'ziua', 'nume_si_prenume', 'observatii'].map(cod => ({cod, titlu: cod}));
         expect(stareTabel(JSON.stringify(s), coloane)).toEqual({exista: true, potrivit: true, adaugate: [], eliminate: []});
+        expect(stareTabel(JSON.stringify(s), coloane, true)).toEqual({exista: true, potrivit: true, adaugate: coloane.map(c => c.cod), eliminate: []});
         delete tabel.pontixTitluri;
         expect(stareTabel(JSON.stringify(s), coloane).potrivit).toBe(false);
     }, 30000);

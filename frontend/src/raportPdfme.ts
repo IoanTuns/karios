@@ -270,15 +270,16 @@ function coduriTabel(tabel: TabelSablon, coloane: ColoanaSablon[]): string[] {
     return (tabel.head || []).map((h, i) => coloane.find(c => titluColoana(c) === h || c.titlu === h || c.cod === h)?.cod ?? '#' + i);
 }
 
-export function stareTabel(sablon: string, coloane: ColoanaSablon[]): StareTabel {
+export function stareTabel(sablon: string, coloane: ColoanaSablon[], semnaleazaDinamice = false): StareTabel {
     const tabel = tabelDate(JSON.parse(sablon));
     if (!tabel) return {exista: false, potrivit: false, adaugate: coloane.map(c => c.cod), eliminate: []};
     // F09-T27: tabelele marcate pontixTitluri (modelele standard si cele convertite) urmeaza
     // singure coloanele SQL la generare (SablonPentruDocument), deci nu sunt nepotrivite.
-    if ((tabel as Record<string, unknown>)['pontixTitluri'] === true) return {exista: true, potrivit: true, adaugate: [], eliminate: []};
+    const dinamic = tabel.pontixTitluri === true;
+    if (dinamic && !semnaleazaDinamice) return {exista: true, potrivit: true, adaugate: [], eliminate: []};
     const vechi = coduriTabel(tabel, coloane), noi = coloane.map(c => c.cod);
     const adaugate = noi.filter(c => !vechi.includes(c)), eliminate = vechi.filter(c => !noi.includes(c));
-    return {exista: true, potrivit: !adaugate.length && !eliminate.length && vechi.join('|') === noi.join('|'), adaugate, eliminate};
+    return {exista: true, potrivit: dinamic || vechi.join('|') === noi.join('|'), adaugate, eliminate};
 }
 
 // actualizeazaTabel aduce tabelul la coloanele SQL curente, in ordinea lor:
@@ -302,6 +303,14 @@ export function actualizeazaTabel(sablon: string, coloane: ColoanaSablon[]): str
     tabel.headWidthPercentages = nouLatimi.map(l => (l * 100) / total);
     tabel.content = JSON.stringify([coloane.map(() => '')]);
     tabel[COLOANE_SQL] = coloane.map(c => c.cod);
+    const stiluri = tabel.columnStyles as {alignment?: Record<string, string>} | undefined;
+    if (stiluri?.alignment) {
+        const aliniere = stiluri.alignment;
+        stiluri.alignment = Object.fromEntries(coloane.flatMap((c, i) => {
+            const stil = aliniere[vechi.indexOf(c.cod)];
+            return stil ? [[i, stil]] : [];
+        }));
+    }
     return JSON.stringify(template);
 }
 

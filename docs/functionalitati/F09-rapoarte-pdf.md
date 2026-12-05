@@ -12,6 +12,7 @@ F09-T08 extinde modelele cu imagini locale în antet și subsol și verifică ra
 
 | ID | Task | Stare | Responsabil | Note |
 | --- | --- | --- | --- | --- |
+| F09-T47 | Afișarea zerourilor, numerotarea personalului, titlul PDF și sincronizarea coloanelor | în lucru | Codex | Implementate în ordinea aprobată. Proba Edge și frontend au trecut. Urmează verificarea pachetului Windows. [D126](../decizii/D126-prezentarea-rapoartelor.md). |
 | F09-T46 | Actualizează dependențele stabile ale Pontix verificate la 5 decembrie | gata | Codex | Pontix 1.0.27 din `0dc0aa0`: suitele Go și frontend au trecut, iar pachetul Windows și cele trei manuale au fost verificate. Probă manuală în aplicație neefectuată. |
 | F09-T45 | Verifică și actualizează dependențele tranzitive identificate în inventarul Pontix | gata | Codex | Patru module Go și 30 de intrări npm. Actualizările npm respectă intervalele declarate. Ant Design 6.7.2 cere Cascader ~1.26.0 și Color Picker ~3.1.1; versiunile 1.27.0 și 3.2.1 se reevaluează după actualizarea intervalelor de către Ant Design. |
 | F09-T44 | Confirmare cu deschidere, filtre multiple și previzualizare pe tot ecranul | gata | Codex | [D125](../decizii/D125-selectie-multipla-rapoarte.md). Verificate selecția multiplă, resetarea și previzualizarea în Edge, cu deschiderea fișierului simulată. Pas următor: probă în aplicația Windows cu asocierea PDF și Excel a operatorului. |

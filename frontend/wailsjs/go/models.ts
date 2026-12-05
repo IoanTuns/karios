@@ -4766,6 +4766,10 @@ export namespace rapoarte {
 		}
 	}
 	export class RaportFlexibil {
+	    zerouri_goale?: boolean;
+	    coloane_zero_sql?: string[];
+	    numeroteaza_randuri?: boolean;
+	    coloana_personal_sql?: string;
 	    extinde_zile_libere_inceput?: boolean;
 	    extinde_zile_libere_final?: boolean;
 	    extinde_zile_libere?: boolean;
@@ -4793,6 +4797,10 @@ export namespace rapoarte {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.zerouri_goale = source["zerouri_goale"];
+	        this.coloane_zero_sql = source["coloane_zero_sql"];
+	        this.numeroteaza_randuri = source["numeroteaza_randuri"];
+	        this.coloana_personal_sql = source["coloana_personal_sql"];
 	        this.extinde_zile_libere_inceput = source["extinde_zile_libere_inceput"];
 	        this.extinde_zile_libere_final = source["extinde_zile_libere_final"];
 	        this.extinde_zile_libere = source["extinde_zile_libere"];

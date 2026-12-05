@@ -13,7 +13,7 @@ const SELECTOR_POPUP_ANTD = '.ant-select-dropdown, .ant-dropdown, .ant-popover, 
 const LATIME_PANOU = 1280;
 
 // Variabilele raportului disponibile in textele pdfme, pe langa coloanele SQL.
-export const VARIABILE_PDFME = ['titlu', 'perioada', 'an', 'luna', 'data_curenta', 'generat_la', 'antet_stanga', 'antet_centru', 'antet_dreapta', 'subsol_stanga', 'subsol_centru', 'subsol_dreapta', 'introducere', 'currentPage', 'totalPages'];
+export const VARIABILE_PDFME = ['titlu', 'perioada', 'an', 'luna', 'luna_nume', 'luna_an', 'data_curenta', 'generat_la', 'antet_stanga', 'antet_centru', 'antet_dreapta', 'subsol_stanga', 'subsol_centru', 'subsol_dreapta', 'introducere', 'currentPage', 'totalPages'];
 
 async function copiaza(text: string): Promise<boolean> {
     try {
@@ -94,11 +94,31 @@ export interface SpatiuPdfmeProps {
     verifica: () => Promise<void>;
     actualizeazaTabel: () => Promise<void>;
     inchide: () => void;
+    deschideTitlu?: boolean;
+    exempluLuna: string;
+    exempluLunaAn: string;
+}
+
+type TextSablon = {pagina: number; index: number; nume: string; text: string};
+
+function texteSablon(sablon: string): TextSablon[] {
+    try {
+        const tpl = JSON.parse(sablon) as Template;
+        const fixe = typeof tpl.basePdf === 'object' && 'staticSchema' in tpl.basePdf ? tpl.basePdf.staticSchema || [] : [];
+        return [fixe, ...tpl.schemas].flatMap((elemente, pagina) => elemente.flatMap((e, index) =>
+            e.type === 'text' ? [{pagina: pagina - 1, index, nume: e.name, text: String(e.content || '')}] : []));
+    } catch {
+        return [];
+    }
+}
+
+function cheieText(text: TextSablon): string {
+    return `${text.pagina}:${text.index}`;
 }
 
 // SpatiuPdfme este spatiul de lucru separat al editorului vizual (UIR-01):
 // dialog marit, o singura derulare, unelte langa pagina si previzualizare in file.
-export function SpatiuPdfme({sablon, schimba, coloaneSQL, stare, ocupat, eroare, url, pagini, verifica, actualizeazaTabel, inchide}: SpatiuPdfmeProps) {
+export function SpatiuPdfme({sablon, schimba, coloaneSQL, stare, ocupat, eroare, url, pagini, verifica, actualizeazaTabel, inchide, deschideTitlu, exempluLuna, exempluLunaAn}: SpatiuPdfmeProps) {
     const {t} = useTranslation();
     const idLista = useId();
     const [fila, setFila] = useState<'pagina' | 'pdf'>('pagina');
@@ -111,6 +131,37 @@ export function SpatiuPdfme({sablon, schimba, coloaneSQL, stare, ocupat, eroare,
     const [adaugate, setAdaugate] = useState<string[]>([]);
     // F09-T29: antetul si subsolul (pagina fixa) se editeaza mutate temporar pe pagina.
     const [antet, setAntet] = useState(false);
+    const [alegereText, setAlegereText] = useState('');
+    const zonaTitlu = useRef<HTMLTextAreaElement>(null);
+    const texte = useMemo(() => texteSablon(sablon), [sablon]);
+    const textTitlu = texte.find(v => cheieText(v) === alegereText)
+        || texte.find(v => /\{(?:luna|perioada|luna_nume|luna_an)\}/.test(v.text))
+        || texte.find(v => v.text.includes('{titlu}') || /titlu|title/i.test(v.nume))
+        || texte.find(v => v.text.includes('{antet_centru}'));
+
+    function schimbaTextTitlu(valoare: string) {
+        if (!textTitlu) return;
+        const tpl = JSON.parse(sablon) as Template;
+        const elemente = textTitlu.pagina === -1
+            ? (typeof tpl.basePdf === 'object' && 'staticSchema' in tpl.basePdf ? tpl.basePdf.staticSchema : undefined)
+            : tpl.schemas[textTitlu.pagina];
+        const camp = elemente?.[textTitlu.index];
+        if (!camp) return;
+        camp.content = valoare;
+        setAlegereText(cheieText(textTitlu));
+        schimba(JSON.stringify(tpl));
+    }
+
+    function insereazaCampTitlu(camp: string) {
+        const zona = zonaTitlu.current;
+        if (!zona || !textTitlu) return;
+        const {selectionStart, selectionEnd} = zona;
+        schimbaTextTitlu(textTitlu.text.slice(0, selectionStart) + camp + textTitlu.text.slice(selectionEnd));
+        requestAnimationFrame(() => {
+            zona.focus();
+            zona.setSelectionRange(selectionStart + camp.length, selectionStart + camp.length);
+        });
+    }
     const numeInainte = useRef<Set<string>>(new Set());
     const verificaDupaAntet = useRef(false);
     const sablonCurent = useRef(sablon);
@@ -233,12 +284,14 @@ export function SpatiuPdfme({sablon, schimba, coloaneSQL, stare, ocupat, eroare,
     }
 
     const nepotrivit = stare && stare.exista && !stare.potrivit;
+    const coloaneSchimbate = stare && (nepotrivit || stare.adaugate.length > 0 || stare.eliminate.length > 0);
+    const afiseazaPDF = fila === 'pdf' && !!url && !antet;
     return <Dialog titlu={t('rapoarte.pdfme_spatiu_titlu')} ocupat={ocupat} inchide={inchideSpatiu} clasa="dialog-pdfme" maximizatInitial>
         <div className="spatiu-pdfme">
             <div className="bara-pdfme" role="toolbar" aria-label={t('rapoarte.pdfme_spatiu_titlu')}>
                 <div className="file-pdfme" role="tablist">
-                    <button type="button" role="tab" aria-selected={fila === 'pagina'} className={fila === 'pagina' ? 'activ' : ''} onClick={() => setFila('pagina')}>{t('rapoarte.pdfme_fila_pagina')}</button>
-                    <button type="button" role="tab" aria-selected={fila === 'pdf'} className={fila === 'pdf' ? 'activ' : ''} disabled={!url || antet} onClick={() => setFila('pdf')}>{t('rapoarte.pdfme_fila_pdf')}{pagini > 0 ? ` (${t('rapoarte.pdfme_pagini', {numar: pagini})})` : ''}</button>
+                    <button type="button" role="tab" aria-selected={!afiseazaPDF} className={!afiseazaPDF ? 'activ' : ''} onClick={() => setFila('pagina')}>{t('rapoarte.pdfme_fila_pagina')}</button>
+                    <button type="button" role="tab" aria-selected={afiseazaPDF} className={afiseazaPDF ? 'activ' : ''} disabled={!url || antet} onClick={() => setFila('pdf')}>{t('rapoarte.pdfme_fila_pdf')}{pagini > 0 ? ` (${t('rapoarte.pdfme_pagini', {numar: pagini})})` : ''}</button>
                 </div>
                 <details className="campuri-pdfme">
                     <summary>{t('rapoarte.pdfme_campuri')}</summary>
@@ -266,12 +319,28 @@ export function SpatiuPdfme({sablon, schimba, coloaneSQL, stare, ocupat, eroare,
                     <button type="button" className="buton secundar" disabled={ocupat} onClick={inchideSpatiu}>{t('rapoarte.pdfme_gata')}</button>
                 </div>
             </div>
+            {!afiseazaPDF && !antet && texte.length > 0 && <details open={deschideTitlu || undefined}>
+                <summary>{t('rapoarte.pdfme_editeaza_titlu')}</summary>
+                <div className="campuri">
+                    <label>{t('rapoarte.pdfme_text_sablon')}<select value={textTitlu ? cheieText(textTitlu) : ''} disabled={ocupat} onChange={e => setAlegereText(e.target.value)}>
+                        {!textTitlu && <option value="" disabled>{t('rapoarte.pdfme_alege_text')}</option>}
+                        {texte.map(v => <option key={cheieText(v)} value={cheieText(v)}>{v.nume}</option>)}
+                    </select></label>
+                    {textTitlu && <>
+                        <label className="latime-completa">{t('rapoarte.pdfme_continut_text')}<textarea ref={zonaTitlu} rows={2} value={textTitlu.text} disabled={ocupat} onChange={e => schimbaTextTitlu(e.target.value)}/></label>
+                        <div className="actiuni-pdfme" role="group" aria-label={t('rapoarte.pdfme_insereaza_camp')}>
+                            <button type="button" className="buton secundar" disabled={ocupat} onClick={() => insereazaCampTitlu('{luna_nume}')}>{t('rapoarte.pdfme_insereaza_luna', {exemplu: exempluLuna})}</button>
+                            <button type="button" className="buton secundar" disabled={ocupat} onClick={() => insereazaCampTitlu('{luna_an}')}>{t('rapoarte.pdfme_insereaza_luna_an', {exemplu: exempluLunaAn})}</button>
+                        </div>
+                    </>}
+                </div>
+            </details>}
             {antet && <p role="status" className="mesaj atentionare indiciu-antet-pdfme">{t('rapoarte.pdfme_antet_indiciu')}</p>}
-            {nepotrivit && <p role="status" className="mesaj avertisment">{t('rapoarte.pdfme_tabel_nepotrivit', {adaugate: stare!.adaugate.join(', ') || '—', eliminate: stare!.eliminate.join(', ') || '—'})}</p>}
+            {coloaneSchimbate && <p role="status" className="mesaj avertisment">{t(nepotrivit ? 'rapoarte.pdfme_tabel_nepotrivit' : 'rapoarte.pdfme_tabel_dinamic', {adaugate: stare.adaugate.join(', ') || '—', eliminate: stare.eliminate.join(', ') || '—'})}</p>}
             {ocupat && <p role="status">{t('ui.incarcare')}</p>}
             {eroare && <p role="alert" className="mesaj eroare">{eroare}</p>}
-            <div className="corp-pdfme" hidden={fila !== 'pagina'}><EditorPdfme sablon={sablon} schimba={schimba} fonturiRef={aplicaFonturi}/></div>
-            {fila === 'pdf' && url && <iframe title={t('rapoarte.previzualizare')} className="cadru-pdfme" src={url}/>}
+            <div className="corp-pdfme" hidden={afiseazaPDF}><EditorPdfme sablon={sablon} schimba={schimba} fonturiRef={aplicaFonturi}/></div>
+            {afiseazaPDF && <iframe title={t('rapoarte.previzualizare')} className="cadru-pdfme" src={url}/>}
         </div>
     </Dialog>;
 }

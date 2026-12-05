@@ -276,6 +276,11 @@ Din **Pontaj → Export Excel (.xlsx)** generezi registrul Excel al perioadei. V
 
 În **Setări → Definire rapoarte**, duplică un model când vrei o variantă independentă. Configurează antetul, coloanele, subsolul, pagina și textele în limbile necesare. Poți folosi imaginile acceptate de editor. Salvează, apoi generează din nou pentru a verifica paginarea. Folosește doar câmpurile de înlocuire afișate în editor.
 
+- În **Afișarea tabelului**, alege **Afișează 0** sau **Lasă celula goală** pentru totaluri și coloanele calculate. Pentru coloane SQL personalizate, adaugă codurile lor în lista suplimentară. Celulele fără valoare își păstrează afișarea.
+- Bifează **Adaugă Nr. crt. pentru rândurile cu personal**. Pe antetele de grup numărul rămâne gol. Dacă interogarea include deja `nr_crt`, se folosește coloana existentă. Dacă modelul folosește un cod propriu pentru identificarea personalului, îl poți indica în câmpul opțional.
+- Din **Antet → Editează titlul în șablon**, alege elementul de text și inserează **Numele lunii** sau **Luna și anul** la cursor. Exemplul folosește perioada din editor.
+- După modificarea coloanelor, apasă **Verifica datele și previzualizează PDF**. Lângă previzualizare apar coloanele adăugate ori eliminate. **Actualizează tabelul din SQL, păstrând aspectul** păstrează elementele paginii și setările coloanelor comune.
+
 ## 11. Asistent AI: comenzi și confirmare
 
 În previzualizarea AI, **Persoane afectate de operație** stabilește domeniul propunerii. **Filtrează numai tabelul previzualizării** ascunde rânduri pentru inspecție; aplicarea și exportul folosesc planul complet. Rezumatul arată afișate/total și modificările aplicabile. Excepțiile includ și poziții identice, care nu sunt erori. Resetarea acestor filtre nu schimbă persoanele, perioada sau planul.
