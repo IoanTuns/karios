@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.37 · 2026-12-06
+
+- F09-T49 (I178, D131, migrare BD `0043_tipizate_lunare.sql`): adăugat ecranul separat **Tipizate lunare** în meniul principal și fila **Setări › Definire tipizate** (CRUD șabloane și fișe, antet grafic, import/export JSON). Operatorul poate alege luna/anul, marcarea weekendurilor și sărbătorilor legale, filtrarea după compartiment sau șablon și numărul de copii per pagină (`0..50`), generând un singur PDF combinat A4 (previzualizare pe tot ecranul, salvare sau deschidere directă pentru tipărire).
+
 ## 1.0.36 · 2026-12-06
 
 - F16-T76 (I168, I177): exportul Excel al registrului de pontaj (`v1.7.0`, referințe RO/EN noi) păstrează diferența dintre `0` și valoare neaplicabilă (`—`, de ex. ZNL pe marca de gardă și ore de gardă pe contract obișnuit) în ambele foi și afișează pe rândul A3 linia de proveniență (perioadă, sursă, model, starea lunii). Înlocuit `window.confirm` cu `<DialogConfirmare>` în `FormularAngajat` și actualizată fișa de probă operator (`proba-lizibilitate-operator.md`).

@@ -178,6 +178,42 @@ export function DeschidePDFPentruTiparire(arg1) {
   return window['go']['main']['App']['DeschidePDFPentruTiparire'](arg1);
 }
 
+export function ListaTipizate() {
+  return window['go']['main']['App']['ListaTipizate']();
+}
+
+export function SalveazaSablonTipizat(arg1) {
+  return window['go']['main']['App']['SalveazaSablonTipizat'](arg1);
+}
+
+export function StergeSablonTipizat(arg1) {
+  return window['go']['main']['App']['StergeSablonTipizat'](arg1);
+}
+
+export function SalveazaFisaTipizat(arg1) {
+  return window['go']['main']['App']['SalveazaFisaTipizat'](arg1);
+}
+
+export function StergeFisaTipizat(arg1) {
+  return window['go']['main']['App']['StergeFisaTipizat'](arg1);
+}
+
+export function ExportaTipizateJSON() {
+  return window['go']['main']['App']['ExportaTipizateJSON']();
+}
+
+export function ImportaTipizateJSON(arg1) {
+  return window['go']['main']['App']['ImportaTipizateJSON'](arg1);
+}
+
+export function SalveazaPDFTipizate(arg1, arg2) {
+  return window['go']['main']['App']['SalveazaPDFTipizate'](arg1, arg2);
+}
+
+export function DeschidePDFTipizate(arg1) {
+  return window['go']['main']['App']['DeschidePDFTipizate'](arg1);
+}
+
 export function DetaliiDezvoltare(arg1) {
   return window['go']['main']['App']['DetaliiDezvoltare'](arg1);
 }

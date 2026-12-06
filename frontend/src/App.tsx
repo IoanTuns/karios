@@ -41,12 +41,14 @@ const CategoriiProgram = lazy(() => import('./CategoriiProgram').then(m => ({ de
 const ReguliPontaj = lazy(() => import('./ReguliPontaj').then(m => ({ default: m.ReguliPontaj })));
 const Jurnal = lazy(() => import('./Jurnal').then(m => ({ default: m.Jurnal })));
 const Setari = lazy(() => import('./Setari').then(m => ({ default: m.Setari })));
+const TipizateLunare = lazy(() => import('./Tipizate').then(m => ({ default: m.TipizateLunare })));
+const DefinireTipizate = lazy(() => import('./Tipizate').then(m => ({ default: m.DefinireTipizate })));
 
-type Ecran = 'angajati' | 'pontaj' | 'planificare' | 'sarbatori' | 'schimburi' | 'categorii_program' | 'absente' | 'definire_rapoarte' | 'rapoarte' | 'asistent_ai' | 'reguli_pontaj' | 'jurnal_modificari' | 'conturi' | 'setari';
+type Ecran = 'angajati' | 'pontaj' | 'planificare' | 'sarbatori' | 'schimburi' | 'categorii_program' | 'absente' | 'definire_rapoarte' | 'definire_tipizate' | 'rapoarte' | 'tipizate_lunare' | 'asistent_ai' | 'reguli_pontaj' | 'jurnal_modificari' | 'conturi' | 'setari';
 type PerioadaLucru = {an:number;luna:number};
 type OptiuniNavigare = {perioada?:PerioadaLucru;angajatId?:string;data?:string;codProgram?:string;aprobare?:string;dupa?:()=>void};
-const ecranePrincipale: Ecran[] = ['angajati', 'pontaj', 'planificare', 'absente', 'rapoarte', 'asistent_ai', 'setari'];
-const sectiuniSetari: Ecran[] = ['setari', 'sarbatori', 'schimburi', 'categorii_program', 'reguli_pontaj', 'definire_rapoarte', 'jurnal_modificari', 'conturi'];
+const ecranePrincipale: Ecran[] = ['angajati', 'pontaj', 'planificare', 'absente', 'rapoarte', 'tipizate_lunare', 'asistent_ai', 'setari'];
+const sectiuniSetari: Ecran[] = ['setari', 'sarbatori', 'schimburi', 'categorii_program', 'reguli_pontaj', 'definire_rapoarte', 'definire_tipizate', 'jurnal_modificari', 'conturi'];
 
 function normalizat(text: string): string {
     return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();
@@ -62,6 +64,8 @@ function Simbol({tip}: {tip: Ecran}) {
             : tip === 'pontaj' ? <><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></>
             : tip === 'planificare' ? <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/></>
             : tip === 'rapoarte' ? <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></>
+            : tip === 'tipizate_lunare' ? <><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h6M9 19h4"/></>
+            : tip === 'definire_tipizate' ? <><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M9 8v13"/></>
             : tip === 'asistent_ai' ? <><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zM6 10h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM9 15h.01M15 15h.01"/></>
             : tip === 'definire_rapoarte' ? <><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M9 8v8"/></>
             : tip === 'conturi' ? <><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></>
@@ -403,6 +407,8 @@ function App() {
                     : ecran === 'conturi' ? <EcranConturi/>
                     : ecran === 'reguli_pontaj' ? <ReguliPontaj date={date} onModificari={setPontajModificat} onOcupat={setPontajOcupat}/>
                     : ecran === 'definire_rapoarte' ? <DefinireRapoarte date={date}/>
+                    : ecran === 'definire_tipizate' ? <DefinireTipizate/>
+                    : ecran === 'tipizate_lunare' ? <TipizateLunare initial={perioadaLucru} onDeschideDefinire={() => schimbaEcran('definire_tipizate')}/>
                     : ecran === 'rapoarte' ? <GenerareRapoarte onPerioada={actualizeazaPerioada} onModificari={setPontajModificat} onOcupat={setPontajOcupat} key={revizieNavigare} initial={perioadaLucru} date={date}/>
                     : ecran === 'asistent_ai' ? <AsistentAI intrebareAjutor={intrebareAjutor} onAjutor={(id,versiune)=>setAjutor({ecran:'asistent_ai',id,versiune})} date={date} perioadaEcran={perioadaLucru} onDeschideConcediu={c=>schimbaEcran('absente',{perioada:{an:Number(c.deLa.slice(0,4)),luna:Number(c.deLa.slice(5,7))},angajatId:c.angajatId,dupa:()=>setCerereConcediu(c)})} onDeschidePontaj={(an,luna,angajatId,data)=>schimbaEcran('pontaj',{perioada:{an,luna},angajatId,data})}/>
                     : ecran === 'setari' ? <Setari onDate={setDate} date={date} ocupat={ocupat}

@@ -101,6 +101,24 @@ export function DeschideManualAjutor(arg1:string):Promise<main.MesajEroare>;
 
 export function DeschidePDFPentruTiparire(arg1:string):Promise<main.RaspunsFisierRaport>;
 
+export function ListaTipizate():Promise<any>;
+
+export function SalveazaSablonTipizat(arg1:any):Promise<any>;
+
+export function StergeSablonTipizat(arg1:string):Promise<any>;
+
+export function SalveazaFisaTipizat(arg1:any):Promise<any>;
+
+export function StergeFisaTipizat(arg1:string):Promise<any>;
+
+export function ExportaTipizateJSON():Promise<any>;
+
+export function ImportaTipizateJSON(arg1:string):Promise<any>;
+
+export function SalveazaPDFTipizate(arg1:string,arg2:string):Promise<main.RaspunsFisierRaport>;
+
+export function DeschidePDFTipizate(arg1:string):Promise<main.RaspunsFisierRaport>;
+
 export function DetaliiDezvoltare(arg1:string):Promise<main.DetaliiDezvoltare>;
 
 export function EsteAutoPornireAI():Promise<boolean>;

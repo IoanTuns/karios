@@ -42,3 +42,16 @@
 @media (max-width: 960px) {
     .setari, .organizare-departamente { grid-template-columns: 1fr; }
 }
+
+/* F09-T49: Tipizate lunare și Definire tipizate */
+.bara-tipizate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; padding: 14px 18px; margin-bottom: 14px; }
+.unelte-tipizate-perioada, .unelte-tipizate-actiuni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.unelte-tipizate-perioada label { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.unelte-tipizate-perioada input[type="number"] { width: 82px; }
+.sumar-pagini-tipizate { font-size: 12px; font-weight: 600; color: var(--verde); padding: 4px 10px; border: 1px solid var(--linie); border-radius: 6px; background: var(--suprafata); }
+.tabel-tipizate { width: 100%; border-collapse: collapse; }
+.tabel-tipizate tr.rand-omis { opacity: 0.55; }
+.control-copii { display: inline-flex; align-items: center; gap: 4px; }
+.control-copii input[type="number"] { width: 54px; text-align: center; min-height: 28px; padding: 2px 4px; }
+.definire-tipizate .file-setari-generale { margin-bottom: 14px; }
+.definire-tipizate textarea { width: 100%; font-family: monospace; font-size: 12px; margin-top: 6px; }

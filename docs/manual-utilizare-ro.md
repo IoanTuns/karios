@@ -45,9 +45,11 @@ Dacă ai uitat parola, folosește recuperarea prin întrebările contului. Admin
 
 ## 3. Orientarea în aplicație
 
-Meniul principal conține **Angajați**, **Pontaj**, **Planificare**, **Concedii și absențe**, **Rapoarte**, **Asistent AI** și **Setări**.
+Meniul principal conține **Angajați**, **Pontaj**, **Planificare**, **Concedii și absențe**, **Rapoarte**, **Tipizate lunare**, **Asistent AI** și **Setări**.
 
-În Setări găsești și zilele libere, schimburile, categoriile de program, configurarea pontajului, definițiile rapoartelor, jurnalul modificărilor și, pentru administrator, conturile. În unele ecrane denumirile sunt grupate în file sau subsecțiuni.
+În **Tipizate lunare** poți genera într-un singur PDF combinat A4 fișele lunare repetitive (de ex. monitorizare temperatură, dezinfecție, lămpi UV), cu posibilitatea de a alege numărul de copii pentru fiecare fișă și de a marca zilele de weekend și sărbătorile legale. Șabloanele și fișele se administrează separat din **Setări → Definire tipizate**, inclusiv prin import/export JSON.
+
+În Setări găsești și zilele libere, schimburile, categoriile de program, configurarea pontajului, definițiile rapoartelor, definirea tipizatelor, jurnalul modificărilor și, pentru administrator, conturile. În unele ecrane denumirile sunt grupate în file sau subsecțiuni.
 
 Destinațiile Setărilor apar o singură dată în navigarea secundară de sub titlu, pe mai multe rânduri când este necesar. Bara laterală păstrează intrarea **Setări**. Destinațiile pentru administratori rămân condiționate de rol.
 
