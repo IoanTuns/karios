@@ -4,6 +4,7 @@ Toate acțiunile proiectului, cele mai noi primele. O intrare = ce s-a făcut, d
 
 | Data | Acțiune | Cine | Legături |
 | --- | --- | --- | --- |
+| 2026-12-06 | F12-T08: build Windows Pontix 1.0.31 din `55d820c`, cu Wails 2.17.1. Verificate ZIP, SHA-256 și manifestul cu manualele Markdown, HTML și PDF. Legăturile Wails regenerate diferă prin ordine și spațiere și au fost readuse la forma din commit. | Codex | `build/bin/pontix-1.0.31-20261206-120717-fb9b5c7bddf245df8561d9a53bea6911.zip` |
 | 2026-12-06 | F12-T08: formatarea Go, `go vet ./...`, `go test ./...`, testul de regresie și verificarea manualului au trecut. | Codex | [F12-T08](functionalitati/F12-inchidere-luna.md) |
 | 2026-12-06 | F12-T08: utilizatorul a confirmat D127. Testul a reprodus `T=48 h` în raportul unei luni închise. După corecție, raportul arată `T=24 h`, iar Grafic gărzi păstrează programările. Adăugate referințele Pontaj detaliat v29 și raport flexibil v28. Dependențele fixate au fost reverificate. Prima rulare `go vet` a descoperit fișierul Go al probei istorice din `build/bin`; păstrat ca text pentru ca suita să nu îl trateze drept pachet. | Codex | [F12-T08](functionalitati/F12-inchidere-luna.md), [D127](decizii/D127-garzi-raport-luna-inchisa.md) |
 | 2026-12-06 | F12-T07: utilizatorul a confirmat că probele au trecut. Regula privind gărzile prezente doar în Planificare rămâne de confirmat înainte de implementare. | Utilizator, Codex | [F12-T07](functionalitati/F12-inchidere-luna.md) |
