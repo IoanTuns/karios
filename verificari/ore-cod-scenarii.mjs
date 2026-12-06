@@ -20,16 +20,39 @@ export function simulareOreCod(){
   }return r;
  };
 }
-export async function verificaOreCod({evalueaza,asteapta,apasa,completeaza,cataloage,limba,captura}){
+async function verificaColoaneFixe({cdp,evalueaza}, selector, pozitii) {
+ for(const latime of [1024, 700, 420]){
+  await cdp('Emulation.setDeviceMetricsOverride',{width:latime,height:640,deviceScaleFactor:1,mobile:false});
+  const masuri=await evalueaza(`(()=>{
+   const tabel=document.querySelector(${JSON.stringify(selector)});
+   const container=tabel.parentElement;
+   container.scrollLeft=360;
+   return {derulare:container.scrollLeft, decalaje:[tabel.tHead.rows[0],tabel.tBodies[0].rows[0]].map(rand=>{
+    const celule=${JSON.stringify(pozitii)}.map(i=>rand.cells[i].getBoundingClientRect());
+    return celule.slice(1).map((celula,i)=>celula.left-celule[i].right);
+   })};
+  })()`);
+  assert(masuri.derulare>0,`${selector} la ${latime}px nu s-a derulat`);
+  for(const decalaj of masuri.decalaje.flat()){
+   assert(Math.abs(decalaj)<=1,`${selector} la ${latime}px: decalaj de ${decalaj}px între coloanele fixe`);
+  }
+ }
+ await cdp('Emulation.setDeviceMetricsOverride',{width:1024,height:640,deviceScaleFactor:1,mobile:false});
+ await evalueaza(`document.querySelector(${JSON.stringify(selector)}).parentElement.scrollLeft=0`);
+}
+
+export async function verificaOreCod({cdp,evalueaza,asteapta,apasa,completeaza,cataloage,limba,captura}){
  const t=k=>cataloage[limba][k],celula=z=>`.grila-pontaj input[data-rand="0"][data-zi="${z}"]`;
  const citeste=z=>evalueaza(`document.querySelector(${JSON.stringify(celula(z))}).value`);
  const cod=z=>evalueaza(`document.querySelector(${JSON.stringify(celula(z))}).parentElement.querySelector('[data-cod-program]')?.textContent||''`);
  await asteapta(()=>evalueaza("Boolean(document.querySelector('.lista-angajati'))"),'Aplicatie lipsa');
+ await verificaColoaneFixe({cdp,evalueaza},'.tabel-angajati > table',[0,1,2]);
  if(limba==='en')await evalueaza("document.documentElement.setAttribute('data-theme','dark')");
  await apasa(t('ui.pontaj'));await asteapta(()=>evalueaza("Boolean(document.querySelector('.grila-pontaj input'))"),'Pontaj lipsa');
  await completeaza('.unelte-perioada input[type=number]','2026');await evalueaza("document.querySelector('.unelte-perioada form').requestSubmit()");
  await completeaza('.unelte-perioada select','10');
  await asteapta(()=>citeste(0).then(v=>v==='7'),'Ore initiale lipsa');
+ await verificaColoaneFixe({cdp,evalueaza},'.grila-pontaj',[0,1]);
  assert.equal(await citeste(1),'7');assert.equal(await cod(0),'');
  const initial=await evalueaza("JSON.parse(localStorage.getItem('pontix-test')).ciorne");
  await evalueaza("document.querySelector('.meniu-mai-multe').open=true");

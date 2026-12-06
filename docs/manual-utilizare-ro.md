@@ -67,6 +67,8 @@ La avertizarea despre modificări nesalvate, salvează sau confirmă abandonarea
 
 ## 4. Angajați: adăugare, modificare și import
 
+La derularea orizontală a listei **Angajați**, coloanele pentru selecție, nume și marcă rămân alăturate în stânga.
+
 ### Adaugă un angajat
 
 1. Deschide **Angajați** și apasă butonul pentru adăugare.
