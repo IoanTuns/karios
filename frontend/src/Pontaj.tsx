@@ -744,6 +744,9 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     }
 
     async function exportaExcel() {
+        if (blocat.current || date.angajati.length === exclusiExcel.length) return;
+        if (modificari.size > 0 && !await salveaza()) return;
+        blocat.current = true;
         setOcupat(true); onOcupat(true); setEroare(''); setMesaj('');
         try {
             const resp = await ExportaPontajExcelCuExcluderi(an, luna, limbaRapoarte(), exclusiExcel);
@@ -773,6 +776,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
         } catch {
             setEroare(t('date.eroare'));
         } finally {
+            blocat.current = false;
             setOcupat(false);
             onOcupat(false);
         }
@@ -833,14 +837,23 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     useSalvareParasire('pontaj',modificari.size,()=>salveaza(),()=>{setModificari(new Map());setIstoricInapoi([]);setIstoricInainte([]);});
     return <section className="pontaj-lunar">
         {exportSalarizare && <DialogExportSalarizare an={an} luna={luna} sectie={sectie} numeSectie={sectie ? numeSectie(sectie) : ''} inchide={() => setExportSalarizare(false)}/>}
-        {dialogExcel && <Dialog titlu={t('pontaj.export_excel')} ocupat={ocupat} inchide={() => setDialogExcel(false)}>
+        {dialogExcel && <Dialog titlu={t('pontaj.exporta_registrul')} ocupat={ocupat} inchide={() => setDialogExcel(false)}>
             <div className="corp-dialog">
                 {eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}
-                <ExcluderiPontaj angajati={date.angajati} exclusi={exclusiExcel} schimba={setExclusiExcel}/>
+                <p>{t('pontaj.exporta_registrul_rezumat', {
+                    luna: t(`rapoarte.luna_${String(luna).padStart(2, '0')}`),
+                    an,
+                    incluse: date.angajati.length - exclusiExcel.length,
+                    total: date.angajati.length,
+                })}</p>
+                {modificari.size > 0 && <p role="status">{t('pontaj.exporta_registrul_nesalvat')}</p>}
+                <fieldset disabled={ocupat}>
+                    <ExcluderiPontaj angajati={date.angajati} exclusi={exclusiExcel} schimba={setExclusiExcel}/>
+                </fieldset>
             </div>
             <footer className="subsol-dialog">
                 <button type="button" className="buton secundar" disabled={ocupat} onClick={() => setDialogExcel(false)}>{t('ui.anuleaza')}</button>
-                <button type="button" className="buton primar" disabled={ocupat || date.angajati.length === exclusiExcel.length} onClick={() => void exportaExcel()}>{t('pontaj.export_excel')}</button>
+                <button type="button" className="buton primar" disabled={ocupat || date.angajati.length === exclusiExcel.length} onClick={() => void exportaExcel()}>{t(modificari.size > 0 ? 'pontaj.salveaza_si_exporta' : 'pontaj.exporta_registrul')}</button>
             </footer>
         </Dialog>}
         <div className="unelte-calendar unelte-perioada"><form onSubmit={async e => { e.preventDefault(); const nou = Number(anText); if (!Number.isInteger(nou) || nou < 1 || nou > 9999) { setEroare(t('sarbatori.an_invalid')); return; } if (nou !== an) { if (await poateAbandona()) setAn(nou); else setAnText(String(an)); } }}>
@@ -921,7 +934,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
                         </button>
                         </div>
                         <div role="group" aria-label={t('filtre_comune.meniu_export')}><strong className="titlu-grup-meniu">{t('filtre_comune.meniu_export')}</strong>
-                        <button type="button" className="buton secundar" title={t('pontaj.export_excel_titlu')} disabled={ocupat||!date.angajati.length} onClick={() => {setEroare('');setExclusiExcel([]);setDialogExcel(true);}}>📊 {t('pontaj.export_excel')}</button>
+                        <button type="button" className="buton secundar" disabled={ocupat||!date.angajati.length} onClick={() => {setEroare('');setExclusiExcel([]);setDialogExcel(true);}}>📊 {t('pontaj.exporta_registrul')}</button>
                         <button type="button" className="buton secundar" title={modificari.size ? t('export_salarizare.salvati_intai') : t('export_salarizare.titlu')} disabled={ocupat||!randuri.length||modificari.size>0} onClick={() => setExportSalarizare(true)}>{t('export_salarizare.titlu')}</button>
                         </div>
                         <div role="group" aria-label={t('filtre_comune.meniu_afisare')}><strong className="titlu-grup-meniu">{t('filtre_comune.meniu_afisare')}</strong>

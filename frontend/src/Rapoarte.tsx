@@ -184,6 +184,14 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
     const model = modele.find(d => d.id===(selectie.model || modele[0]?.id));
     const persoaneEligibile=date.angajati.filter(a=>corespundeProfesionalRaport(a,filtruProfesional)&&(!selectie.sectie||a.sectie_id===selectie.sectie)&&(!selectie.departament||a.departament_id===selectie.departament));
     const persoaneRaport=persoaneEligibile.filter(a=>!exclusi.includes(a.id));
+    const angajatExclus = persoaneEligibile.find(a => a.id === selectie.angajat && exclusi.includes(a.id));
+    const numarMarciSelectate = persoaneRaport.filter(a => !selectie.angajat || a.id === selectie.angajat).length;
+    function schimbaExcluderi(ids: string[]) {
+        setExclusi(ids);
+        setRezultat(null);
+        setMesaj('');
+        setEroare('');
+    }
     // Sectiile cu angajati in raport, in ordinea din Setari; '-' (FaraSectie) pentru cei fara sectie.
     const sectiiRaport=[...date.sectii.filter(s=>persoaneRaport.some(a=>a.sectie_id===s.id)).map(s=>s.id),...(persoaneRaport.some(a=>!a.sectie_id||!date.sectii.some(s=>s.id===a.sectie_id))?['-']:[])];
     const pePaginiPosibil=Boolean(model)&&model?.continut.sursa!=='SQL_LIBER'&&model?.continut.sursa!=='FISA_INDIVIDUALA'&&!selectie.sectie&&!selectie.departament&&!selectie.angajat&&sectiiRaport.length>1;
@@ -251,11 +259,18 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
             <label>{t('ui.departament')}<select name="departament_raport" value={selectie.departament} onChange={e => seteaza('departament',e.target.value)}><option value="">{t('ui.toate_departamentele')}</option>{(date.departamente||[]).filter(d => !selectie.sectie || d.sectie_id===selectie.sectie).map(d => <option key={d.id} value={d.id}>{denumireDepartament(d,i18n.language)}</option>)}</select></label>
             <label>{t('ui.angajat')}<select name="angajat_raport" required={ceAngajat(model)} value={selectie.angajat} onChange={e => seteaza('angajat',e.target.value)}><option value="">{t(ceAngajat(model)?'absente.alege_angajat':'absente.toti_angajatii')}</option>{persoaneEligibile.map(a => <option key={a.id} value={a.id}>{numeAngajat(a)} · {a.marca}</option>)}</select></label>
 <FiltreProfesionaleRaport date={date} value={filtruProfesional} onChange={f=>{setFiltruProfesional(f);setRezultat(null);setMesaj('');setEroare('');}}/>
-            <ExcluderiPontaj angajati={date.angajati} exclusi={exclusi} schimba={ids=>{setExclusi(ids);setRezultat(null);setMesaj('');setEroare('');}}/>
+            <ExcluderiPontaj angajati={date.angajati} exclusi={exclusi} schimba={schimbaExcluderi}/>
+            <p className="text-discret" role="status">{t('rapoarte.marci_selectate', {numar: numarMarciSelectate})}</p>
+            {angajatExclus && <div>
+                <p role="status">{t('rapoarte.angajat_exclus', {marca: angajatExclus.marca})}</p>
+                <button type="button" className="buton secundar" onClick={() => schimbaExcluderi(exclusi.filter(id => id !== angajatExclus.id))}>
+                    {t('rapoarte.reinclude_angajat', {marca: angajatExclus.marca})}
+                </button>
+            </div>}
             </fieldset><fieldset className="grup-parametri-raport" data-grup-raport="paginare"><legend>{t('rapoarte.grup_paginare')}</legend>            {pePaginiPosibil && <label className="bifa"><input type="checkbox" name="pagina_pe_sectie" checked={paginaPeSectie} onChange={e => { setPaginaPeSectie(e.target.checked);setRezultat(null);setMesaj(''); }}/>{t('rapoarte.pagina_pe_sectie')}</label>}
 <p className="text-discret">{t('rapoarte.paginare_indiciu')}</p></fieldset>            <button className="buton primar" disabled={!model||exclusi.includes(selectie.angajat)}>{t('rapoarte.genereaza')}</button>
-            <button type="button" className="buton secundar" title={!rezultat ? t('motiv.genereaza_intai') : stareCopie.modificat ? t('motiv.copie_nesalvata') : t('pontaj.export_excel_titlu')} disabled={ocupat||stareCopie.modificat||stareCopie.ocupat||!rezultat} onClick={exportaExcelPontaj}>📊 {t('pontaj.export_excel')}</button></fieldset></form>
-            <RezumatFiltre etichetaRezultat="filtre_comune.rezumat_persoane" numar={persoaneRaport.filter(a=>!selectie.angajat||a.id===selectie.angajat).length} disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} indiciu="filtre_comune.pastreaza_raport" valori={[
+            <button type="button" className="buton secundar" title={!rezultat ? t('motiv.genereaza_intai') : stareCopie.modificat ? t('motiv.copie_nesalvata') : undefined} disabled={ocupat||stareCopie.modificat||stareCopie.ocupat||!rezultat} onClick={exportaExcelPontaj}>📊 {t('rapoarte.exporta_raportul_excel')}</button></fieldset></form>
+            <RezumatFiltre etichetaRezultat="filtre_comune.rezumat_persoane" numar={numarMarciSelectate} disabled={ocupat||stareCopie.modificat||stareCopie.ocupat} indiciu="filtre_comune.pastreaza_raport" valori={[
                 selectie.sectie&&`${t('ui.sectie')}: ${date.sectii.find(s=>s.id===selectie.sectie)?denumireSectie(date.sectii.find(s=>s.id===selectie.sectie)!,i18n.language):selectie.sectie}`,
                 selectie.departament&&`${t('ui.departament')}: ${date.departamente?.find(d=>d.id===selectie.departament)?denumireDepartament(date.departamente.find(d=>d.id===selectie.departament)!,i18n.language):selectie.departament}`,
                 selectie.angajat&&`${t('ui.angajat')}: ${numeAngajat(date.angajati.find(a=>a.id===selectie.angajat))}`,

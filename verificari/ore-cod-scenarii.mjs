@@ -3,8 +3,15 @@ export function simulareOreCod(){
  const api=window.go.main.App,citeste=api.DateInitiale,salveaza=api.SalveazaSchita,pregateste=api.PregatesteRaport;
  let initializat=false;
  window.__salvariOreCod=[];window.__exporturiOreCod=[];
- api.SalveazaSchita=async(...args)=>{window.__salvariOreCod.push(args);return salveaza(...args);};
- api.ExportaPontajExcel=async(...args)=>{window.__exporturiOreCod.push(args);return {anulat:true};};
+ api.SalveazaSchita=async(...args)=>{
+  window.__salvariOreCod.push(args);
+  if(window.__esecSalvareOreCod)return {eroare:{cod:'date.eroare'}};
+  return salveaza(...args);
+ };
+ api.ExportaPontajExcelCuExcluderi=async(...args)=>{
+  window.__exporturiOreCod.push({args,ciorne:JSON.parse(localStorage.getItem('pontix-test')).ciorne});
+  return {anulat:true};
+ };
  api.PregatesteRaport=async c=>{window.__cerereOreCod=c;const r=await pregateste(c);window.__documentOreCod=r.document;return r;};
  api.DateInitiale=async()=>{const r=await citeste();r.date.angajati.forEach(a=>{a.categorie_program_id='program-mixt';});
   if(!initializat){initializat=true;const id=r.date.angajati[0].id;
@@ -42,13 +49,22 @@ export async function verificaOreCod({evalueaza,asteapta,apasa,completeaza,catal
  await completeaza('select[aria-label="'+t('pontaj.program_completare')+'"]','S7');await apasa(t('pontaj.aplica_program'));
  await asteapta(()=>cod(0).then(v=>v==='S7'),'Codul modificat nu este vizibil');
  assert.equal(await citeste(0),'7');
- await apasa(t('pontaj.salveaza'));
+ await evalueaza("document.querySelector('.meniu-mai-multe').open=true");
+ await evalueaza(`[...document.querySelectorAll('.pontaj-lunar .lista-mai-multe button')].find(b=>b.textContent.includes(${JSON.stringify(t('pontaj.exporta_registrul'))})).click()`);
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('dialog[open]'))"),'Dialogul de export lipsește');
+ await evalueaza('window.__esecSalvareOreCod=true');
+ await apasa(t('pontaj.salveaza_si_exporta'));
+ await asteapta(()=>evalueaza("Boolean(document.querySelector('dialog[open] [role=alert]'))"),'Eroarea de salvare lipsește');
+ assert.equal(await evalueaza('window.__exporturiOreCod.length'),0);
+ await evalueaza('window.__esecSalvareOreCod=false');
+ await apasa(t('pontaj.salveaza_si_exporta'));
+ await asteapta(()=>evalueaza('window.__exporturiOreCod.length===1'),'Exportul după salvare lipsește');
  await asteapta(()=>evalueaza("!document.querySelector('td.celula-modificata')"),'Salvare lipsa');
  assert.equal(await evalueaza('window.__salvariOreCod.at(-1)[2][0].valoare'),'S7');
- await evalueaza("document.querySelector('.meniu-mai-multe').open=true");
- await evalueaza(`[...document.querySelectorAll('.pontaj-lunar .lista-mai-multe button')].find(b=>b.textContent.includes(${JSON.stringify(t('pontaj.export_excel'))})).click()`);
- assert.equal(await evalueaza('window.__exporturiOreCod.length'),1);
- const args=await evalueaza('window.__exporturiOreCod[0]');assert.equal(args[0],2026);assert.equal(args[1],10);assert.equal(args.length,3);
+ const exportat=await evalueaza('window.__exporturiOreCod[0]');
+ assert.deepEqual(exportat.args.slice(0,2),[2026,10]);
+ assert.deepEqual(exportat.args[3],[]);
+ assert.notDeepEqual(exportat.ciorne,initial,'Exportul a văzut schița anterioară');
  await apasa(t('ui.rapoarte'));await asteapta(()=>evalueaza("Boolean(document.querySelector('select[name=model_raport]'))"),'Rapoarte lipsa');
  await completeaza('select[name=model_raport]','raport-pontaj');await apasa(t('rapoarte.genereaza'));
  await asteapta(()=>evalueaza('Boolean(window.__documentOreCod)'),'Raport lipsa');

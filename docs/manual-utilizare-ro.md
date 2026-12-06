@@ -272,7 +272,7 @@ Pentru o lună închisă, **Pontaj detaliat** preia valorile efective din grila 
 
 Tipărirea se confirmă în aplicația PDF, alegând imprimanta și paginile. Schimbarea filtrelor impune o nouă generare. Un PDF deja exportat nu se actualizează când modifici ulterior datele.
 
-Din **Pontaj → Export Excel (.xlsx)** generezi registrul Excel al perioadei. Verifică fișierul exportat înainte de utilizare. Exportul de documente nu înlocuiește backupul bazei și nu dovedește închiderea lunii.
+Din **Pontaj → Mai multe → Exportă registrul lunii în Excel** generezi registrul Excel al perioadei. Dialogul afișează luna și numărul mărcilor incluse. Filtrele grilei afectează doar afișarea. Dacă ai editări nesalvate, apasă **Salvează și exportă**. Aplicația deschide dialogul de salvare Excel după salvarea reușită a schiței. **Anulează** în primul dialog păstrează editările în grilă. Dacă anulezi alegerea fișierului după salvarea schiței, schița rămâne salvată. Verifică fișierul exportat înainte de utilizare. Exportul de documente nu înlocuiește backupul bazei și nu dovedește închiderea lunii.
 
 Pontajul lunar și detaliat și registrul Excel includ implicit și mărcile inactive. Pentru o omitere explicită, deschide **Mărci excluse manual** și bifează mărcile de scos. În **Rapoarte**, alegerea se aplică atât PDF-ului, cât și Excelului exportat din previzualizare. În **Pontaj**, alegerea din dialog se aplică celor două foi din registrul Excel curent.
 
@@ -534,7 +534,7 @@ Clasificarea weekend/sarbatoare se face pe fragmente calendaristice 00-24, inclu
 
 Regulile si incadrarile sunt curente. Modificarea lor poate schimba regenerarea rapoartelor vechi; pastrati exporturile validate. Nu este implementat un istoric contractual cu perioade de valabilitate.
 
-In Rapoarte generati mai intai previzualizarea, apoi exportati PDF sau Excel. Excel-ul foloseste exact documentul previzualizat, cu aceleasi filtre, grupuri si randuri. Exportul clasic din grila Pontaj ramane registrul lunar complet.
+În **Rapoarte**, verifică numărul de mărci selectate și generează previzualizarea înainte de a apăsa **Exportă raportul în Excel**. Fișierul preia aceleași filtre, grupuri și rânduri din documentul previzualizat. Când marca aleasă individual este exclusă manual, poți apăsa **Include din nou marca** sau poți schimba selecția înainte de generare.
 
 Din 0.92.1, salvarea unei marci de garda care foloseste functia principala pastreaza mostenirea. O functie principala dezactivata nu impiedica editarea celorlalte date ale marcii de garda. Atribuirea unei functii proprii diferite ramane explicita.
 
@@ -991,7 +991,7 @@ FROM pontaj_totaluri p ORDER BY p.angajat
 
 ### Bara de unelte din Pontaj (0.92.65)
 
-Deasupra grilei sunt perioada, **Salvează schița** și **Închide luna**, apoi căutarea, **Filtre**, **Completare** și **Mai multe ▾**. În **Mai multe** găsiți Precompletează zile lucrătoare, După categorii, Export Excel, Asistent AI, Densitate și Ajutor. Starea angajaților (Active / Inactive / Toate) și filtrele profesionale sunt în panoul **Filtre**; numărul de pe buton arată câte filtre sunt active. Selecția curentă apare în bara de deasupra legendei.
+Deasupra grilei sunt perioada, **Salvează schița** și **Închide luna**, apoi căutarea, **Filtre**, **Completare** și **Mai multe ▾**. În **Mai multe** găsiți Precompletează zile lucrătoare, După categorii, Exportă registrul lunii în Excel, Asistent AI, Densitate și Ajutor. Starea angajaților (Active / Inactive / Toate) și filtrele profesionale sunt în panoul **Filtre**; numărul de pe buton arată câte filtre sunt active. Selecția curentă apare în bara de deasupra legendei.
 
 ### Vederea Totaluri în Pontaj (0.92.66)
 
