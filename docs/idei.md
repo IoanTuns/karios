@@ -6,6 +6,10 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I174 | 2026-12-06 | Protejează exportul Excel direct din Pontaj când grila are editări nesalvate | Codex | nouă | F16-T73. Oferă salvare și export, respectiv anulare. |
+| I175 | 2026-12-06 | Diferențiază registrul lunii de exportul Excel al raportului și arată populația înainte de generare | Codex | nouă | F16-T73. Explică și blocajul când marca selectată este exclusă. |
+| I176 | 2026-12-06 | Leagă poziția coloanei fixe a mărcii de lățimea coloanei numelui la ferestre înguste | Codex | nouă | F16-T73. Reproduce riscul în WebView2 înainte de corecție. |
+| I177 | 2026-12-06 | Actualizează proba cu operator și afișează proveniența exportului de lună închisă | Codex | nouă | F16-T73. Perioadă, sursă, model și starea lunii, cu I168 pentru valorile neaplicabile. |
 | I173 | 2026-12-06 | Teste automate Vitest pentru căutarea rapidă în Setări și verificările modificărilor UI din Setări | Antigravity | transformată | F16-T72 |
 | I172 | 2026-12-06 | Căutare rapidă în Setări („Găsește o setare…”), sincronizarea selectorului de limbă din bara laterală cu toate limbile din `Limbi()` și ascunderea butonului Panou lunar în ecranele de Setări | Antigravity | transformată | [Analiza](analiza-ui-setari-1.0.28.md), F16-T71 |
 | I171 | 2026-12-06 | Înlocuirea dialogurilor native `window.confirm` cu componenta `<DialogConfirmare>` unitară (cu suport tastatură și temă dark) în SetariLimba, Nomenclatoare, ReguliPontaj și CategoriiProgram | Antigravity | transformată | [Analiza](analiza-ui-setari-1.0.28.md), F16-T70 |

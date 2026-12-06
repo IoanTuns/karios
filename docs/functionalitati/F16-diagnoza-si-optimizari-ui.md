@@ -10,6 +10,7 @@ Sistem integrat de diagnoză locală, captare robustă a erorilor pe frontend ș
 
 | ID | Task | Responsabil | Stare | Legături | Note |
 | --- | --- | --- | --- | --- | --- |
+| F16-T73 | Revalidează raportul UI, UX, GUI și CX pe main 1.0.33 | Codex | gata | [Cele patru rapoarte](../review-ui-ux-gui-cx-1.0.32.md) | Constatările rămân relevante pe `f9f40fa`. Pas următor propus: I174, protecția editărilor nesalvate la export. |
 | F16-T72 | Teste automate pentru căutarea rapidă în Setări și verificări complete (I173) | Antigravity | gata | 1.0.33, [I173](../idei.md), ramura F16-T68-optimizari-setari | Teste Vitest (`cautareSetari.test.ts`), test Go (`structura_test.go`) și verificarea suitei complete Go + frontend. |
 | F16-T71 | Căutare rapidă în Setări, sincronizare limbă sidebar și curățare antet Setări (I172) | Antigravity | gata | 1.0.33, [Analiza](../analiza-ui-setari-1.0.28.md), [I172](../idei.md), ramura F16-T68-optimizari-setari | Câmp de căutare rapidă în bara Setări (`cautareSetari.ts`) cu salt direct la secțiunea/sub-fila dorită, selector de limbă din sidebar populat din `Limbi()` și ascunderea butonului Panou lunar în ecranele de Setări. |
 | F16-T70 | Înlocuirea `window.confirm` cu `<DialogConfirmare>` unitar în ecranele de Setări (I171) | Antigravity | gata | 1.0.33, [Analiza](../analiza-ui-setari-1.0.28.md), [I171](../idei.md), ramura F16-T68-optimizari-setari | Componentă `<DialogConfirmare>` bazată pe `<Dialog>`, aplicată în `SetariLimba`, `Nomenclatoare`, `ReguliPontaj` și `CategoriiProgram`, cu actualizarea `verificari/interfata.mjs`. |
