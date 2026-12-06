@@ -4,6 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {semnaleazaModificari} from './modificariNesalvate';
 import {CitesteConfiguratiePontaj, SalveazaConfiguratiePontaj} from '../wailsjs/go/main/App';
 import {calcul, datebaza} from '../wailsjs/go/models';
+import {DialogConfirmare} from './Formulare';
 
 // D092: surse noi pentru OL, CVE, TZLN si TOCN. Unitatea sursei trebuie sa fie a coloanei.
 const surseOre = ['TOTAL_ORE','ORE_ZNL','ORE_NORMA','ORE_SCHIMBURI','ORE_SCHIMBURI_ZNL','ORE_LUCRATE_CODURI','ORE_NORMA_LUNA','ORE_SUPLIMENTARE'];
@@ -29,6 +30,7 @@ export function ReguliPontaj({onModificari,onOcupat,date}: {date:datebaza.Date;o
     const [eroareCamp,setEroareCamp] = useState<{coloana:string;camp:string;cod:string}|null>(null);
     const [mesaj,setMesaj] = useState('');
     const [ocupat,setOcupat] = useState(false);
+    const [confirmaReincarcare,setConfirmaReincarcare] = useState(false);
     const blocat = useRef(false);
     const modificat = Boolean(config && JSON.stringify(config)!==original);
     useEffect(()=>{onModificari(modificat);return ()=>onModificari(false);},[modificat,onModificari]);
@@ -61,8 +63,9 @@ export function ReguliPontaj({onModificari,onOcupat,date}: {date:datebaza.Date;o
     return <section className="reguli-pontaj">
         {eroare&&<p role="alert" className="mesaj eroare">{eroare}</p>}{mesaj&&<p role="status" className="mesaj succes">{mesaj}</p>}
         <p className="nota-calendar">{t('pontaj.reguli_indiciu')}</p>
-        <div className="unelte-calendar"><button className="buton secundar" disabled={ocupat} onClick={()=>{if(!modificat||window.confirm(t('ui.renunta')))incarca();}}>{t('pontaj.reincarca_reguli')}</button>
+        <div className="unelte-calendar"><button className="buton secundar" disabled={ocupat} onClick={()=>{if(modificat)setConfirmaReincarcare(true);else void incarca();}}>{t('pontaj.reincarca_reguli')}</button>
         <button className="buton primar" disabled={ocupat||!modificat} onClick={salveaza}>{t('ui.salveaza')}</button></div>
+        {confirmaReincarcare&&<DialogConfirmare mesaj={t('ui.renunta')} ocupat={ocupat} inchide={()=>setConfirmaReincarcare(false)} confirma={()=>{setConfirmaReincarcare(false);void incarca();}}/>}
         {config&&<><label className="camp-atribuire">{t('pontaj.atribuire')}<select name="atribuire" disabled={ocupat} value={config.atribuire} onChange={e=>setConfig(new calcul.ConfiguratiePontaj({...config,atribuire:e.target.value}))}>
             <option value="ZI_INCEPUT">{t('pontaj.atribuire_ZI_INCEPUT')}</option><option value="ZILE_CALENDARISTICE">{t('pontaj.atribuire_ZILE_CALENDARISTICE')}</option></select></label>
         {/* F04-T08 (D102): turele din noptile cu schimbarea orei, durata din program sau orele efective. */}

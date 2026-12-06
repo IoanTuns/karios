@@ -652,6 +652,86 @@ func (s *Serviciu) AdaugaDepartament(ctx context.Context, sectieID string, denum
 	})
 }
 
+// RedenumesteSectie actualizează denumirea unei secții active (F16-T69), păstrând traducerile existente în alte limbi.
+func (s *Serviciu) RedenumesteSectie(ctx context.Context, id string, denumire i18n.Text) error {
+	curata := i18n.Text{}
+	for limba, text := range denumire {
+		if text = strings.TrimSpace(text); text != "" {
+			curata[limba] = text
+		}
+	}
+	if len(curata) == 0 {
+		return eroare("date.sectie_obligatorie")
+	}
+	return s.modificaTx(ctx, func(tx *sql.Tx, q *acces.Queries) error {
+		var brut string
+		err := tx.QueryRowContext(ctx, `SELECT denumire FROM sectii WHERE id = ? AND activ = 1`, id).Scan(&brut)
+		if errors.Is(err, sql.ErrNoRows) {
+			return eroare("date.sectie_invalida")
+		}
+		if err != nil {
+			return err
+		}
+		vechi := i18n.Text{}
+		_ = json.Unmarshal([]byte(brut), &vechi)
+		nou := i18n.Text{}
+		for l, v := range vechi {
+			nou[l] = v
+		}
+		for l, v := range curata {
+			nou[l] = v
+		}
+		text, err := json.Marshal(nou)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE sectii SET denumire = ?, modificat_la = ? WHERE id = ?`, string(text), moment(), id); err != nil {
+			return err
+		}
+		return jurnal(ctx, q, "sectii", id, vechi, nou)
+	})
+}
+
+// RedenumesteDepartament actualizează denumirea unui compartiment activ (F16-T69), păstrând traducerile existente în alte limbi.
+func (s *Serviciu) RedenumesteDepartament(ctx context.Context, id string, denumire i18n.Text) error {
+	curata := i18n.Text{}
+	for limba, text := range denumire {
+		if text = strings.TrimSpace(text); text != "" {
+			curata[limba] = text
+		}
+	}
+	if len(curata) == 0 {
+		return eroare("date.departament_obligatoriu")
+	}
+	return s.modificaTx(ctx, func(tx *sql.Tx, q *acces.Queries) error {
+		var sectieID, brut string
+		err := tx.QueryRowContext(ctx, `SELECT sectie_id, denumire FROM departamente WHERE id = ? AND activ = 1`, id).Scan(&sectieID, &brut)
+		if errors.Is(err, sql.ErrNoRows) {
+			return eroare("date.departament_invalid")
+		}
+		if err != nil {
+			return err
+		}
+		vechi := i18n.Text{}
+		_ = json.Unmarshal([]byte(brut), &vechi)
+		nou := i18n.Text{}
+		for l, v := range vechi {
+			nou[l] = v
+		}
+		for l, v := range curata {
+			nou[l] = v
+		}
+		text, err := json.Marshal(nou)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE departamente SET denumire = ?, modificat_la = ? WHERE id = ?`, string(text), moment(), id); err != nil {
+			return err
+		}
+		return jurnal(ctx, q, "departamente", id, Departament{ID: id, SectieID: sectieID, Denumire: vechi}, Departament{ID: id, SectieID: sectieID, Denumire: nou})
+	})
+}
+
 func (s *Serviciu) modifica(ctx context.Context, actiune func(*acces.Queries) error) error {
 	return s.modificaTx(ctx, func(_ *sql.Tx, q *acces.Queries) error { return actiune(q) })
 }

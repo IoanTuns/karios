@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.33 - 2026-12-06
+
+- Setări și arhitectură frontend (F16-T68–F16-T72): extragerea `Setari.tsx` în modul `lazy()` și modularizarea stilurilor de Setări în `styles/setari.css`; redenumire inline pentru Secții și Departamente (`RedenumesteSectie`, `RedenumesteDepartament`) cu jurnal de audit și teste Go; înlocuirea `window.confirm` cu `<DialogConfirmare>` în `SetariLimba`, `Nomenclatoare`, `ReguliPontaj` și `CategoriiProgram`; căutare rapidă în Setări („Găsește o setare…”), sincronizarea selectorului de limbă din bara laterală cu `Limbi()` și ascunderea butonului Panou lunar în ecranele de Setări.
+
 ## 1.0.32 - 2026-12-06
 
 - Excludere manuală a mărcilor din PDF și Excel de pontaj. Mărcile inactive sunt eligibile implicit. Pontaj lunar v25, Pontaj detaliat v30, raport flexibil v29 și registru Excel v1.6.0.

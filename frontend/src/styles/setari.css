@@ -1,0 +1,44 @@
+/* Stiluri dedicate meniului și ecranelor de Setări (F16-T65..T71). */
+
+.setari { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; align-items: start; max-width: 1060px; }
+.card-setari { padding: 25px; }
+.card-setari > p { color: var(--discret); line-height: 1.8; font-size: 12px; }
+.card-setari form { margin-top: 22px; }
+.card-setari input { margin-bottom: 15px; width: 100%; }
+.card-setari .nota { padding-top: 19px; border-top: 1px solid var(--linie); font-size: 10px; margin-top: 24px; }
+.lista-sectii { padding: 0; list-style: none; }
+.lista-sectii li { padding: 11px 0; border-bottom: 1px solid var(--linie); font-size: 12px; }
+
+.card-departamente, .card-backup, .setari-limba, .setari-export-salarizare, .card-despre { grid-column: 1 / -1; }
+.setari-export-salarizare .tabel-derulant, .setari-limba .tabel-derulant { margin: 14px 0; max-width: 100%; overflow-x: auto; }
+.tabel-coloane-export { width: 100%; border-collapse: collapse; }
+.tabel-coloane-export td input, .tabel-coloane-export td select { margin-bottom: 0; min-width: 120px; }
+.tabel-traduceri { width: 100%; border-collapse: collapse; }
+
+.rand-structura { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.editare-inline-structura { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 0 !important; }
+.editare-inline-structura input { margin-bottom: 0 !important; flex: 1; min-width: 120px; }
+
+/* R6 / F16-T66: Setări › General pe sub-file cu ierarhie secundară distinctă față de bara principală. */
+.file-setari-generale { grid-column: 1 / -1; margin-top: 0; padding: 4px; border: 1px solid var(--linie); border-radius: 8px; background: var(--suprafata); width: fit-content; max-width: 100%; gap: 4px; }
+.continut-setari .file-setari-generale .buton-tab { border-color: transparent; background: transparent; color: var(--discret); font-weight: 500; padding: 5px 10px; }
+.continut-setari .file-setari-generale .buton-tab:hover:not(:disabled) { color: var(--setari-text); background: var(--subnav-selectat-fond); }
+.continut-setari .file-setari-generale .buton-tab.activ { background: var(--subnav-selectat-fond); color: var(--subnav-selectat-text); border-color: var(--setari-contur); font-weight: 600; }
+.setari .verificare-configurare { grid-column: 1 / -1; margin: 0; }
+.sectiune-setari { display: contents; }
+.sectiune-setari[hidden] { display: none; }
+
+/* F16-T71: Căutare rapidă în bara Setări. */
+.bara-setari-sus { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: -8px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--linie); }
+.bara-setari-sus .taburi-setari { margin: 0; padding-bottom: 0; border-bottom: 0; }
+.cautare-setari { position: relative; min-width: 200px; max-width: 280px; flex: 0 1 240px; }
+.cautare-setari input { width: 100%; min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--setari-contur); background: var(--suprafata); color: var(--text); }
+.rezultate-cautare-setari { position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 30; background: var(--suprafata); border: 1px solid var(--linie); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .16); list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow-y: auto; }
+.rezultate-cautare-setari li button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 6px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font-size: 12px; cursor: pointer; }
+.rezultate-cautare-setari li button:hover, .rezultate-cautare-setari li button:focus-visible { background: var(--subnav-selectat-fond); color: var(--subnav-selectat-text); }
+.rezultate-cautare-setari li small { color: var(--discret); font-size: 11px; }
+.rezultate-cautare-setari .fara-rezultate-setari { padding: 8px 10px; color: var(--discret); font-size: 12px; }
+
+@media (max-width: 960px) {
+    .setari, .organizare-departamente { grid-template-columns: 1fr; }
+}

@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ImportaFolderTraduceri, Limbi, ScrieFisierTraduceri, StareTraduceri, StergeTraduceriLimba, TraduceriLipsa, VerificaFolderTraduceri} from '../wailsjs/go/main/App';
 import {main} from '../wailsjs/go/models';
+import {DialogConfirmare} from './Formulare';
 import {reincarcaTraduceri} from './i18n';
 import {alegeLimbaInterfata, alegeLimbaRapoarte, LIMBA_RAPOARTE_INTERFATA, preferintaLimbaRapoarte} from './limba';
 import {notifica} from './Toast';
@@ -63,6 +64,7 @@ function TraduceriFolder({limbi, nume, schimbat}: {limbi: string[]; nume: (l: st
     const [limbaFisier, setLimbaFisier] = useState('en');
     const [eroare, setEroare] = useState('');
     const [ocupat, setOcupat] = useState(false);
+    const [confirmare, setConfirmare] = useState<{mesaj: string; actiune: () => void} | null>(null);
 
     const citeste = useCallback(() => { StareTraduceri().then(setStare).catch(() => {}); }, []);
     useEffect(citeste, [citeste]);
@@ -92,7 +94,7 @@ function TraduceriFolder({limbi, nume, schimbat}: {limbi: string[]; nume: (l: st
             <datalist id="traduceri-limbi">{limbi.map(l => <option key={l} value={l}>{nume(l)}</option>)}</datalist>
             <button type="button" className="buton secundar" disabled={ocupat || !limbaFisier} onClick={() => void ruleaza(() => ScrieFisierTraduceri(limbaFisier), r => notifica(t('traduceri.scris', {cale: r.cale ?? ''})))}>{t('traduceri.scrie')}</button>
             <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void ruleaza(VerificaFolderTraduceri, r => setRezumate(r.rezumate ?? []))}>{t('traduceri.verifica')}</button>
-            <button type="button" className="buton primar" disabled={ocupat || !deImportat} onClick={() => { if (window.confirm(t('traduceri.confirma_import'))) void ruleaza(ImportaFolderTraduceri, async () => { setRezumate(undefined); await reincarcaTraduceri(); schimbat(); notifica(t('traduceri.importate')); }); }}>{t('traduceri.importa')}</button>
+            <button type="button" className="buton primar" disabled={ocupat || !deImportat} onClick={() => setConfirmare({mesaj: t('traduceri.confirma_import'), actiune: () => { void ruleaza(ImportaFolderTraduceri, async () => { setRezumate(undefined); await reincarcaTraduceri(); schimbat(); window.dispatchEvent(new Event('pontix-limbi-actualizate')); notifica(t('traduceri.importate')); }); }})}>{t('traduceri.importa')}</button>
         </div>
         {rezumate && (rezumate.length && deImportat ? null : <p role="status">{t('traduceri.nimic_de_importat')}</p>)}
         {rezumate && rezumate.length > 0 && <div className="tabel-derulant"><table className="tabel-traduceri"><thead><tr>
@@ -103,9 +105,10 @@ function TraduceriFolder({limbi, nume, schimbat}: {limbi: string[]; nume: (l: st
         </tr>)}</tbody></table></div>}
         {corecturi.length ? <ul className="lista-corecturi">{corecturi.map(([l, n]) => <li key={l}>
             {t('traduceri.corecturi', {limba: nume(l), numar: String(n)})}{' '}
-            <button type="button" className="legatura" disabled={ocupat} onClick={() => { if (window.confirm(t('traduceri.confirma_stergere', {limba: nume(l)}))) void ruleaza(() => StergeTraduceriLimba(l), async () => { await reincarcaTraduceri(); schimbat(); notifica(t('traduceri.sterse')); }); }}>{t('traduceri.sterge')}</button>
+            <button type="button" className="legatura" disabled={ocupat} onClick={() => setConfirmare({mesaj: t('traduceri.confirma_stergere', {limba: nume(l)}), actiune: () => { void ruleaza(() => StergeTraduceriLimba(l), async () => { await reincarcaTraduceri(); schimbat(); window.dispatchEvent(new Event('pontix-limbi-actualizate')); notifica(t('traduceri.sterse')); }); }})}>{t('traduceri.sterge')}</button>
         </li>)}</ul> : <p className="text-discret">{t('traduceri.fara_corecturi')}</p>}
         <p className="text-discret">{t('traduceri.doar_admin')}</p>
         {eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}
+        {confirmare && <DialogConfirmare mesaj={confirmare.mesaj} ocupat={ocupat} inchide={() => setConfirmare(null)} confirma={() => { const act = confirmare.actiune; setConfirmare(null); act(); }}/>}
     </div>;
 }

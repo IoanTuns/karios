@@ -12,9 +12,11 @@ import {FiltreProfesionale,filtruProfesionalGol,corespundeProfesional} from './F
 import {PanouAjutor} from './Ajutor';
 import {lazy, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {AdaugaDepartament, AdaugaSectie, SeteazaLimbaInterfata, AtribuieCategorieProgramLot, DateInitiale, IncarcaDemo, Informatii, SalveazaAngajat, SalveazaCategorieProgram, SalveazaNormaIntreaga, SchimbaActivAngajat} from '../wailsjs/go/main/App';
+import {AdaugaDepartament, AdaugaSectie, SeteazaLimbaInterfata, AtribuieCategorieProgramLot, DateInitiale, IncarcaDemo, Informatii, Limbi, RedenumesteDepartament, RedenumesteSectie, SalveazaAngajat, SalveazaCategorieProgram, SalveazaNormaIntreaga, SchimbaActivAngajat} from '../wailsjs/go/main/App';
 import {datebaza, main} from '../wailsjs/go/models';
-import {Dialog, DialogDemo, FormularAngajat, Setari, durata, denumireSectie, denumireDepartament} from './Formulare';
+import {Dialog, DialogDemo, FormularAngajat, durata, denumireSectie, denumireDepartament} from './Formulare';
+import type {FilaSetari} from './Setari';
+import {cautaTinteSetari} from './cautareSetari';
 import {DialogImportAngajati} from './ImportDialogs';
 import {ErrorBoundary} from './ErrorBoundary';
 import {BannerAudit, BannerDoarCitire} from './Audit';
@@ -38,6 +40,7 @@ const Schimburi = lazy(() => import('./Schimburi').then(m => ({ default: m.Schim
 const CategoriiProgram = lazy(() => import('./CategoriiProgram').then(m => ({ default: m.CategoriiProgram })));
 const ReguliPontaj = lazy(() => import('./ReguliPontaj').then(m => ({ default: m.ReguliPontaj })));
 const Jurnal = lazy(() => import('./Jurnal').then(m => ({ default: m.Jurnal })));
+const Setari = lazy(() => import('./Setari').then(m => ({ default: m.Setari })));
 
 type Ecran = 'angajati' | 'pontaj' | 'planificare' | 'sarbatori' | 'schimburi' | 'categorii_program' | 'absente' | 'definire_rapoarte' | 'rapoarte' | 'asistent_ai' | 'reguli_pontaj' | 'jurnal_modificari' | 'conturi' | 'setari';
 type PerioadaLucru = {an:number;luna:number};
@@ -129,9 +132,19 @@ function App() {
     const cont = useCont();
     const [dialogCont, setDialogCont] = useState(false);
     const [dialogRaportare, setDialogRaportare] = useState(false);
+    const [limbiDisponibile, setLimbiDisponibile] = useState<string[]>(['ro', 'en']);
+    const [cautareSetariText, setCautareSetariText] = useState('');
+    const [filaSetariTintita, setFilaSetariTintita] = useState<{fila: FilaSetari; revizie: number} | undefined>(undefined);
     // Conturile se administrează doar de administrator (D045 punctul 3).
     const sectiuniVizibile = sectiuniSetari.filter(s => s !== 'conturi' || cont?.cont.rol === 'ADMINISTRATOR');
-    useEffect(() => { initializeazaSesiuneAI(); SeteazaLimbaInterfata(i18n.language).catch(() => {}); }, []);
+    useEffect(() => {
+        initializeazaSesiuneAI();
+        SeteazaLimbaInterfata(i18n.language).catch(() => {});
+        const incarcaLimbi = () => { Limbi().then(l => { if (l?.length) setLimbiDisponibile(l); }).catch(() => {}); };
+        incarcaLimbi();
+        window.addEventListener('pontix-limbi-actualizate', incarcaLimbi);
+        return () => window.removeEventListener('pontix-limbi-actualizate', incarcaLimbi);
+    }, []);
 
     useEffect(() => { document.documentElement.setAttribute('data-theme', tema); }, [tema]);
     // Fără o alegere salvată, tema se schimbă odată cu cea din Windows (UI-1).
@@ -312,9 +325,9 @@ function App() {
                     >
                         {tema === 'dark' ? `☀️ ${t('ui.tema_zi')}` : `🌙 ${t('ui.tema_noapte')}`}
                     </button>
-                    <select name="limba_interfata" className="selector-limba" aria-label={t('ui.limba_interfata')} value={i18n.language === 'en' ? 'en' : 'ro'}
+                    <select name="limba_interfata" className="selector-limba" aria-label={t('ui.limba_interfata')} value={limbiDisponibile.includes(i18n.language) ? i18n.language : 'ro'}
                         onChange={e => alegeLimbaInterfata(e.target.value)}>
-                        <option value="ro">{t('rapoarte.ro')}</option><option value="en">{t('rapoarte.en')}</option>
+                        {limbiDisponibile.map(l => <option key={l} value={l}>{i18n.exists(`rapoarte.${l}`) ? t(`rapoarte.${l}`) : l}</option>)}
                     </select>
                 </div>
             </div>
@@ -333,16 +346,44 @@ function App() {
                     <button type="button" className="buton primar" disabled={ocupat} onClick={() => deschide()}>
                         <span aria-hidden="true">＋</span>{t('ui.adauga_angajat')}</button>
                 </div>}
-                    <button type="button" className="buton secundar" onClick={()=>setPanouLunar(true)}>{t('ux30.panou_lunar')}</button>
+                    {!esteInSetari && <button type="button" className="buton secundar" onClick={()=>setPanouLunar(true)}>{t('ux30.panou_lunar')}</button>}
                     <button type="button" className="buton secundar ajutor-antet" onClick={() => setAjutor({ecran})}>{t('ajutor.buton')}</button>
                     <ZoomInterfata/>
                 </div>
             </header>
-            {esteInSetari && <nav className="taburi-sectiuni taburi-setari" aria-label={t('ui.setari')}>
-                {sectiuniVizibile.map(sub => <button key={sub} type="button" className={`buton-tab ${ecran === sub ? 'activ' : ''}`}
-                    aria-pressed={ecran === sub} disabled={ocupat || pontajOcupat}
-                    onClick={() => schimbaEcran(sub)}>{t(sub === 'setari' ? 'ui.setari_general' : `ui.${sub}`)}</button>)}
-            </nav>}
+            {esteInSetari && <div className="bara-setari-sus">
+                <nav className="taburi-sectiuni taburi-setari" aria-label={t('ui.setari')}>
+                    {sectiuniVizibile.map(sub => <button key={sub} type="button" className={`buton-tab ${ecran === sub ? 'activ' : ''}`}
+                        aria-pressed={ecran === sub} disabled={ocupat || pontajOcupat}
+                        onClick={() => schimbaEcran(sub)}>{t(sub === 'setari' ? 'ui.setari_general' : `ui.${sub}`)}</button>)}
+                </nav>
+                <div className="cautare-setari">
+                    <input
+                        type="search"
+                        name="cautare_setari"
+                        value={cautareSetariText}
+                        onChange={e => setCautareSetariText(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Escape') setCautareSetariText(''); }}
+                        placeholder={t('setari.cauta_placeholder')}
+                        aria-label={t('setari.cauta_eticheta')}
+                    />
+                    {cautareSetariText.trim() && (() => {
+                        const rezultate = cautaTinteSetari(cautareSetariText, cont?.cont.rol === 'ADMINISTRATOR', k => t(k));
+                        return <ul className="rezultate-cautare-setari" role="listbox" aria-label={t('setari.cauta_eticheta')}>
+                            {rezultate.length ? rezultate.map(r => <li key={r.id}>
+                                <button type="button" onClick={() => {
+                                    if (r.fila) setFilaSetariTintita(v => ({fila: r.fila!, revizie: (v?.revizie ?? 0) + 1}));
+                                    schimbaEcran(r.ecran);
+                                    setCautareSetariText('');
+                                }}>
+                                    <strong>{t(r.cheieTitlu)}</strong>
+                                    {r.cheieGrup && <small>{t('ui.setari')} › {t(r.cheieGrup)}</small>}
+                                </button>
+                            </li>) : <li className="fara-rezultate-setari">{t('setari.fara_rezultate')}</li>}
+                        </ul>;
+                    })()}
+                </div>
+            </div>}
             {revenireVerificare&&!verificareDeschisa&&<div className="banda-revenire-verificare" role="status"><span>{t('continuitate.verificare_origine',{perioada:String(revenireVerificare.luna).padStart(2,'0')+'.'+revenireVerificare.an})}</span><button type="button" className="legatura" onClick={()=>setVerificareDeschisa(revenireVerificare)}>{t('continuitate.reverifica')}</button><button type="button" className="legatura discreta" onClick={()=>setRevenireVerificare(null)}>{t('continuitate.incheie_verificarea')}</button></div>}
             <BannerDoarCitire/>
             <BannerAudit/>
@@ -365,10 +406,13 @@ function App() {
                     : ecran === 'rapoarte' ? <GenerareRapoarte onPerioada={actualizeazaPerioada} onModificari={setPontajModificat} onOcupat={setPontajOcupat} key={revizieNavigare} initial={perioadaLucru} date={date}/>
                     : ecran === 'asistent_ai' ? <AsistentAI intrebareAjutor={intrebareAjutor} onAjutor={(id,versiune)=>setAjutor({ecran:'asistent_ai',id,versiune})} date={date} perioadaEcran={perioadaLucru} onDeschideConcediu={c=>schimbaEcran('absente',{perioada:{an:Number(c.deLa.slice(0,4)),luna:Number(c.deLa.slice(5,7))},angajatId:c.angajatId,dupa:()=>setCerereConcediu(c)})} onDeschidePontaj={(an,luna,angajatId,data)=>schimbaEcran('pontaj',{perioada:{an,luna},angajatId,data})}/>
                     : ecran === 'setari' ? <Setari onDate={setDate} date={date} ocupat={ocupat}
+                        filaInitiala={filaSetariTintita}
                         verificareConfigurare={<ConfigurareGhidata date={date} navigheaza={(e,v)=>{if(['angajati','schimburi','categorii_program','reguli_pontaj'].includes(e)&&schimbaEcran(e as Ecran)){setVerificare(v||'');setCautare('');setSectie('');setDepartament('');setStare('activi');setFiltruProfesional({...filtruProfesionalGol});setSelectati([]);}}}/>}
                         salveazaNorma={minute => executa(() => SalveazaNormaIntreaga(minute))}
                         adaugaSectie={denumire => executa(() => AdaugaSectie({[i18n.language]: denumire}))}
-                        adaugaDepartament={(sectieID, denumire) => executa(() => AdaugaDepartament(sectieID, {[i18n.language]: denumire}))}/>
+                        adaugaDepartament={(sectieID, denumire) => executa(() => AdaugaDepartament(sectieID, {[i18n.language]: denumire}))}
+                        redenumesteSectie={(id, denumire) => executa(() => RedenumesteSectie(id, {[i18n.language]: denumire}))}
+                        redenumesteDepartament={(id, denumire) => executa(() => RedenumesteDepartament(id, {[i18n.language]: denumire}))}/>
                     : <>
                         <section className="indicatori" aria-label={t('ui.angajati')}>
                             {[['ui.total', lista.length], ['ui.activi', lista.filter(a => a.activ).length],

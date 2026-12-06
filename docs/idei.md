@@ -6,6 +6,11 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I173 | 2026-12-06 | Teste automate Vitest pentru căutarea rapidă în Setări și verificările modificărilor UI din Setări | Antigravity | transformată | F16-T72 |
+| I172 | 2026-12-06 | Căutare rapidă în Setări („Găsește o setare…”), sincronizarea selectorului de limbă din bara laterală cu toate limbile din `Limbi()` și ascunderea butonului Panou lunar în ecranele de Setări | Antigravity | transformată | [Analiza](analiza-ui-setari-1.0.28.md), F16-T71 |
+| I171 | 2026-12-06 | Înlocuirea dialogurilor native `window.confirm` cu componenta `<DialogConfirmare>` unitară (cu suport tastatură și temă dark) în SetariLimba, Nomenclatoare, ReguliPontaj și CategoriiProgram | Antigravity | transformată | [Analiza](analiza-ui-setari-1.0.28.md), F16-T70 |
+| I170 | 2026-12-06 | CRUD complet pentru Secții și Departamente (editare/redenumire și ștergere admin pentru cele nefolosite) în Setări › General › Normă și structură | Antigravity | transformată | [Analiza](analiza-ui-setari-1.0.28.md), F16-T69 |
+| I169 | 2026-12-06 | Optimizare pornire și arhitectură frontend: extragerea `Setari` + `DialogDetaliiDezvoltare` într-un modul `lazy()` separat și modularizarea stilurilor de Setări din `style.css` în `styles/setari.css` | Antigravity | transformată | [Analiza](analiza-ui-setari-1.0.28.md), F16-T68 |
 | I166 | 2026-12-05 | Clarifică dacă o gardă doar planificată intră în totalul T al PDF-ului pentru luna închisă | Codex | transformată | F12-T08 și [D127](decizii/D127-garzi-raport-luna-inchisa.md). |
 | I167 | 2026-12-05 | Aliniază populația exporturilor la închiderea lunii pentru mărcile inactive | Codex | transformată | F12-T09 și [D128](decizii/D128-excludere-manuala-pontaj.md). Excluderea se face manual. |
 | I168 | 2026-12-05 | Păstrează în Excel diferența dintre zero și valoare neaplicabilă | Codex | nouă | F12-T07. Cazuri de referință: ZNL pe marca de gardă și ore de gardă pe contractul obișnuit. |

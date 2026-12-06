@@ -1,6 +1,7 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
+import './styles/setari.css';
 import App from './App';
 import {PoartaCont} from './Conturi';
 import {initI18n} from './i18n';

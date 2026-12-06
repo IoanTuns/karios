@@ -6,7 +6,7 @@ import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ListaSchimburi} from '../wailsjs/go/main/App';
 import {datebaza} from '../wailsjs/go/models';
-import {Dialog, durata} from './Formulare';
+import {Dialog, DialogConfirmare, durata} from './Formulare';
 import {oraText} from './Schimburi';
 
 export function CategoriiProgram({date,ocupat,eroare,salveaza,reincarca,curataEroare}: {
@@ -48,7 +48,8 @@ function FormularCategorie({categorie,schimburi,ocupat,eroare,inchide,salveaza}:
     const {t,i18n}=useTranslation();
     const [c,setC]=useState(()=>new datebaza.CategorieProgram({...categorie,denumire:{...categorie.denumire},schimburi_id:[...categorie.schimburi_id]}));
     const [validare,setValidare]=useState('');
-    const renunta=()=>{if(!ocupat&&(JSON.stringify(c)===JSON.stringify(categorie)||window.confirm(t('ui.renunta'))))inchide();};
+    const [confirmaRenuntare,setConfirmaRenuntare]=useState(false);
+    const renunta=()=>{if(ocupat)return;if(JSON.stringify(c)===JSON.stringify(categorie))inchide();else setConfirmaRenuntare(true);};
     const textSchimb=(s:datebaza.Schimb)=>`${s.cod} · ${s.ora_start>=0?oraText(s.ora_start):t('pontaj.fara_ora')} · ${durata(s.durata_minute,t)}${!s.activ?` · ${t('ui.inactiv')}`:''}`;
     return <Dialog titlu={t(c.id?'program.editeaza':'program.adauga')} ocupat={ocupat} inchide={renunta}><form onSubmit={e=>{
         e.preventDefault();setValidare('');
@@ -66,5 +67,5 @@ function FormularCategorie({categorie,schimburi,ocupat,eroare,inchide,salveaza}:
                 <option value="">{t('program.fara_implicit')}</option>{schimburi.filter(s=>c.schimburi_id.includes(s.id)).map(s=><option key={s.id} value={s.id}>{textSchimb(s)}</option>)}</select><small>{t('program.implicit_indiciu')}</small></label>
             <label className="bifa latime-completa"><input name="categorie_activa" type="checkbox" checked={c.activ} onChange={e=>setC(new datebaza.CategorieProgram({...c,activ:e.target.checked}))}/>{t('program.activa')}</label>
         </fieldset>
-    </div><footer className="subsol-dialog"><button type="button" className="buton secundar" disabled={ocupat} onClick={renunta}>{t('ui.anuleaza')}</button><button className="buton primar" disabled={ocupat}>{t('ui.salveaza')}</button></footer></form></Dialog>;
+    </div><footer className="subsol-dialog"><button type="button" className="buton secundar" disabled={ocupat} onClick={renunta}>{t('ui.anuleaza')}</button><button className="buton primar" disabled={ocupat}>{t('ui.salveaza')}</button></footer></form>{confirmaRenuntare&&<DialogConfirmare mesaj={t('ui.renunta')} ocupat={ocupat} inchide={()=>setConfirmaRenuntare(false)} confirma={()=>{setConfirmaRenuntare(false);inchide();}}/>}</Dialog>;
 }

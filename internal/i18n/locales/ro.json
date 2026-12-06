@@ -2533,6 +2533,11 @@
   "rapoarte.timp_pdf": "Generarea și validarea PDF: {{ms}} ms",
   "sarbatori.vezi_date_import": "Vezi datele de adăugat ({{numar}})",
   "setari.sectiuni_general": "Secțiuni generale",
+  "setari.cauta_placeholder": "Găsește o setare…",
+  "setari.cauta_eticheta": "Căutare rapidă în Setări",
+  "setari.fara_rezultate": "Nicio setare potrivită.",
+  "ui.confirmare": "Confirmare",
+  "ui.confirma": "Confirmă",
   "export_salarizare.muta_sus": "Mută coloana mai sus",
   "export_salarizare.muta_jos": "Mută coloana mai jos"
 }

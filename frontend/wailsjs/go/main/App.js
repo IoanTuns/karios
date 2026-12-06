@@ -14,6 +14,14 @@ export function AdaugaSectie(arg1) {
   return window['go']['main']['App']['AdaugaSectie'](arg1);
 }
 
+export function RedenumesteSectie(arg1, arg2) {
+  return window['go']['main']['App']['RedenumesteSectie'](arg1, arg2);
+}
+
+export function RedenumesteDepartament(arg1, arg2) {
+  return window['go']['main']['App']['RedenumesteDepartament'](arg1, arg2);
+}
+
 export function AnalizeazaImportAngajati(arg1, arg2) {
   return window['go']['main']['App']['AnalizeazaImportAngajati'](arg1, arg2);
 }

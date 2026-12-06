@@ -2533,6 +2533,11 @@
   "rapoarte.timp_pdf": "PDF generation and validation: {{ms}} ms",
   "sarbatori.vezi_date_import": "View dates to add ({{numar}})",
   "setari.sectiuni_general": "General sections",
+  "setari.cauta_placeholder": "Find a setting…",
+  "setari.cauta_eticheta": "Quick search in Settings",
+  "setari.fara_rezultate": "No matching setting.",
+  "ui.confirmare": "Confirmation",
+  "ui.confirma": "Confirm",
   "export_salarizare.muta_sus": "Move column up",
   "export_salarizare.muta_jos": "Move column down"
 }

@@ -1134,10 +1134,13 @@ try {
     await asteapta(()=>evalueaza(`document.querySelector('.traduceri-folder')?.textContent.includes('Nu există traduceri importate')`),'Secțiunea traducerilor din folder lipsește.');
     await apasa('Verifică folderul');
     await asteapta(()=>evalueaza(`document.querySelectorAll('.tabel-traduceri tbody tr').length===1`),'Verificarea folderului de traduceri nu arată rezumatul.');
-    await evalueaza(`window.confirm=()=>true`);
     await apasa('Importă traducerile');
+    await asteapta(()=>evalueaza(`Boolean(document.querySelector('dialog[open]'))`),'Dialog confirmare import traduceri lipsă.');
+    await apasa('Confirmă');
     await asteapta(()=>evalueaza(`JSON.parse(localStorage.getItem('pontix-test')).corecturiTraduceri?.en===2 && document.querySelector('.lista-corecturi')?.textContent.includes('2')`),'Importul traducerilor nu este afișat.');
     await apasa('Șterge traducerile importate');
+    await asteapta(()=>evalueaza(`Boolean(document.querySelector('dialog[open]'))`),'Dialog confirmare ștergere traduceri lipsă.');
+    await apasa('Confirmă');
     await asteapta(()=>evalueaza(`document.querySelector('.traduceri-folder')?.textContent.includes('Nu există traduceri importate')`),'Ștergerea traducerilor importate nu este afișată.');
     // F10-T03 (D108): editorul modelelor de export pentru salarizare.
     await apasa('Export salarizare');

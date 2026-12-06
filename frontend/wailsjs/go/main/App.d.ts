@@ -19,6 +19,10 @@ export function AdaugaSchimbareContract(arg1:acces.SchimbareContract):Promise<ma
 
 export function AdaugaSectie(arg1:i18n.Text):Promise<main.RaspunsDate>;
 
+export function RedenumesteSectie(arg1:string,arg2:i18n.Text):Promise<main.RaspunsDate>;
+
+export function RedenumesteDepartament(arg1:string,arg2:i18n.Text):Promise<main.RaspunsDate>;
+
 export function AnalizeazaImportAngajati(arg1:string,arg2:string):Promise<main.RaspunsAnalizaImportAngajati>;
 
 export function AnalizeazaImportSarbatori(arg1:string,arg2:string):Promise<main.RaspunsAnalizaImportSarbatori>;

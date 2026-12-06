@@ -86,6 +86,14 @@ func (a *App) AdaugaDepartament(sectieID string, denumire i18n.Text) RaspunsDate
 	return a.raspunsDate(datebaza.Nou(a.db).AdaugaDepartament(a.contextLucru(), sectieID, denumire))
 }
 
+func (a *App) RedenumesteSectie(id string, denumire i18n.Text) RaspunsDate {
+	return a.raspunsDate(datebaza.Nou(a.db).RedenumesteSectie(a.contextLucru(), id, denumire))
+}
+
+func (a *App) RedenumesteDepartament(id string, denumire i18n.Text) RaspunsDate {
+	return a.raspunsDate(datebaza.Nou(a.db).RedenumesteDepartament(a.contextLucru(), id, denumire))
+}
+
 func (a *App) IncarcaDemo() RaspunsDate {
 	return a.raspunsDate(datebaza.Nou(a.db).IncarcaDemo(a.contextLucru()))
 }
