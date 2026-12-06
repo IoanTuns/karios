@@ -10,6 +10,7 @@ O lună închisă nu se mai poate modifica și calculul ei rămâne înghețat. 
 
 | ID | Task | Stare | Responsabil | Note |
 | --- | --- | --- | --- | --- |
+| F12-T08 | Folosește valorile din Pontaj în raportul detaliat al lunii închise | în lucru | Codex | Regulă confirmată de utilizator pe 2026-12-06. Cazul din F12-T07 devine test de regresie. |
 | F12-T07 | Build curat 1.0.30 și verifică valorile comune din Pontaj, PDF și Excel | gata | Codex | Bază: `1a5793a`. Arhivă și manuale verificate. Trei diferențe reproduse pe date fictive. Pas următor: confirmarea regulii privind garda planificată, apoi I166–I168. |
 | F12-T01 | Închiderea și redeschiderea lunii; înghețarea pontajului și planificării împotriva modificărilor | gata | Antigravity | Implementat în 0.51.0: migrarea 0019 `stare_luni`, protecție în `SalveazaSchita` și `SalveazaPlanificare` (`pontaj.luna_inchisa`), banner vizual în `Pontaj.tsx` și buton de închidere/redeschidere cu confirmare. |
 | F12-T02 | Ecranul jurnalului de modificări | gata | Claude | 0.65.0: ecran în Setări, filtre, diferențe pe câmpuri, export CSV. Vine din F06-T04 (tabelul complet) |
@@ -28,4 +29,4 @@ Octombrie 2026, numai date fictive. Proba folosește scenariul `dateGarziDetalia
 | Marcă inactivă cu pontaj în luna verificată | `DEMO-R02` apare în PDF cu `T=7 h`. Foaia Excel omite marca. După stabilirea domeniului dorit, ambele exporturi trebuie comparate pentru aceeași populație. |
 | Valoare neaplicabilă pe marca de gardă și valori zero reale | `ZNL` pentru `GARDA-R01` este gol în grilă și PDF, dar `0` în Excel. Pentru `DEMO-R01`, orele de gardă sunt de asemenea neaplicabile și apar `0` în Excel. Verificarea formatului trebuie să distingă zero de valoarea neaplicabilă. |
 
-Șabloanele de probă, cele două PDF-uri, textul extras și registrul fictiv sunt în `build/bin/F12-T07-proba/`. Pentru reluare, copiază `proba_concordanta_f12_test.go` în `internal/rapoarte/` și `probaConcordantaF12.test.ts` în `frontend/src/`, setează `PONTIX_PROBA_F12` la calea absolută a directorului de probă și rulează `go test ./internal/rapoarte -run '^TestProbaConcordantaF12$' -count=1 -v`, apoi `npm test --prefix frontend -- src/probaConcordantaF12.test.ts`.
+Șabloanele de probă, cele două PDF-uri, textul extras și registrul fictiv sunt în `build/bin/F12-T07-proba/`. Pentru reluare în checkout-ul `1a5793a`, copiază `proba_concordanta_f12_test.go.txt` ca `internal/rapoarte/proba_concordanta_f12_test.go` și `probaConcordantaF12.test.ts` în `frontend/src/`, setează `PONTIX_PROBA_F12` la calea absolută a directorului de probă și rulează `go test ./internal/rapoarte -run '^TestProbaConcordantaF12$' -count=1 -v`, apoi `npm test --prefix frontend -- src/probaConcordantaF12.test.ts`.

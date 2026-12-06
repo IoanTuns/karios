@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.31 - 2026-12-06
+
+- Pontaj detaliat pentru lunile închise folosește valorile din grila Pontaj. Gărzile prezente doar în Planificare sunt vizibile în Grafic gărzi. Pontaj detaliat v29 și raport flexibil v28.
+
 ## 1.0.30 - 2026-12-05
 
 - Setări (F16-T65, F16-T66, F16-T67): sub-filele *Limbă*, *Export salarizare* și *Despre* ocupă toată lățimea disponibilă, tabelele din *Export* și *Limbă* au derulare orizontală sigură, iar grila *Setări* trece pe o coloană pe ferestre înguste. Ierarhie vizuală distinctă între filele principale și sub-filele din *General*, `<ConfigurareGhidata>` mutat în *Normă și structură*, etichete ARIA distincte și `aria-label` pe butoanele `↑`/`↓`. Montare la cerere pentru *Copii de siguranță*, *Limbă*, *Export salarizare* și *Despre*, protecție pentru modificări nesalvate în *Export*, *Normă* și *Nomenclatoare*, și sincronizare a selectorului de secție la adăugarea primei secții.

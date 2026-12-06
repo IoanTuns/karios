@@ -6,7 +6,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
-| I166 | 2026-12-05 | Clarifică dacă o gardă doar planificată intră în totalul T al PDF-ului pentru luna închisă | Codex | nouă | F12-T07. Caz reprodus cu 24 h în grilă și 48 h în PDF. |
+| I166 | 2026-12-05 | Clarifică dacă o gardă doar planificată intră în totalul T al PDF-ului pentru luna închisă | Codex | transformată | F12-T08 și [D127](decizii/D127-garzi-raport-luna-inchisa.md). |
 | I167 | 2026-12-05 | Aliniază populația exporturilor la închiderea lunii pentru mărcile inactive cu date | Codex | nouă | F12-T07. Verifică domeniul comun și păstrarea istoricului. |
 | I168 | 2026-12-05 | Păstrează în Excel diferența dintre zero și valoare neaplicabilă | Codex | nouă | F12-T07. Cazuri de referință: ZNL pe marca de gardă și ore de gardă pe contractul obișnuit. |
 | I165 | 2026-12-05 | Performanță și siguranța datelor în Setări › General: montare la cerere per filă (fără RPC-uri inutile la deschidere), protecție modificări nesalvate (`semnaleazaModificari`) pentru Export salarizare, Normă și Nomenclatoare, și sincronizarea selectorului `sectieDepartament` la adăugarea primei secții | Antigravity | transformată | [Analiza](analiza-ui-setari-1.0.28.md), F16-T67 |

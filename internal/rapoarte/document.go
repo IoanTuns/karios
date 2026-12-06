@@ -356,14 +356,20 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 		if err != nil {
 			return Document{}, traduce(err)
 		}
-		inceput, _ := time.Parse(time.DateOnly, deLa)
-		plan, err := q.ListaPlanificare(ctx, acces.ListaPlanificareParams{DataDeLa: inceput.AddDate(0, 0, -2).Format(time.DateOnly), DataPanaLa: panaLa})
-		if err != nil {
+		var inchisa bool
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM stare_luni WHERE an=? AND luna=? AND stare='INCHISA')`, c.An, c.Luna).Scan(&inchisa); err != nil {
 			return Document{}, traduce(err)
 		}
-		for _, g := range plan {
-			if legaturiGarzi[g.AngajatID] != "" && g.Sectiune == "GARZI" && g.Activ == 1 {
-				garziRaport = append(garziRaport, g)
+		if !inchisa {
+			inceput, _ := time.Parse(time.DateOnly, deLa)
+			plan, err := q.ListaPlanificare(ctx, acces.ListaPlanificareParams{DataDeLa: inceput.AddDate(0, 0, -2).Format(time.DateOnly), DataPanaLa: panaLa})
+			if err != nil {
+				return Document{}, traduce(err)
+			}
+			for _, g := range plan {
+				if legaturiGarzi[g.AngajatID] != "" && g.Sectiune == "GARZI" && g.Activ == 1 {
+					garziRaport = append(garziRaport, g)
+				}
 			}
 		}
 		// Ordinea initiala a persoanelor principale ramane stabila; subtipurile urmeaza imediat dupa ele.

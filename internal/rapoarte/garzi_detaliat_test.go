@@ -10,6 +10,7 @@ import (
 	"pontix/internal/datebaza"
 	"pontix/internal/rapoarte/detaliat"
 	"pontix/internal/versiune"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -38,6 +39,41 @@ func valoriRand(doc Document, i int) map[string]string {
 		r[c.Cod] = doc.Randuri[i].Valori[j]
 	}
 	return r
+}
+
+func TestDetaliatLunaInchisaFolosestePontajulEfectiv(t *testing.T) {
+	m := pregateste(t)
+	dateGarziDetaliat(t, m)
+	ctx := context.Background()
+	if _, err := m.db.Exec(`INSERT INTO pontaj_ciorne(angajat_id,data,valoare,modificat_la) VALUES('g','2026-10-17','G24','x')`); err != nil {
+		t.Fatal(err)
+	}
+	s := datebaza.Nou(m.db)
+	c := Cerere{An: 2026, Luna: 10, Limba: "ro"}
+	d := modelFlexTest()
+	d.Continut.Flexibil.SQL = `SELECT marca, total_T, z05, z17 FROM pontaj_detaliat WHERE marca='GARDA-R01'`
+	verifica := func(asteptat []string) {
+		t.Helper()
+		doc, err := m.s.PrevizualizeazaFlexibil(ctx, d, c, momentFix)
+		if err != nil || len(doc.Randuri) != 1 || strings.Join(doc.Randuri[0].Valori, "|") != strings.Join(asteptat, "|") {
+			t.Fatalf("raport: %+v, eroare %v; asteptat %v", doc.Randuri, err, asteptat)
+		}
+	}
+	verifica([]string{"GARDA-R01", "48", "24", "24"})
+	cGrafic := c
+	cGrafic.ModelID = "raport-garzi"
+	graficInitial, err := m.s.Pregateste(ctx, cGrafic, momentFix)
+	if err != nil || len(graficInitial.Randuri) == 0 {
+		t.Fatalf("grafic initial: %v", err)
+	}
+	if _, err := s.SeteazaStareLuna(ctx, c.An, c.Luna, "INCHISA", "Proba pe date fictive", "Codex"); err != nil {
+		t.Fatal(err)
+	}
+	verifica([]string{"GARDA-R01", "24", "", "24"})
+	graficFinal, err := m.s.Pregateste(ctx, cGrafic, momentFix)
+	if err != nil || !reflect.DeepEqual(graficInitial.Randuri, graficFinal.Randuri) {
+		t.Fatalf("graficul garzilor s-a schimbat: %v", err)
+	}
 }
 func TestDetaliatGarziMarciDistincteFaraDublare(t *testing.T) {
 	m := pregateste(t)

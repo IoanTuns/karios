@@ -259,6 +259,8 @@ Duratele sunt nominale. Pentru nopțile cu schimbarea orei, vezi opțiunea de ma
 
 În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.
 
+Pentru o lună închisă, **Pontaj detaliat** preia valorile efective din grila Pontaj. Consultă **Grafic gărzi** pentru gărzile care figurează doar în Planificare.
+
 ### Generează un PDF
 
 1. Salvează mai întâi datele ecranului în care ai lucrat.
