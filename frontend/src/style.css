@@ -989,6 +989,7 @@ tr:nth-child(3n) .avatar { background: #f3ede4; color: #8a7251; }
 .previzualizare-plan-ai p { overflow-wrap: anywhere; }
 .tabel-plan-ai { margin: .75rem 0; }
 .tabel-stergere-ai { max-height: 16rem; overflow: auto; }
+.lista-excluderi-pontaj { max-height: 16rem; overflow: auto; }
 .tabel-plan-ai table { border-collapse: collapse; width: 100%; }
 .tabel-plan-ai th, .tabel-plan-ai td { padding: .45rem; border-bottom: 1px solid #ccd7d6; text-align: left; }
 .tabel-plan-ai th { position: sticky; top: -8px; z-index: 1; }

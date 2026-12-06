@@ -274,6 +274,8 @@ Tipărirea se confirmă în aplicația PDF, alegând imprimanta și paginile. Sc
 
 Din **Pontaj → Export Excel (.xlsx)** generezi registrul Excel al perioadei. Verifică fișierul exportat înainte de utilizare. Exportul de documente nu înlocuiește backupul bazei și nu dovedește închiderea lunii.
 
+Pontajul lunar și detaliat și registrul Excel includ implicit și mărcile inactive. Pentru o omitere explicită, deschide **Mărci excluse manual** și bifează mărcile de scos. În **Rapoarte**, alegerea se aplică atât PDF-ului, cât și Excelului exportat din previzualizare. În **Pontaj**, alegerea din dialog se aplică celor două foi din registrul Excel curent.
+
 ### Personalizează un model
 
 În **Setări → Definire rapoarte**, duplică un model când vrei o variantă independentă. Configurează antetul, coloanele, subsolul, pagina și textele în limbile necesare. Poți folosi imaginile acceptate de editor. Salvează, apoi generează din nou pentru a verifica paginarea. Folosește doar câmpurile de înlocuire afișate în editor.

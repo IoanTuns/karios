@@ -10,6 +10,7 @@ O lună închisă nu se mai poate modifica și calculul ei rămâne înghețat. 
 
 | ID | Task | Stare | Responsabil | Note |
 | --- | --- | --- | --- | --- |
+| F12-T09 | Exclude mărcile din PDF și Excel de pontaj doar prin selecția operatorului | în lucru | Codex | Regulă confirmată de utilizator pe 2026-12-06. |
 | F12-T08 | Folosește valorile din Pontaj în raportul detaliat al lunii închise | gata | Codex | D127, Pontix 1.0.31 din `55d820c`. Regresia și pachetul cu manuale sunt verificate. Pasul următor: I167 și I168. |
 | F12-T07 | Build curat 1.0.30 și verifică valorile comune din Pontaj, PDF și Excel | gata | Codex | Bază: `1a5793a`. Arhivă și manuale verificate. Trei diferențe reproduse pe date fictive. Pas următor: confirmarea regulii privind garda planificată, apoi I166–I168. |
 | F12-T01 | Închiderea și redeschiderea lunii; înghețarea pontajului și planificării împotriva modificărilor | gata | Antigravity | Implementat în 0.51.0: migrarea 0019 `stare_luni`, protecție în `SalveazaSchita` și `SalveazaPlanificare` (`pontaj.luna_inchisa`), banner vizual în `Pontaj.tsx` și buton de închidere/redeschidere cu confirmare. |

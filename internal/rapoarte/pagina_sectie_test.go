@@ -83,10 +83,10 @@ func TestRaportFaraSectie(t *testing.T) {
 	if r := marci("s"); fmt.Sprint(r) != "[DEMO-R01 DEMO-R02]" {
 		t.Fatal("sectia s", r)
 	}
-	if r := marci(FaraSectie); fmt.Sprint(r) != "[DEMO-R04]" {
+	if r := marci(FaraSectie); fmt.Sprint(r) != "[DEMO-R04 DEMO-R03]" {
 		t.Fatal("fara sectie", r)
 	}
-	if r := marci(""); len(r) != 3 {
+	if r := marci(""); len(r) != 4 {
 		t.Fatal("toate", r)
 	}
 }

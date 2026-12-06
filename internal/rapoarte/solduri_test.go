@@ -11,7 +11,7 @@ func TestDetaliatSoldInitialDupaMarca(t *testing.T) {
 	if _, e := m.db.Exec(`INSERT INTO initializari_pontaj(angajat_id,luna,minute,co_zile,modificat_la) VALUES('a','2026-10',90,0,'test')`); e != nil {
 		t.Fatal(e)
 	}
-	d, e := m.s.Pregateste(context.Background(), Cerere{ModelID: "raport-pontaj-detaliat", An: 2026, Luna: 10, Limba: "ro"}, momentFix)
+	d, e := m.s.Pregateste(context.Background(), Cerere{ModelID: "raport-pontaj-detaliat", An: 2026, Luna: 10, Limba: "ro", AngajatID: "a"}, momentFix)
 	if e != nil {
 		t.Fatal(e)
 	}

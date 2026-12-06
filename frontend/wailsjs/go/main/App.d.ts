@@ -111,6 +111,8 @@ export function ExportaPlanAICSV(arg1:ai.IntentiePlan,arg2:string,arg3:string,ar
 
 export function ExportaPontajExcel(arg1:number,arg2:number,arg3:string):Promise<main.RaspunsExportExcel>;
 
+export function ExportaPontajExcelCuExcluderi(arg1:number,arg2:number,arg3:string,arg4:Array<string>):Promise<main.RaspunsExportExcel>;
+
 export function ExportaSalarizare(arg1:string,arg2:number,arg3:number,arg4:string):Promise<main.RaspunsExportSalarizare>;
 
 export function FinalizeazaRaportPdfme(arg1:string,arg2:string):Promise<main.RaspunsRaport>;

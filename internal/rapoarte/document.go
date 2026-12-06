@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -45,6 +46,7 @@ type Cerere struct {
 	ContracteID []string `json:"contracte_id,omitempty"`
 	Pozitii     []string `json:"pozitii,omitempty"`
 	Garzi       []string `json:"garzi,omitempty"`
+	ExclusiID   []string `json:"exclusi_id,omitempty"`
 }
 type Coloana struct {
 	Cod     string `json:"cod"`
@@ -314,7 +316,6 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 		return ""
 	}
 	celule := map[string]string{}
-	cuDate := map[string]bool{}
 	for _, v := range ciorne {
 		celule[v.AngajatID+"/"+v.Data] = v.Valoare
 		if coduri := calcul.CoduriPrograme(v.Valoare); len(coduri) > 1 {
@@ -326,14 +327,10 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 			descrieri[v.Valoare] = strings.Join(texte, " + ")
 			categorii[v.Valoare] = strings.Join(cat, " + ")
 		}
-		if v.Valoare != "" {
-			cuDate[v.AngajatID] = true
-		}
 	}
 	for _, v := range absente {
 		if v.Activ == 1 {
 			celule[v.AngajatID+"/"+v.Data] = v.Cod
-			cuDate[v.AngajatID] = true
 		}
 	}
 	legaturiGarzi := asocieri
@@ -416,7 +413,6 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 		configuratie = cfg
 		for _, z := range rezultat.Celule {
 			ore[z.AngajatID+"/"+z.Data] = calcul.TextValoarePontaj(calcul.ValoarePontaj{Sutimi: z.Minute * 100, Unitate: "ORE", Definita: z.Calculabil})
-			cuDate[z.AngajatID] = true
 		}
 		for _, r := range rezultat.Totaluri {
 			totaluri[r.AngajatID] = r.Valori
@@ -570,10 +566,7 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 			continue
 		}
 		selectat := c.AngajatID == "" || a.ID == c.AngajatID || (d.Continut.Sursa == "PONTAJ_DETALIAT" && familie(a.ID) == familie(c.AngajatID))
-		if !sectieCeruta(c.SectieID, a.SectieID) || (c.DepartamentID != "" && optional(a.DepartamentID) != c.DepartamentID) || !selectat {
-			continue
-		}
-		if (d.Continut.Sursa == "PONTAJ_LUNAR" || d.Continut.Sursa == "PONTAJ_DETALIAT") && a.Activ == 0 && !cuDate[a.ID] {
+		if !sectieCeruta(c.SectieID, a.SectieID) || (c.DepartamentID != "" && optional(a.DepartamentID) != c.DepartamentID) || !selectat || slices.Contains(c.ExclusiID, a.ID) {
 			continue
 		}
 		if d.Continut.Sursa == "GRAFIC_GARZI" && a.Activ == 0 && !cuPlanificare[a.ID] {

@@ -198,6 +198,10 @@ export function ExportaPontajExcel(arg1, arg2, arg3) {
   return window['go']['main']['App']['ExportaPontajExcel'](arg1, arg2, arg3);
 }
 
+export function ExportaPontajExcelCuExcluderi(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['ExportaPontajExcelCuExcluderi'](arg1, arg2, arg3, arg4);
+}
+
 export function ExportaSalarizare(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['ExportaSalarizare'](arg1, arg2, arg3, arg4);
 }

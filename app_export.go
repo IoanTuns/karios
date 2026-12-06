@@ -23,6 +23,10 @@ type RaspunsExportExcel struct {
 // ExportaPontajExcel generează registrul complet Excel (pontaj + centralizator salarii) și oferă opțiunea de salvare pe disc.
 // limba: limba textelor din fișier (limba implicită a rapoartelor, F10-T06); necunoscută = limba implicită.
 func (a *App) ExportaPontajExcel(an, luna int, limba string) RaspunsExportExcel {
+	return a.ExportaPontajExcelCuExcluderi(an, luna, limba, nil)
+}
+
+func (a *App) ExportaPontajExcelCuExcluderi(an, luna int, limba string, exclusiID []string) RaspunsExportExcel {
 	l := i18n.Limba(limba)
 	if l != i18n.Romana && l != i18n.Engleza {
 		l = i18n.Implicita
@@ -48,6 +52,7 @@ func (a *App) ExportaPontajExcel(an, luna int, limba string) RaspunsExportExcel 
 		Luna:      luna,
 		Date:      date,
 		Schita:    schita,
+		ExclusiID: exclusiID,
 		Sarbatori: hartaSarb,
 		Limba:     l,
 	})

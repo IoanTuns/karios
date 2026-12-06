@@ -3,6 +3,7 @@ package exportexcel
 import (
 	"bytes"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -18,7 +19,7 @@ import (
 )
 
 // VersiuneExport reprezintă versiunea formatului de export Excel (D009).
-const VersiuneExport = "1.5.0"
+const VersiuneExport = "1.6.0"
 
 // OptiuniExport conține parametrii pentru generarea registrului Excel.
 type OptiuniExport struct {
@@ -26,6 +27,7 @@ type OptiuniExport struct {
 	Luna      int
 	Date      datebaza.Date
 	Schita    datebaza.SchitaLuna
+	ExclusiID []string
 	Sarbatori map[string]string // data AAAA-LL-ZZ -> denumire
 	// GeneratLa: momentul scris in antet; zero = acum. Testul de referinta il fixeaza (F10-T05).
 	GeneratLa time.Time
@@ -200,6 +202,7 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 
 	// Sortăm angajații alfabetic
 	angajati := append([]datebaza.Angajat{}, opt.Date.Angajati...)
+	angajati = slices.DeleteFunc(angajati, func(a datebaza.Angajat) bool { return slices.Contains(opt.ExclusiID, a.ID) })
 	sort.Slice(angajati, func(i, j int) bool {
 		if angajati[i].Nume != angajati[j].Nume {
 			return angajati[i].Nume < angajati[j].Nume
@@ -211,9 +214,6 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 	nrCrt := 1
 
 	for _, a := range angajati {
-		if !a.Activ {
-			continue
-		}
 		cIdx := 1
 
 		// Nr. crt.
@@ -347,9 +347,6 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 		rC := 5
 		nrC := 1
 		for _, a := range angajati {
-			if !a.Activ {
-				continue
-			}
 			tot := hartaTotaluri[a.ID]
 			extrageFloat := func(cheie string) float64 {
 				if v, ok := tot.Valori[cheie]; ok && v.Definita {

@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.32 - 2026-12-06
+
+- Excludere manuală a mărcilor din PDF și Excel de pontaj. Mărcile inactive sunt eligibile implicit. Pontaj lunar v25, Pontaj detaliat v30, raport flexibil v29 și registru Excel v1.6.0.
+
 ## 1.0.31 - 2026-12-06
 
 - Pontaj detaliat pentru lunile închise folosește valorile din grila Pontaj. Gărzile prezente doar în Planificare sunt vizibile în Grafic gărzi. Pontaj detaliat v29 și raport flexibil v28.

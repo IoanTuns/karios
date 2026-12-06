@@ -9,6 +9,7 @@ import (
 	"pontix/internal/datebaza"
 	"pontix/internal/i18n"
 	"pontix/internal/identitate"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -84,7 +85,7 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 	ra := [][]any{}
 	for _, a := range oameni {
 		p := profile[a.ID]
-		if !p.corespunde(c) || (c.AngajatID != "" && a.ID != c.AngajatID) || !sectieCeruta(c.SectieID, a.SectieID) || (c.DepartamentID != "" && optional(a.DepartamentID) != c.DepartamentID) {
+		if !p.corespunde(c) || (c.AngajatID != "" && a.ID != c.AngajatID) || !sectieCeruta(c.SectieID, a.SectieID) || (c.DepartamentID != "" && optional(a.DepartamentID) != c.DepartamentID) || slices.Contains(c.ExclusiID, a.ID) {
 			continue
 		}
 		inclus[a.ID] = true

@@ -53,7 +53,7 @@ func TestFMPDupaConfiguratieSalvata(t *testing.T) {
 		if !contine(reguli["CVE"], "FMP") || surse["FMP"] != "ZILE_ABSENTA" || !contine(reguli["FMP"], "FMP") || !contine(reguli["OL"], "FMP") {
 			t.Fatalf("salvata=%v: reguli %v %v", salvata, surse, reguli)
 		}
-		doc, err := m.s.Pregateste(ctx, Cerere{ModelID: "raport-pontaj-detaliat", An: 2026, Luna: 10, Limba: "ro"}, momentFix)
+		doc, err := m.s.Pregateste(ctx, Cerere{ModelID: "raport-pontaj-detaliat", An: 2026, Luna: 10, Limba: "ro", AngajatID: "a"}, momentFix)
 		if err != nil {
 			t.Fatal(err)
 		}

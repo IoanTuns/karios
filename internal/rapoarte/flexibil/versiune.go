@@ -13,4 +13,4 @@ package flexibil
 // total_OS in tabelul de date pontaj_detaliat (23, F09-T37).
 // 27 adauga afisarea zerourilor, numarul curent si campurile lunii (F09-T47).
 // 28 preia pontajul efectiv pentru pontaj_detaliat in luna inchisa (D127).
-const Versiune = 28
+const Versiune = 29

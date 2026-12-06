@@ -4609,6 +4609,7 @@ export namespace rapoarte {
 	    contracte_id?: string[];
 	    pozitii?: string[];
 	    garzi?: string[];
+	    exclusi_id?: string[];
 	    grup_id: string;
 	    functie_id: string;
 	    contract_id: string;
@@ -4634,6 +4635,7 @@ export namespace rapoarte {
 	        this.contracte_id = source["contracte_id"];
 	        this.pozitii = source["pozitii"];
 	        this.garzi = source["garzi"];
+	        this.exclusi_id = source["exclusi_id"];
 	        this.grup_id = source["grup_id"];
 	        this.functie_id = source["functie_id"];
 	        this.contract_id = source["contract_id"];

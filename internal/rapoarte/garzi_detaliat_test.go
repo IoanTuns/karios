@@ -41,6 +41,35 @@ func valoriRand(doc Document, i int) map[string]string {
 	return r
 }
 
+func TestRapoartePontajExcludNumaiMarcileAlese(t *testing.T) {
+	m := pregateste(t)
+	fixture(t, m)
+	ctx := context.Background()
+	for _, model := range []string{"raport-pontaj", "raport-pontaj-detaliat"} {
+		for _, exclusi := range [][]string{nil, {"a", "b"}} {
+			c := Cerere{An: 2026, Luna: 10, Limba: "ro", ModelID: model, ExclusiID: exclusi}
+			doc, err := m.s.Pregateste(ctx, c, momentFix)
+			if err != nil {
+				t.Fatal(err)
+			}
+			marci := map[string]bool{}
+			for i := range doc.Randuri {
+				marci[valoriRand(doc, i)["marca"]] = true
+			}
+			if !marci["DEMO-R03"] || marci["DEMO-R01"] != (len(exclusi) == 0) || marci["DEMO-R02"] != (len(exclusi) == 0) {
+				t.Fatalf("%s: excluderi %v, marci %v", model, exclusi, marci)
+			}
+		}
+	}
+	d := modelFlexTest()
+	d.Continut.Sursa = "SQL_LIBER"
+	d.Continut.Flexibil.SQL = `SELECT p.marca FROM pontaj_detaliat p JOIN angajati a ON a.marca=p.marca ORDER BY p.marca`
+	c := Cerere{An: 2026, Luna: 10, Limba: "ro", ExclusiID: []string{"a", "b"}}
+	if doc, err := m.s.PrevizualizeazaFlexibil(ctx, d, c, momentFix); err != nil || len(doc.Randuri) != 1 || doc.Randuri[0].Valori[0] != "DEMO-R03" {
+		t.Fatalf("raport SQL: randuri %+v, eroare %v", doc.Randuri, err)
+	}
+}
+
 func TestDetaliatLunaInchisaFolosestePontajulEfectiv(t *testing.T) {
 	m := pregateste(t)
 	dateGarziDetaliat(t, m)

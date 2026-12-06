@@ -106,7 +106,7 @@ func TestDetaliatFolosesteAceleasiOreSiReguliCaGrila(t *testing.T) {
 	if err = s.SalveazaConfiguratiePontaj(ctx, c); err != nil {
 		t.Fatal(err)
 	}
-	doc, err := m.s.Pregateste(ctx, Cerere{ModelID: "raport-pontaj-detaliat", An: 2026, Luna: 10, Limba: "ro"}, momentFix)
+	doc, err := m.s.Pregateste(ctx, Cerere{ModelID: "raport-pontaj-detaliat", An: 2026, Luna: 10, Limba: "ro", AngajatID: "a"}, momentFix)
 	if err != nil {
 		t.Fatal(err)
 	}

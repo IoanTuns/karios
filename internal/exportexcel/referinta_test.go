@@ -81,6 +81,30 @@ func TestReferintaExportExcel(t *testing.T) {
 	}
 }
 
+func TestExportExcelExcludeNumaiMarcileAlese(t *testing.T) {
+	opt := OptiuniExport{An: 2026, Luna: 10, Date: datebaza.Date{Angajati: []datebaza.Angajat{
+		{ID: "a", Marca: "T001", Activ: true}, {ID: "b", Marca: "T002"}, {ID: "c", Marca: "T003"},
+	}}, Schita: datebaza.SchitaLuna{Celule: []datebaza.CelulaSchita{{AngajatID: "b", Data: "2026-10-01", Valoare: "Z7"}}}}
+	for _, exclusi := range [][]string{nil, {"a", "b"}} {
+		opt.ExclusiID = exclusi
+		brut, err := GenereazaRegistruExcel(opt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, foaie := range citesteContinut(t, brut).Foi {
+			marci := map[string]bool{}
+			for _, rand := range foaie.Randuri[4:] {
+				if len(rand) >= 3 {
+					marci[rand[2]] = true
+				}
+			}
+			if !marci["T003"] || marci["T001"] != (len(exclusi) == 0) || marci["T002"] != (len(exclusi) == 0) {
+				t.Fatalf("%s: excluderi %v, marci %v", foaie.Nume, exclusi, marci)
+			}
+		}
+	}
+}
+
 func verificaReferinta(t *testing.T, date datebaza.Date, schita datebaza.SchitaLuna, limba i18n.Limba, prefix string) {
 	b, err := GenereazaRegistruExcel(OptiuniExport{An: 2026, Luna: 10, Date: date, Schita: schita,
 		Sarbatori: map[string]string{"2026-10-14": "Sarbatoare fictiva"},
