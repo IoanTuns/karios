@@ -1,6 +1,6 @@
 # Fișă de probă Windows și operator · F16-T57
 
-Stare: **de făcut**. Nu este completată de probele automate F16-T56. Se folosește pachetul local curent (1.0.13, manual ediția 1.87), într-o bază de probă cu date fictive, separată de datele operaționale. Nu se încarcă demo peste baza folosită la lucru.
+Stare: **de făcut**. Nu este completată de probele automate F16-T56. Se folosește pachetul local curent (1.0.36, manual ediția 1.95), într-o bază de probă cu date fictive, separată de datele operaționale. Nu se încarcă demo peste baza folosită la lucru.
 
 ## Mediul real
 
@@ -35,7 +35,7 @@ Se citesc obiectivele, apoi observatorul notează timpul, ezitările, erorile ș
 1. Găsește o persoană și completează o săptămână cu programul indicat; verifică persoanele și perioada, apoi salvează.
 2. Deschide verificarea lunii, investighează o constatare și revino la rezultat după o corectură salvată.
 3. Filtrează persoanele, apoi revino la lista normală fără schimbarea lunii; explică ce persoane sunt selectate pentru o atribuire în lot.
-4. Găsește exportul Excel și schimbarea densității grilei, fără indicarea meniului. Verifică antetul și perioada documentului.
+4. Găsește exportul Excel și schimbarea densității grilei, fără indicarea meniului. Verifică antetul, linia de proveniență (perioadă, sursă, model, starea lunii) și diferența dintre `0` și `—` (neaplicabil) în foile exportate.
 5. Generează un raport, corectează o informație în Pontaj și explică ce document trebuie regenerat.
 6. Închide și redeschide luna de probă cu un motiv, apoi explică ce trebuie verificat înainte de reînchidere. Nu se execută plăți sau transferuri de date.
 

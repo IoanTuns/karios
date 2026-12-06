@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.36 · 2026-12-06
+
+- F16-T76 (I168, I177): exportul Excel al registrului de pontaj (`v1.7.0`, referințe RO/EN noi) păstrează diferența dintre `0` și valoare neaplicabilă (`—`, de ex. ZNL pe marca de gardă și ore de gardă pe contract obișnuit) în ambele foi și afișează pe rândul A3 linia de proveniență (perioadă, sursă, model, starea lunii). Înlocuit `window.confirm` cu `<DialogConfirmare>` în `FormularAngajat` și actualizată fișa de probă operator (`proba-lizibilitate-operator.md`).
+
 ## 1.0.35 · 2026-12-06
 
 - F16-T75: coloanele de selecție, nume și marcă din Angajați rămân alăturate la derularea orizontală și în ferestre înguste.

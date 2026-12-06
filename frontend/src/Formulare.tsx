@@ -118,11 +118,14 @@ export function FormularAngajat({angajat, date, ocupat, eroare, inchide, salveaz
     const [coInitial,setCoInitial]=useState(String(angajat.initializare?.co_zile||0));
     const [activ, setActiv] = useState(angajat.activ);
     const [validare, setValidare] = useState('');
+    const [confirmaRenuntare, setConfirmaRenuntare] = useState(false);
     const initial = useRef(JSON.stringify([prefixId, nume, prenume, marca, functie, functieId, principalId, sectie, departament, categorieProgram, contract, ore, concediu, activ,lunaSold,oreSold,coInitial]));
 
     function inchideCuVerificare() {
+        if (ocupat) return;
         const modificat = initial.current !== JSON.stringify([prefixId, nume, prenume, marca, functie, functieId, principalId, sectie, departament, categorieProgram, contract, ore, concediu, activ,lunaSold,oreSold,coInitial]);
-        if (!ocupat && (!modificat || window.confirm(t('ui.renunta')))) inchide();
+        if (!modificat) inchide();
+        else setConfirmaRenuntare(true);
     }
 
     async function trimite(e: FormEvent) {
@@ -178,6 +181,7 @@ export function FormularAngajat({angajat, date, ocupat, eroare, inchide, salveaz
             <footer className="subsol-dialog"><button type="button" className="buton secundar" disabled={ocupat} onClick={inchideCuVerificare}>{t('ui.anuleaza')}</button>
                 <button type="submit" className="buton primar" disabled={ocupat}>{t(ocupat ? 'ui.salvare' : 'ui.salveaza')}</button></footer>
         </form>
+        {confirmaRenuntare && <DialogConfirmare mesaj={t('ui.renunta')} ocupat={ocupat} inchide={() => setConfirmaRenuntare(false)} confirma={() => { setConfirmaRenuntare(false); inchide(); }}/>}
     </Dialog>;
 }
 

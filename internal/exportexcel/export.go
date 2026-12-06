@@ -19,7 +19,7 @@ import (
 )
 
 // VersiuneExport reprezintă versiunea formatului de export Excel (D009).
-const VersiuneExport = "1.6.0"
+const VersiuneExport = "1.7.0"
 
 // OptiuniExport conține parametrii pentru generarea registrului Excel.
 type OptiuniExport struct {
@@ -143,11 +143,27 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 		},
 	})
 
-	// Antet raport
+	// Antet raport și proveniență (I177)
+	stareCheie := opt.Schita.Stare
+	if stareCheie != "INCHISA" && stareCheie != "BLOCATA" {
+		stareCheie = "DESCHISA"
+	}
+	sursaCheie := "sursa_schita"
+	if stareCheie == "INCHISA" || stareCheie == "BLOCATA" {
+		sursaCheie = "sursa_inchisa"
+	}
+	provenienta := t("provenienta", map[string]string{
+		"perioada": fmt.Sprintf("%02d.%04d", opt.Luna, opt.An),
+		"sursa":    t(sursaCheie),
+		"model":    t("model_registru", map[string]string{"versiune": VersiuneExport}),
+		"stare":    t("stare_" + stareCheie),
+	})
 	_ = f.SetCellValue(numeFoaiePontaj, "A1", t("titlu_pontaj"))
 	_ = f.SetCellStyle(numeFoaiePontaj, "A1", "A1", stilTitlu)
 	_ = f.SetCellValue(numeFoaiePontaj, "A2", t("subtitlu_pontaj", map[string]string{"luna": numeLuna, "an": strconv.Itoa(opt.An), "generat_la": opt.GeneratLa.Format("02.01.2006 15:04")}))
 	_ = f.SetCellStyle(numeFoaiePontaj, "A2", "A2", stilSubtitlu)
+	_ = f.SetCellValue(numeFoaiePontaj, "A3", provenienta)
+	_ = f.SetCellStyle(numeFoaiePontaj, "A3", "A3", stilSubtitlu)
 
 	// Coloane fixe
 	anteteFixe := []string{t("nr_crt"), t("nume"), t("marca"), t("functie")}
@@ -262,13 +278,13 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 			cIdx++
 		}
 
-		// Totaluri calculate din pontaj
+		// Totaluri calculate din pontaj (I168: „0” rămâne distinct de „—” pentru valori neaplicabile)
 		tot := hartaTotaluri[a.ID]
 		extrageVal := func(cheie string) string {
 			if v, ok := tot.Valori[cheie]; ok && v.Definita {
 				return calcul.TextValoarePontaj(v)
 			}
-			return "0"
+			return "—"
 		}
 
 		// Total ore
@@ -325,6 +341,8 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 		_ = f.SetCellStyle(numeFoaieCentralizator, "A1", "A1", stilTitlu)
 		_ = f.SetCellValue(numeFoaieCentralizator, "A2", t("subtitlu_centralizator", map[string]string{"luna": numeLuna, "an": strconv.Itoa(opt.An)}))
 		_ = f.SetCellStyle(numeFoaieCentralizator, "A2", "A2", stilSubtitlu)
+		_ = f.SetCellValue(numeFoaieCentralizator, "A3", provenienta)
+		_ = f.SetCellStyle(numeFoaieCentralizator, "A3", "A3", stilSubtitlu)
 
 		anteteCentr := []string{
 			t("nr_crt"), t("nume"), t("marca"), t("functie"), t("contract"),
@@ -348,14 +366,14 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 		nrC := 1
 		for _, a := range angajati {
 			tot := hartaTotaluri[a.ID]
-			extrageFloat := func(cheie string) float64 {
+			extrageValoareNumerica := func(cheie string) any {
 				if v, ok := tot.Valori[cheie]; ok && v.Definita {
 					if v.Unitate == "ORE" {
 						return float64(v.Sutimi) / 6000.0
 					}
 					return float64(v.Sutimi) / 100.0
 				}
-				return 0
+				return "—"
 			}
 
 			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("A%d", rC), nrC)
@@ -364,12 +382,12 @@ func GenereazaRegistruExcel(opt OptiuniExport) ([]byte, error) {
 			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("D%d", rC), a.Functie)
 			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("E%d", rC), a.TipContract)
 
-			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("F%d", rC), extrageFloat("ore_norma"))
-			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("G%d", rC), extrageFloat("ore_lucrate"))
-			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("H%d", rC), extrageFloat("ore_garda"))
-			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("I%d", rC), extrageFloat("ZNL"))
-			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("J%d", rC), extrageFloat("CO"))
-			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("K%d", rC), extrageFloat("CM"))
+			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("F%d", rC), extrageValoareNumerica("ore_norma"))
+			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("G%d", rC), extrageValoareNumerica("ore_lucrate"))
+			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("H%d", rC), extrageValoareNumerica("ore_garda"))
+			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("I%d", rC), extrageValoareNumerica("ZNL"))
+			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("J%d", rC), extrageValoareNumerica("CO"))
+			_ = f.SetCellValue(numeFoaieCentralizator, fmt.Sprintf("K%d", rC), extrageValoareNumerica("CM"))
 
 			for col := 1; col <= 11; col++ {
 				cell, _ := excelize.CoordinatesToCellName(col, rC)

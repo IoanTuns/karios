@@ -102,8 +102,8 @@ export function Setari({date, onDate, ocupat, verificareConfigurare, filaInitial
         <div className="file-setari-generale taburi-sectiuni" role="group" aria-label={t('setari.sectiuni_general')}>
             {fileSetari.map(f => <button key={f} type="button" className={`buton-tab ${fila === f ? 'activ' : ''}`} aria-pressed={fila === f} onClick={() => setFila(f)}>{t(`setari.fila_${f}`)}</button>)}
         </div>
+        <div className="sectiune-setari" hidden={fila !== 'structura'}>{verificareConfigurare}</div>
         <div className="sectiune-setari" hidden={fila !== 'structura'}>
-            {verificareConfigurare}
             <section className="panou card-setari"><h2>{t('ui.norma_titlu')}</h2><p>{t('ui.norma_descriere')}</p>
                 <form onSubmit={trimiteNorma}>
                     <label>{t('ui.ore_pe_zi')}<input type="number" min="0" max="24" step="any" required value={ore} disabled={ocupat} onChange={e => setOre(e.target.value)}/></label>
