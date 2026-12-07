@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.38 · 2026-12-07
+
+- F16-T77 (I179, I180, I181): îmbunătățiri UI/UX/GUI/CX în **Tipizate lunare** și **Definire tipizate** (rezumat filtre active și indicare pagini selectate ascunse cu resetare rapidă, stare de generare PDF, blocare `ocupat` și afișarea erorilor în dialogul de previzualizare, eliminare emoji din butoane, sumar live + confirmare la Import JSON, dialog nativ `SaveFileDialog` la Export JSON, miniatură siglă + sumă `%` coloane, buton **Deschide PDF-ul salvat** și **Încarcă model de pornire**) și înlocuirea tuturor dialogurilor native `window.confirm` rămase în aplicație (11 ecrane + `Parasire`) cu `<DialogConfirmare>` unitar, plus protecție la modificări nesalvate în **Definire tipizate**.
+
 ## 1.0.37 · 2026-12-06
 
 - F09-T49 (I178, D131, migrare BD `0043_tipizate_lunare.sql`): adăugat ecranul separat **Tipizate lunare** în meniul principal și fila **Setări › Definire tipizate** (CRUD șabloane și fișe, antet grafic, import/export JSON). Operatorul poate alege luna/anul, marcarea weekendurilor și sărbătorilor legale, filtrarea după compartiment sau șablon și numărul de copii per pagină (`0..50`), generând un singur PDF combinat A4 (previzualizare pe tot ecranul, salvare sau deschidere directă pentru tipărire).

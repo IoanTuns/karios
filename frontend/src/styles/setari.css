@@ -55,3 +55,9 @@
 .control-copii input[type="number"] { width: 54px; text-align: center; min-height: 28px; padding: 2px 4px; }
 .definire-tipizate .file-setari-generale { margin-bottom: 14px; }
 .definire-tipizate textarea { width: 100%; font-family: monospace; font-size: 12px; margin-top: 6px; }
+.rezumat-filtre-tipizate { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; color: var(--text-secundar); }
+.nota-ascunse-tipizate { font-weight: 500; color: var(--text-secundar); }
+.actiuni-stare-goala { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.miniatura-sigla-tipizat { display: block; max-height: 48px; max-width: 240px; object-fit: contain; margin-top: 6px; border: 1px solid var(--linie); border-radius: 4px; padding: 4px; background: #fff; }
+.sumar-procente-tipizate { font-size: 12px; color: var(--text-secundar); margin-left: 10px; font-weight: 500; }
+.sumar-json-tipizate { margin: 8px 0; font-size: 12px; }

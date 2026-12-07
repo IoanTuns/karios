@@ -1,7 +1,7 @@
 import {CorecturiPontaj,type TintaPontaj,type DeschideCorectiePontaj} from './CorecturiPontaj';
 import {normalizat} from './FiltreAfisare';
 import {FormularAbsente} from './Absente';
-import {useSalvareParasire,confirmaParasire} from './Parasire';
+import {useSalvareParasire,confirmaParasire,confirmaActiune} from './Parasire';
 import {SelectieRezumat} from './SelectieRezumat';
 import {semnaleazaModificari} from './modificariNesalvate';
 import {programPlanificat,motivProgramExclus} from './eligibilitateProgram';
@@ -349,7 +349,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
 
     async function previzualizeazaPublicare(inlocuieste=true) {
         if(modificari.size>0){
-            if(!window.confirm(t('planificare.salveaza_inainte_publicare')))return;
+            if(!(await confirmaActiune(t('planificare.salveaza_inainte_publicare'))))return;
             if(!await salveazaPlanGrila())return;
         }
         if(blocat.current)return;
@@ -797,7 +797,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                             <td>{p.data}{sarbatori.has(p.data)&&<small>{sarbatori.get(p.data)}</small>}</td>
                             <td>{textSchimb(p.schimb_id)}</td>
                             <td><span className={`stare-plan stare-plan-${p.stare}`}>{t(`planificare.stare_${p.stare}`)}</span>{p.publicat_la&&<small>{formateazaDataSigura(p.publicat_la, i18n.language, {dateStyle:'short',timeStyle:'short'})}</small>}</td>
-                            <td><div className="actiuni-rand"><button className="legatura" disabled={ocupat||!p.activ} onClick={()=>{setEroare('');setEditare(p);}}>{t('ui.editeaza')}</button><button className="legatura discreta" disabled={ocupat} onClick={()=>{if(window.confirm(t(p.activ?'planificare.confirma_retragerea':'planificare.confirma_reactivarea')+(p.activ?' '+t('continuitate.retragere_plan'):'')))void salveazaPozitiiLista([new datebaza.PozitiePlanificare({...p,activ:!p.activ})]);}}>{t(p.activ?'planificare.retrage':'ui.reactiveaza')}</button></div></td>
+                            <td><div className="actiuni-rand"><button className="legatura" disabled={ocupat||!p.activ} onClick={()=>{setEroare('');setEditare(p);}}>{t('ui.editeaza')}</button><button className="legatura discreta" disabled={ocupat} onClick={async()=>{if(await confirmaActiune(t(p.activ?'planificare.confirma_retragerea':'planificare.confirma_reactivarea')+(p.activ?' '+t('continuitate.retragere_plan'):'')))void salveazaPozitiiLista([new datebaza.PozitiePlanificare({...p,activ:!p.activ})]);}}>{t(p.activ?'planificare.retrage':'ui.reactiveaza')}</button></div></td>
                         </tr>)}
                     </tbody>
                 </table>
@@ -977,7 +977,7 @@ function FormularPlanificare({pozitie,an,luna,date,schimburi,sarbatori,ocupat,er
     const [excluse,setExcluse]=useState<Set<string>>(new Set());
     const [validare,setValidare]=useState('');
     const initial=useRef(JSON.stringify([angajat,schimb,deLa,panaLa,[]]));
-    const renunta=()=>{if(!ocupat&&(initial.current===JSON.stringify([angajat,schimb,deLa,panaLa,[...excluse]])||window.confirm(t('ui.renunta'))))inchide();};
+    const renunta=async()=>{if(!ocupat&&(initial.current===JSON.stringify([angajat,schimb,deLa,panaLa,[...excluse]])||await confirmaActiune(t('ui.renunta'))))inchide();};
     const prima=`${an}-${String(luna).padStart(2,'0')}-01`,ultima=`${an}-${String(luna).padStart(2,'0')}-${new Date(Date.UTC(an,luna,0)).getUTCDate()}`;
     const programePentru=(id:string)=>{const a=date.angajati.find(a=>a.id===id),c=date.categorii_program?.find(c=>c.id===a?.categorie_program_id);return schimburi.filter(s=>s.activ&&inSectiune(s,pozitie.sectiune)&&(!c||(c.activ&&c.schimburi_id.includes(s.id))));};
     const programe=programePentru(angajat);
@@ -1320,7 +1320,7 @@ function DialogConfigurareReguli({
     };
 
     const stergeRegula = async (reg: calcul.RegulaConfigurabila) => {
-        if (!window.confirm(t('planificare.confirma_stergere_regula', {nume: reg.denumire}))) return;
+        if (!(await confirmaActiune(t('planificare.confirma_stergere_regula', {nume: reg.denumire})))) return;
         setSalvand(true); setMesaj(''); setEroare('');
         try {
             const r = await StergeRegulaConfigurabila(reg.id);

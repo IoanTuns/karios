@@ -326,3 +326,7 @@ export function VerificaPontajAI(arg1:ai.IntentiePlan):Promise<main.RaspunsInstr
 export function VerificaReguliPlanificare(arg1:number,arg2:number):Promise<main.RaspunsVerificaReguli>;
 
 export function DeschideRaportSalvat():Promise<main.RaspunsFisierRaport>;
+
+export function DeschideTipizatSalvat():Promise<main.RaspunsFisierRaport>;
+
+export function SalveazaTipizateJSON():Promise<main.RaspunsFisierRaport>;

@@ -3,13 +3,14 @@ import {useTranslation} from 'react-i18next';
 import {StergeConfigurare} from '../wailsjs/go/main/App';
 import {datebaza} from '../wailsjs/go/models';
 import {useCont} from './Conturi';
+import {confirmaActiune} from './Parasire';
 
 export function ButonStergereAdmin({tip,id,revizie,activ,nume,disabled=false,onSters,onOcupat}:{tip:string;id:string;revizie:string;activ:boolean;nume:string;disabled?:boolean;onSters:(date:datebaza.Date)=>void|Promise<void>;onOcupat?:(ocupat:boolean)=>void}){
  const {t}=useTranslation();const cont=useCont();const [ocupat,setOcupat]=useState(false);const [eroare,setEroare]=useState('');const [sursa,setSursa]=useState('');
  if(cont?.cont.rol!=='ADMINISTRATOR'||activ)return null;
  async function sterge(){
   if(ocupat||disabled||activ||!revizie)return;
-  if(!window.confirm(t('stergere.confirma',{nume})))return;
+  if(!(await confirmaActiune(t('stergere.confirma',{nume}))))return;
   setOcupat(true);onOcupat?.(true);setEroare('');setSursa('');
   try{
    const r=await StergeConfigurare(tip,id,revizie);

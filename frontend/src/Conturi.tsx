@@ -11,6 +11,7 @@ import {parolaValida} from './parola';
 import {Autentifica, ConfirmaCheiaRecuperare, CreeazaCont, CreeazaPrimulAdministrator, DeblocheazaCuParola, DeblocheazaCuRecuperare, GenereazaCheieRecuperareNoua, IesireDinCont, IntrebariRecuperare, ListaConturi, ModificaCont, RecupereazaCont, ReseteazaParolaCont, SchimbaIntrebarileMele, SchimbaParolaMea, StareCont, StareRecuperare, StareSeif} from '../wailsjs/go/main/App';
 import {conturi, main} from '../wailsjs/go/models';
 import {Dialog} from './Formulare';
+import {confirmaActiune} from './Parasire';
 import {reincarcaTraduceri} from './i18n';
 import {notifica} from './Toast';
 
@@ -375,7 +376,7 @@ export function DialogContulMeu({inchide}: {inchide: () => void}) {
             {ctx.cont.rol === 'ADMINISTRATOR' && <>
                 <h3>{t('seif.recuperare_titlu')}</h3>
                 <p className="text-discret">{t('seif.cheie_noua_descriere')}</p>
-                <button type="button" className="buton secundar" disabled={ocupat} onClick={() => { if (window.confirm(t('seif.cheie_noua_confirmare'))) { inchide(); void ctx.cheieNoua(); } }}>{t('seif.cheie_noua')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={async () => { if (await confirmaActiune(t('seif.cheie_noua_confirmare'))) { inchide(); void ctx.cheieNoua(); } }}>{t('seif.cheie_noua')}</button>
             </>}
             {eroare && <div className="mesaj eroare" role="alert">{eroare}</div>}
         </div>

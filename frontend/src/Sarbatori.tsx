@@ -5,6 +5,7 @@ import {datebaza, main} from '../wailsjs/go/models';
 import {Dialog} from './Formulare';
 import {DialogImportSarbatori} from './ImportDialogs';
 import {formatData} from './formatare';
+import {confirmaActiune} from './Parasire';
 
 function denumire(s: datebaza.Sarbatoare, limba: string) {
     return s.denumire[limba] || s.denumire.ro || Object.values(s.denumire).find(Boolean) || '';
@@ -125,9 +126,9 @@ function FormularSarbatoare({sarbatoare, exista, ocupat, eroare, inchide, salvea
     // F04-T11 (D107): sarbatoare legala sau zi libera adaugata (de ex. o punte).
     const [tip, setTip] = useState(sarbatoare.tip === 'LIBERA' ? 'LIBERA' : 'LEGALA');
     const [validare, setValidare] = useState('');
-    function inchideCuVerificare() {
+    async function inchideCuVerificare() {
         const modificat = data !== sarbatoare.data || ro !== (sarbatoare.denumire.ro || '') || en !== (sarbatoare.denumire.en || '') || tip !== (sarbatoare.tip === 'LIBERA' ? 'LIBERA' : 'LEGALA');
-        if (!modificat || window.confirm(t('ui.renunta'))) inchide();
+        if (!modificat || await confirmaActiune(t('ui.renunta'))) inchide();
     }
     return <Dialog titlu={t(exista ? 'sarbatori.editeaza' : 'sarbatori.adauga')} ocupat={ocupat} inchide={inchideCuVerificare}>
         <form onSubmit={async e => { e.preventDefault(); setValidare(''); if (!ro.trim() && !en.trim()) { setValidare(t('sarbatori.denumire_obligatorie')); return; }

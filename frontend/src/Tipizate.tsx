@@ -3,12 +3,14 @@ import {useTranslation} from 'react-i18next';
 import {
     CitesteCalendar,
     DeschidePDFTipizate,
+    DeschideTipizatSalvat,
     ExportaTipizateJSON,
     ImportaTipizateJSON,
     ListaTipizate,
     SalveazaFisaTipizat,
     SalveazaPDFTipizate,
     SalveazaSablonTipizat,
+    SalveazaTipizateJSON,
     StergeFisaTipizat,
     StergeSablonTipizat,
 } from '../wailsjs/go/main/App';
@@ -66,12 +68,62 @@ function fisaGoala(sablonId: string): FisaTipizat {
     };
 }
 
+function modelPornireJSON(): string {
+    return JSON.stringify({
+        sabloane: [{
+            id: 'sab-exemplu-temperatura',
+            denumire: 'Monitorizare temperatură',
+            titlu: 'FIȘĂ DE MONITORIZARE A TEMPERATURII',
+            subtitlu: 'Luna {luna} Anul {an} | {echipament} | {parametri} | {compartiment} {camera}',
+            cod_formular: 'F-EX-01',
+            coloane: [
+                {titlu: 'Ziua', latime_procent: 10},
+                {titlu: 'Ora 08:00 (°C)', latime_procent: 20},
+                {titlu: 'Ora 14:00 (°C)', latime_procent: 20},
+                {titlu: 'Semnătură', latime_procent: 25},
+                {titlu: 'Observații', latime_procent: 25},
+            ],
+            sigla_base64: '',
+            hasureaza_weekend: true,
+            activ: true,
+        }],
+        fise: [{
+            id: 'fisa-exemplu-1',
+            sablon_id: 'sab-exemplu-temperatura',
+            compartiment: 'General',
+            denumire: 'Echipament exemplu',
+            camera: 'Cam. 1',
+            parametri: '2–8 °C',
+            serie: '',
+            copii_implicite: 1,
+            ordine: 1,
+            activ: true,
+        }],
+    });
+}
+
+function analizeazaJSONTipizate(text: string): {valid: true; sabloane: number; fise: number} | {valid: false} | null {
+    const curat = text.trim();
+    if (!curat) return null;
+    try {
+        const obj = JSON.parse(curat) as {sabloane?: unknown; fise?: unknown};
+        if (!obj || typeof obj !== 'object') return {valid: false};
+        const sab = Array.isArray(obj.sabloane) ? obj.sabloane.length : 0;
+        const fise = Array.isArray(obj.fise) ? obj.fise.length : 0;
+        if (sab === 0 && fise === 0) return {valid: false};
+        return {valid: true, sabloane: sab, fise};
+    } catch {
+        return {valid: false};
+    }
+}
+
 /** Ecran separat „Tipizate lunare”: selecție, număr de copii per pagină și PDF combinat A4. */
 export function TipizateLunare({initial, onDeschideDefinire}: {
     initial?: {an: number; luna: number};
     onDeschideDefinire: () => void;
 }) {
     const {t} = useTranslation();
+    const esteAdmin = useCont()?.cont.rol === 'ADMINISTRATOR';
     const [an, setAn] = useState(initial?.an || new Date().getFullYear());
     const [luna, setLuna] = useState(initial?.luna || new Date().getMonth() + 1);
     const [marcheazaWeekend, setMarcheazaWeekend] = useState(true);
@@ -83,7 +135,9 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
     const [cautare, setCautare] = useState('');
     const [incarcare, setIncarcare] = useState(true);
     const [ocupat, setOcupat] = useState(false);
+    const [generand, setGenerand] = useState(false);
     const [eroare, setEroare] = useState('');
+    const [caleSalvata, setCaleSalvata] = useState('');
     const [previzualizare, setPrevizualizare] = useState<{url: string; base64: string; pagini: number} | null>(null);
 
     useEffect(() => {
@@ -153,6 +207,18 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
     }, [fiseActive, hartaSabloane, copii]);
 
     const totalPagini = useMemo(() => calculeazaTotalPagini(elementeSelectate), [elementeSelectate]);
+    const filtreActive = Boolean(filtruCompartiment || filtruSablon || cautare.trim());
+    const iduriFiltrate = useMemo(() => new Set(filtrate.map(f => f.id)), [filtrate]);
+    const paginiAscunse = useMemo(
+        () => elementeSelectate.filter(e => !iduriFiltrate.has(e.fisa.id)).reduce((s, e) => s + e.copii, 0),
+        [elementeSelectate, iduriFiltrate],
+    );
+
+    const reseteazaFiltre = () => {
+        setFiltruCompartiment('');
+        setFiltruSablon('');
+        setCautare('');
+    };
 
     const seteazaCopii = (id: string, val: number) => {
         const n = Number.isFinite(val) ? Math.max(0, Math.min(50, Math.floor(val))) : 0;
@@ -171,9 +237,78 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
 
     const numeFisierPDF = `Pontix_Tipizate_${String(an).padStart(4, '0')}_${String(luna).padStart(2, '0')}.pdf`;
 
+    async function salveazaDinBase64(base64: string, pagini: number) {
+        if (ocupat) return;
+        setOcupat(true); setEroare('');
+        try {
+            const r = await SalveazaPDFTipizate(numeFisierPDF, base64);
+            if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
+            else if (!r.anulat && r.cale) {
+                setCaleSalvata(r.cale);
+                notifica(t('tipizate.pdf_salvat', {cale: r.cale, pagini: String(pagini)}));
+            }
+        } catch {
+            setEroare(t('rapoarte.eroare'));
+        } finally {
+            setOcupat(false);
+        }
+    }
+
+    async function deschideDinBase64(base64: string, pagini: number) {
+        if (ocupat) return;
+        setOcupat(true); setEroare('');
+        try {
+            const r = await DeschidePDFTipizate(base64);
+            if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
+            else notifica(t('tipizate.pdf_deschis', {pagini: String(pagini)}));
+        } catch {
+            setEroare(t('rapoarte.eroare'));
+        } finally {
+            setOcupat(false);
+        }
+    }
+
+    async function deschideSalvat() {
+        if (ocupat || !caleSalvata) return;
+        setOcupat(true); setEroare('');
+        try {
+            const r = await DeschideTipizatSalvat();
+            if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
+        } finally {
+            setOcupat(false);
+        }
+    }
+
+    async function incarcaModelPornire() {
+        if (ocupat || !esteAdmin) return;
+        setOcupat(true); setEroare('');
+        try {
+            const r = await ImportaTipizateJSON(modelPornireJSON());
+            if (r.eroare) {
+                setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
+                return;
+            }
+            const p: PachetTipizate = {
+                sabloane: r.pachet?.sabloane ?? [],
+                fise: r.pachet?.fise ?? [],
+            };
+            setPachet(p);
+            const initCopii: Record<string, number> = {};
+            for (const f of p.fise) {
+                if (f.activ) initCopii[f.id] = f.copii_implicite;
+            }
+            setCopii(initCopii);
+            notifica(t('tipizate.exemplu_incarcat'));
+        } catch {
+            setEroare(t('date.eroare'));
+        } finally {
+            setOcupat(false);
+        }
+    }
+
     async function genereaza(mod: 'previzualizare' | 'salveaza' | 'tipareste') {
         if (ocupat || !elementeSelectate.length) return;
-        setOcupat(true); setEroare('');
+        setOcupat(true); setGenerand(true); setEroare('');
         try {
             const rez = await genereazaPDFTipizate(elementeSelectate, an, luna, {
                 marcheazaWeekend,
@@ -187,7 +322,10 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
             } else if (mod === 'salveaza') {
                 const r = await SalveazaPDFTipizate(numeFisierPDF, rez.base64);
                 if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
-                else if (!r.anulat && r.cale) notifica(t('tipizate.pdf_salvat', {cale: r.cale, pagini: String(rez.pagini)}));
+                else if (!r.anulat && r.cale) {
+                    setCaleSalvata(r.cale);
+                    notifica(t('tipizate.pdf_salvat', {cale: r.cale, pagini: String(rez.pagini)}));
+                }
             } else {
                 const r = await DeschidePDFTipizate(rez.base64);
                 if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
@@ -196,6 +334,7 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
         } catch {
             setEroare(t('rapoarte.eroare'));
         } finally {
+            setGenerand(false);
             setOcupat(false);
         }
     }
@@ -204,14 +343,18 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
 
     if (!pachet.sabloane.length || !fiseActive.length) {
         return <section className="panou stare-goala">
+            {eroare && <div className="mesaj eroare" role="alert">{eroare}</div>}
             <h2>{t('tipizate.gol_titlu')}</h2>
             <p>{t('tipizate.gol_descriere')}</p>
-            <button type="button" className="buton primar" onClick={onDeschideDefinire}>{t('ui.definire_tipizate')}</button>
+            <div className="actiuni-stare-goala">
+                <button type="button" className="buton primar" onClick={onDeschideDefinire}>{t('ui.definire_tipizate')}</button>
+                {esteAdmin && <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void incarcaModelPornire()}>{t('tipizate.incarca_exemplu')}</button>}
+            </div>
         </section>;
     }
 
     return <section className="tipizate-lunare">
-        {eroare && <div className="mesaj eroare" role="alert">{eroare}</div>}
+        {eroare && !previzualizare && <div className="mesaj eroare" role="alert">{eroare}</div>}
         <div className="panou bara-tipizate">
             <div className="unelte-tipizate-perioada">
                 <label>{t('sarbatori.an')}<input type="number" min="2000" max="2100" value={an} disabled={ocupat} onChange={e => setAn(Number(e.target.value) || new Date().getFullYear())}/></label>
@@ -221,10 +364,18 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
                 <label className="bifa"><input type="checkbox" checked={marcheazaWeekend} disabled={ocupat} onChange={e => setMarcheazaWeekend(e.target.checked)}/>{t('tipizate.marcheaza_weekend')}</label>
             </div>
             <div className="unelte-tipizate-actiuni">
-                <span className="sumar-pagini-tipizate" role="status">{t('tipizate.sumar_selectie', {fise: String(elementeSelectate.length), pagini: String(totalPagini)})}</span>
+                <span className="sumar-pagini-tipizate" role="status">
+                    {generand
+                        ? t('tipizate.generare_in_curs', {pagini: String(totalPagini)})
+                        : <>
+                            {t('tipizate.sumar_selectie', {fise: String(elementeSelectate.length), pagini: String(totalPagini)})}
+                            {paginiAscunse > 0 && <span className="nota-ascunse-tipizate"> ({t('tipizate.pagini_ascunse', {ascunse: String(paginiAscunse)})})</span>}
+                        </>}
+                </span>
                 <button type="button" className="buton secundar" disabled={ocupat || !totalPagini} onClick={() => void genereaza('previzualizare')}>{t('tipizate.previzualizeaza')}</button>
                 <button type="button" className="buton secundar" disabled={ocupat || !totalPagini} onClick={() => void genereaza('salveaza')}>{t('tipizate.salveaza_pdf')}</button>
-                <button type="button" className="buton primar" disabled={ocupat || !totalPagini} onClick={() => void genereaza('tipareste')}>🖨️ {t('tipizate.tipareste')}</button>
+                {caleSalvata && <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void deschideSalvat()}>{t('tipizate.deschide_salvat')}</button>}
+                <button type="button" className="buton primar" disabled={ocupat || !totalPagini} onClick={() => void genereaza('tipareste')}>{t('tipizate.tipareste')}</button>
             </div>
         </div>
 
@@ -245,6 +396,10 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
                 <button type="button" className="buton secundar mic" disabled={ocupat} onClick={() => seteazaPentruFiltrate(0)}>{t('tipizate.deselecteaza_filtrate')}</button>
                 <button type="button" className="legatura" onClick={onDeschideDefinire}>{t('ui.definire_tipizate')}</button>
             </div>
+            {filtreActive && <div className="rezumat-filtre-tipizate" role="status">
+                <span>{t('filtre_comune.rezumat', {numar: `${filtrate.length} / ${fiseActive.length}`})}</span>
+                <button type="button" className="legatura" onClick={reseteazaFiltre}>{t('filtre_comune.reseteaza')}</button>
+            </div>}
 
             <div className="tabel-derulant">
                 <table className="tabel-tipizate">
@@ -283,19 +438,13 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
         </div>
 
         {previzualizare && <Dialog titlu={`${t('ui.tipizate_lunare')} · ${previzualizare.pagini} ${t('tipizate.pagini')}`} ocupat={ocupat} clasa="dialog-previzualizare-raport" maximizatInitial={true} inchide={() => setPrevizualizare(null)}>
+            {eroare && <div className="mesaj eroare" role="alert">{eroare}</div>}
             <iframe className="previzualizare-pdf" src={previzualizare.url} title={t('ui.tipizate_lunare')}/>
             <footer className="subsol-dialog">
                 <button type="button" className="buton secundar" disabled={ocupat} onClick={() => setPrevizualizare(null)}>{t('ui.inchide')}</button>
-                <button type="button" className="buton secundar" disabled={ocupat} onClick={async () => {
-                    const r = await SalveazaPDFTipizate(numeFisierPDF, previzualizare.base64);
-                    if (r.eroare) setEroare(t(r.eroare.cod, r.eroare.param ?? {}));
-                    else if (!r.anulat && r.cale) notifica(t('tipizate.pdf_salvat', {cale: r.cale, pagini: String(previzualizare.pagini)}));
-                }}>{t('tipizate.salveaza_pdf')}</button>
-                <button type="button" className="buton primar" disabled={ocupat} onClick={async () => {
-                    const r = await DeschidePDFTipizate(previzualizare.base64);
-                    if (r.eroare) setEroare(t(r.eroare.cod, r.eroare.param ?? {}));
-                    else notifica(t('tipizate.pdf_deschis', {pagini: String(previzualizare.pagini)}));
-                }}>🖨️ {t('tipizate.tipareste')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void salveazaDinBase64(previzualizare.base64, previzualizare.pagini)}>{t('tipizate.salveaza_pdf')}</button>
+                {caleSalvata && <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void deschideSalvat()}>{t('tipizate.deschide_salvat')}</button>}
+                <button type="button" className="buton primar" disabled={ocupat} onClick={() => void deschideDinBase64(previzualizare.base64, previzualizare.pagini)}>{t('tipizate.tipareste')}</button>
             </footer>
         </Dialog>}
     </section>;
@@ -308,11 +457,42 @@ export function DefinireTipizate() {
     const [fila, setFila] = useState<'fise' | 'sabloane' | 'json'>('fise');
     const [pachet, setPachet] = useState<PachetTipizate>({sabloane: [], fise: []});
     const [sablonEdit, setSablonEdit] = useState<SablonTipizat | null>(null);
+    const [sablonInitial, setSablonInitial] = useState('');
     const [fisaEdit, setFisaEdit] = useState<FisaTipizat | null>(null);
+    const [fisaInitial, setFisaInitial] = useState('');
     const [textJSON, setTextJSON] = useState('');
     const [ocupat, setOcupat] = useState(false);
     const [eroare, setEroare] = useState('');
     const [confirmare, setConfirmare] = useState<{mesaj: string; actiune: () => void} | null>(null);
+
+    const deschideSablon = (s: SablonTipizat) => {
+        setSablonEdit(s);
+        setSablonInitial(JSON.stringify(s));
+    };
+    const deschideFisa = (f: FisaTipizat) => {
+        setFisaEdit(f);
+        setFisaInitial(JSON.stringify(f));
+    };
+    const inchideSablon = () => {
+        if (!sablonEdit || JSON.stringify(sablonEdit) === sablonInitial) {
+            setSablonEdit(null);
+            return;
+        }
+        setConfirmare({mesaj: t('ui.renunta'), actiune: () => setSablonEdit(null)});
+    };
+    const inchideFisa = () => {
+        if (!fisaEdit || JSON.stringify(fisaEdit) === fisaInitial) {
+            setFisaEdit(null);
+            return;
+        }
+        setConfirmare({mesaj: t('ui.renunta'), actiune: () => setFisaEdit(null)});
+    };
+
+    const sumarJSON = useMemo(() => analizeazaJSONTipizate(textJSON), [textJSON]);
+    const totalProcenteSablon = useMemo(
+        () => (sablonEdit?.coloane ?? []).reduce((s, c) => s + (Number(c.latime_procent) || 0), 0),
+        [sablonEdit],
+    );
 
     const aplica = (r: {pachet?: PachetTipizate; eroare?: {cod: string; param?: Record<string, string>}}) => {
         if (r.eroare) { setEroare(t(r.eroare.cod, r.eroare.param ?? {})); return false; }
@@ -382,7 +562,7 @@ export function DefinireTipizate() {
         {fila === 'fise' && <div className="panou card-setari">
             <div className="unelte-calendar">
                 <h2>{t('tipizate.tab_fise')}</h2>
-                <button type="button" className="buton primar" disabled={ocupat || !esteAdmin || !pachet.sabloane.length} onClick={() => setFisaEdit(fisaGoala(pachet.sabloane[0]?.id || ''))}>{t('tipizate.adauga_fisa')}</button>
+                <button type="button" className="buton primar" disabled={ocupat || !esteAdmin || !pachet.sabloane.length} onClick={() => deschideFisa(fisaGoala(pachet.sabloane[0]?.id || ''))}>{t('tipizate.adauga_fisa')}</button>
             </div>
             {!pachet.sabloane.length && <p className="text-discret">{t('tipizate.creeaza_sablon_intai')}</p>}
             <div className="tabel-derulant"><table className="tabel-tipizate">
@@ -394,7 +574,7 @@ export function DefinireTipizate() {
                     <td>{[f.camera, f.parametri, f.serie].filter(Boolean).join(' · ') || '—'}</td>
                     <td>{f.copii_implicite}</td>
                     <td>
-                        <button type="button" className="legatura" disabled={ocupat || !esteAdmin} onClick={() => setFisaEdit({...f})}>{t('ui.editeaza')}</button>{' '}
+                        <button type="button" className="legatura" disabled={ocupat || !esteAdmin} onClick={() => deschideFisa({...f})}>{t('ui.editeaza')}</button>{' '}
                         <button type="button" className="legatura discreta" disabled={ocupat || !esteAdmin} onClick={() => setConfirmare({mesaj: t('tipizate.confirma_stergere', {nume: f.denumire}), actiune: async () => {
                             setOcupat(true); setEroare('');
                             try { if (aplica(await StergeFisaTipizat(f.id))) notifica(t('ui.salvat')); } finally { setOcupat(false); }
@@ -407,7 +587,7 @@ export function DefinireTipizate() {
         {fila === 'sabloane' && <div className="panou card-setari">
             <div className="unelte-calendar">
                 <h2>{t('tipizate.tab_sabloane')}</h2>
-                <button type="button" className="buton primar" disabled={ocupat || !esteAdmin} onClick={() => setSablonEdit(sablonGol())}>{t('tipizate.adauga_sablon')}</button>
+                <button type="button" className="buton primar" disabled={ocupat || !esteAdmin} onClick={() => deschideSablon(sablonGol())}>{t('tipizate.adauga_sablon')}</button>
             </div>
             <div className="tabel-derulant"><table className="tabel-tipizate">
                 <thead><tr><th>{t('tipizate.sablon')}</th><th>{t('tipizate.cod_formular')}</th><th>{t('tipizate.coloane')}</th><th>{t('ui.actiuni')}</th></tr></thead>
@@ -416,7 +596,7 @@ export function DefinireTipizate() {
                     <td>{s.cod_formular || '—'}</td>
                     <td>{s.coloane.length}</td>
                     <td>
-                        <button type="button" className="legatura" disabled={ocupat || !esteAdmin} onClick={() => setSablonEdit({...s, coloane: s.coloane.map(c => ({...c}))})}>{t('ui.editeaza')}</button>{' '}
+                        <button type="button" className="legatura" disabled={ocupat || !esteAdmin} onClick={() => deschideSablon({...s, coloane: s.coloane.map(c => ({...c}))})}>{t('ui.editeaza')}</button>{' '}
                         <button type="button" className="legatura discreta" disabled={ocupat || !esteAdmin} onClick={() => setConfirmare({mesaj: t('tipizate.confirma_stergere', {nume: s.denumire}), actiune: async () => {
                             setOcupat(true); setEroare('');
                             try { if (aplica(await StergeSablonTipizat(s.id))) notifica(t('ui.salvat')); } finally { setOcupat(false); }
@@ -431,19 +611,36 @@ export function DefinireTipizate() {
             <p>{t('tipizate.json_indiciu')}</p>
             <div className="unelte-calendar">
                 <label className="buton secundar">{t('tipizate.alege_fisier_json')}<input type="file" accept=".json,application/json" style={{display: 'none'}} onChange={incarcaFisierJSON}/></label>
-                <button type="button" className="buton primar" disabled={ocupat || !esteAdmin || !textJSON.trim()} onClick={async () => {
-                    setOcupat(true); setEroare('');
-                    try {
-                        if (aplica(await ImportaTipizateJSON(textJSON))) {
-                            setTextJSON('');
-                            notifica(t('tipizate.import_reusit'));
-                        }
-                    } catch { setEroare(t('date.eroare')); }
-                    finally { setOcupat(false); }
+                <button type="button" className="buton primar" disabled={ocupat || !esteAdmin || !sumarJSON || !sumarJSON.valid} onClick={() => {
+                    if (!sumarJSON || !sumarJSON.valid) return;
+                    const executaImport = async () => {
+                        setOcupat(true); setEroare('');
+                        try {
+                            if (aplica(await ImportaTipizateJSON(textJSON))) {
+                                setTextJSON('');
+                                notifica(t('tipizate.import_reusit'));
+                            }
+                        } catch { setEroare(t('date.eroare')); }
+                        finally { setOcupat(false); }
+                    };
+                    if (pachet.sabloane.length || pachet.fise.length) {
+                        setConfirmare({
+                            mesaj: t('tipizate.json_confirma_import', {sabloane: String(sumarJSON.sabloane), fise: String(sumarJSON.fise)}),
+                            actiune: () => void executaImport(),
+                        });
+                    } else {
+                        void executaImport();
+                    }
                 }}>{t('tipizate.importa_json')}</button>
                 <button type="button" className="buton secundar" disabled={ocupat} onClick={async () => {
                     setOcupat(true); setEroare('');
                     try {
+                        if (typeof SalveazaTipizateJSON === 'function') {
+                            const r = await SalveazaTipizateJSON();
+                            if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
+                            else if (!r.anulat && r.cale) notifica(t('tipizate.json_salvat', {cale: r.cale}));
+                            return;
+                        }
                         const r = await ExportaTipizateJSON();
                         if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
                         else if (r.json) {
@@ -457,10 +654,13 @@ export function DefinireTipizate() {
                     } finally { setOcupat(false); }
                 }}>{t('tipizate.exporta_json')}</button>
             </div>
+            {sumarJSON && (sumarJSON.valid
+                ? <p className="sumar-json-tipizate" role="status">{t('tipizate.json_sumar', {sabloane: String(sumarJSON.sabloane), fise: String(sumarJSON.fise)})}</p>
+                : <p className="mesaj eroare sumar-json-tipizate" role="alert">{t('tipizate.json_invalid')}</p>)}
             <label>{t('tipizate.continut_json')}<textarea rows={8} value={textJSON} onChange={e => setTextJSON(e.target.value)} placeholder='{"sabloane": [...], "fise": [...]}'/></label>
         </div>}
 
-        {sablonEdit && <Dialog titlu={t(sablonEdit.id ? 'tipizate.editeaza_sablon' : 'tipizate.adauga_sablon')} ocupat={ocupat} inchide={() => setSablonEdit(null)}>
+        {sablonEdit && <Dialog titlu={t(sablonEdit.id ? 'tipizate.editeaza_sablon' : 'tipizate.adauga_sablon')} ocupat={ocupat} inchide={inchideSablon}>
             <form onSubmit={salveazaSablon}><div className="corp-dialog">
                 <fieldset className="campuri" disabled={ocupat}>
                     <label>{t('tipizate.sablon')} *<input required value={sablonEdit.denumire} onChange={e => setSablonEdit({...sablonEdit, denumire: e.target.value})}/></label>
@@ -468,12 +668,15 @@ export function DefinireTipizate() {
                     <label className="latime-completa">{t('tipizate.titlu_pdf')} *<input required value={sablonEdit.titlu} onChange={e => setSablonEdit({...sablonEdit, titlu: e.target.value})}/></label>
                     <label className="latime-completa">{t('tipizate.subtitlu_pdf')}<input value={sablonEdit.subtitlu} onChange={e => setSablonEdit({...sablonEdit, subtitlu: e.target.value})}/><small>{t('tipizate.campuri_indiciu')}</small></label>
                     <label className="latime-completa">{t('tipizate.sigla_antet')}<input type="file" accept="image/png,image/jpeg" onChange={incarcaSigla}/>
-                        {sablonEdit.sigla_base64 && <button type="button" className="legatura" onClick={() => setSablonEdit({...sablonEdit, sigla_base64: ''})}>{t('ui.sterge')}</button>}
+                        {sablonEdit.sigla_base64 && <>
+                            <img className="miniatura-sigla-tipizat" src={sablonEdit.sigla_base64} alt={t('tipizate.sigla_antet')}/>
+                            <button type="button" className="legatura" onClick={() => setSablonEdit({...sablonEdit, sigla_base64: ''})}>{t('ui.sterge')}</button>
+                        </>}
                     </label>
                     <label className="bifa"><input type="checkbox" checked={sablonEdit.hasureaza_weekend} onChange={e => setSablonEdit({...sablonEdit, hasureaza_weekend: e.target.checked})}/>{t('tipizate.marcheaza_weekend')}</label>
                     <label className="bifa"><input type="checkbox" checked={sablonEdit.activ} onChange={e => setSablonEdit({...sablonEdit, activ: e.target.checked})}/>{t('ui.activ_indiciu')}</label>
                 </fieldset>
-                <h3>{t('tipizate.coloane')}</h3>
+                <h3>{t('tipizate.coloane')}<span className="sumar-procente-tipizate">{t('tipizate.total_procente', {total: String(totalProcenteSablon)})}</span></h3>
                 <div className="tabel-derulant"><table className="tabel-coloane-export">
                     <thead><tr><th>#</th><th>{t('export_salarizare.titlu_coloana')}</th><th>%</th><th>{t('export_salarizare.valoare_fixa')}</th><th>{t('ui.actiuni')}</th></tr></thead>
                     <tbody>{sablonEdit.coloane.map((c: ColoanaTipizat, i: number) => <tr key={i}>
@@ -486,12 +689,12 @@ export function DefinireTipizate() {
                 </table></div>
                 <button type="button" className="buton secundar mic" onClick={() => setSablonEdit({...sablonEdit, coloane: [...sablonEdit.coloane, {titlu: '', latime_procent: 15}]})}>{t('export_salarizare.adauga_coloana')}</button>
             </div><footer className="subsol-dialog">
-                <button type="button" className="buton secundar" disabled={ocupat} onClick={() => setSablonEdit(null)}>{t('ui.anuleaza')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={inchideSablon}>{t('ui.anuleaza')}</button>
                 <button type="submit" className="buton primar" disabled={ocupat}>{t('ui.salveaza')}</button>
             </footer></form>
         </Dialog>}
 
-        {fisaEdit && <Dialog titlu={t(fisaEdit.id ? 'tipizate.editeaza_fisa' : 'tipizate.adauga_fisa')} ocupat={ocupat} inchide={() => setFisaEdit(null)}>
+        {fisaEdit && <Dialog titlu={t(fisaEdit.id ? 'tipizate.editeaza_fisa' : 'tipizate.adauga_fisa')} ocupat={ocupat} inchide={inchideFisa}>
             <form onSubmit={salveazaFisa}><div className="corp-dialog">
                 <fieldset className="campuri" disabled={ocupat}>
                     <label>{t('tipizate.sablon')} *<select required value={fisaEdit.sablon_id} onChange={e => setFisaEdit({...fisaEdit, sablon_id: e.target.value})}>
@@ -507,7 +710,7 @@ export function DefinireTipizate() {
                     <label className="bifa"><input type="checkbox" checked={fisaEdit.activ} onChange={e => setFisaEdit({...fisaEdit, activ: e.target.checked})}/>{t('ui.activ_indiciu')}</label>
                 </fieldset>
             </div><footer className="subsol-dialog">
-                <button type="button" className="buton secundar" disabled={ocupat} onClick={() => setFisaEdit(null)}>{t('ui.anuleaza')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat} onClick={inchideFisa}>{t('ui.anuleaza')}</button>
                 <button type="submit" className="buton primar" disabled={ocupat}>{t('ui.salveaza')}</button>
             </footer></form>
         </Dialog>}

@@ -159,7 +159,61 @@ func (a *App) SalveazaPDFTipizate(numeFisier, pdfBase64 string) RaspunsFisierRap
 	if cale == "" {
 		return RaspunsFisierRaport{Anulat: true}
 	}
+	if !strings.EqualFold(filepath.Ext(cale), ".pdf") {
+		cale += ".pdf"
+	}
 	if err := os.WriteFile(cale, octeti, 0600); err != nil {
+		return RaspunsFisierRaport{Eroare: mesajRaport(err)}
+	}
+	a.raportMu.Lock()
+	a.ultimulTipizatSalvat = cale
+	a.raportMu.Unlock()
+	return RaspunsFisierRaport{Cale: cale}
+}
+
+// DeschideTipizatSalvat deschide ultimul PDF combinat de tipizate salvat în această sesiune (cale verificată în Go).
+func (a *App) DeschideTipizatSalvat() RaspunsFisierRaport {
+	a.raportMu.Lock()
+	cale := a.ultimulTipizatSalvat
+	a.raportMu.Unlock()
+
+	info, err := os.Stat(cale)
+	if err != nil || !info.Mode().IsRegular() || deschideFisierAsociat(cale) != nil {
+		return RaspunsFisierRaport{Eroare: &MesajEroare{Cod: "rapoarte.deschidere_salvat_esuata"}}
+	}
+	return RaspunsFisierRaport{Cale: cale}
+}
+
+// SalveazaTipizateJSON exportă șabloanele și fișele printr-un dialog nativ de salvare fișier JSON.
+func (a *App) SalveazaTipizateJSON() RaspunsFisierRaport {
+	if a.db == nil {
+		return RaspunsFisierRaport{Eroare: &MesajEroare{Cod: "seif.blocat"}}
+	}
+	text, err := tipizate.Nou(a.db).ExportaJSON(a.contextLucru())
+	if err != nil {
+		return RaspunsFisierRaport{Eroare: mesajTipizat(err)}
+	}
+	folder, err := folderRapoarte()
+	if err != nil {
+		return RaspunsFisierRaport{Eroare: mesajRaport(err)}
+	}
+	cale, err := wruntime.SaveFileDialog(a.ctx, wruntime.SaveDialogOptions{
+		Title:                i18n.T(a.limba(), "tipizate.exporta_json", nil),
+		DefaultDirectory:     folder,
+		DefaultFilename:      "pontix-tipizate.json",
+		Filters:              []wruntime.FileFilter{{DisplayName: "JSON (*.json)", Pattern: "*.json"}},
+		CanCreateDirectories: true,
+	})
+	if err != nil {
+		return RaspunsFisierRaport{Eroare: mesajRaport(err)}
+	}
+	if cale == "" {
+		return RaspunsFisierRaport{Anulat: true}
+	}
+	if !strings.EqualFold(filepath.Ext(cale), ".json") {
+		cale += ".json"
+	}
+	if err := os.WriteFile(cale, []byte(text), 0600); err != nil {
 		return RaspunsFisierRaport{Eroare: mesajRaport(err)}
 	}
 	return RaspunsFisierRaport{Cale: cale}

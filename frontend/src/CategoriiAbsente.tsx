@@ -2,9 +2,10 @@ import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {datebaza} from '../wailsjs/go/models';
 import {Dialog} from './Formulare';
+import {confirmaActiune} from './Parasire';
 export function FormularCategorieAbsenta({categorie,ocupat,eroare,inchide,salveaza}:{categorie:datebaza.CategorieAbsenta;ocupat:boolean;eroare:string;inchide:()=>void;salveaza:(c:datebaza.CategorieAbsenta)=>Promise<void>}){
  const {t}=useTranslation();const initial={cod:categorie.cod,ro:categorie.denumire.ro||'',en:categorie.denumire.en||'',natura:categorie.natura,efect:categorie.efect_ore,activ:categorie.activ};const [campuri,setCampuri]=useState(initial);const [validare,setValidare]=useState('');
- function renunta(){if(JSON.stringify(initial)===JSON.stringify(campuri)||window.confirm(t('ui.renunta')))inchide();}
+ async function renunta(){if(JSON.stringify(initial)===JSON.stringify(campuri)||await confirmaActiune(t('ui.renunta')))inchide();}
  return <Dialog titlu={t(categorie.cod?'absente.editeaza_categorie':'absente.adauga_categorie')} ocupat={ocupat} inchide={renunta}><form onSubmit={e=>{e.preventDefault();if(!campuri.ro.trim()&&!campuri.en.trim()){setValidare(t('sarbatori.denumire_obligatorie'));return;}void salveaza(new datebaza.CategorieAbsenta({cod:campuri.cod,denumire:{ro:campuri.ro,en:campuri.en},natura:campuri.natura,efect_ore:campuri.efect,activ:campuri.activ,revizie:categorie.revizie}));}}><div className="corp-dialog">{(eroare||validare)&&<p role="alert" className="mesaj eroare">{eroare||validare}</p>}<fieldset className="campuri" disabled={ocupat}>
  <label>{t('schimburi.cod')} *<input name="cod_categorie_absenta" required maxLength={48} readOnly={!!categorie.cod} value={campuri.cod} onChange={e=>setCampuri(c=>({...c,cod:e.target.value}))}/></label>
  <label>{t('sarbatori.denumire_ro')}<input name="categorie_absenta_ro" value={campuri.ro} onChange={e=>setCampuri(c=>({...c,ro:e.target.value}))}/></label>

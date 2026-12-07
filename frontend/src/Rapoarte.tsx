@@ -13,6 +13,7 @@ import {semnaleazaModificari} from './modificariNesalvate';
 import {ListaModeleRapoarte, SalveazaModelRaport, PregatesteRaport, SalveazaPDFRaport, DeschideRaportSalvat, DeschidePDFPentruTiparire, SalveazaExcelRaport, UnesteRapoarteSectii} from '../wailsjs/go/main/App';
 import {datebaza, main, rapoarte} from '../wailsjs/go/models';
 import {Dialog, denumireDepartament, denumireSectie} from './Formulare';
+import {confirmaActiune} from './Parasire';
 import {completeazaRaport, sablonPePagina} from './raportPdfme';
 import {notifica} from './Toast';
 import {limbaRapoarte} from './limba';
@@ -101,7 +102,7 @@ function EditorModel({initial,configuratie,ocupat:salvareInCurs,eroare,inchide,s
     // F09-T28: activarea sau dezactivarea nu schimba continutul raportului, deci nu cere previzualizare.
     const doarStare = initial.id !== '' && JSON.stringify({...model, activ: initial.activ}) === JSON.stringify(initial);
     useEffect(() => semnaleazaModificari('rapoarte', modificate), [modificate]);
-    function renunta() { if (!modificate || window.confirm(t('ui.renunta'))) inchide(); }
+    async function renunta() { if (!modificate || await confirmaActiune(t('ui.renunta'))) inchide(); }
     function textBloc(bloc: 'antet' | 'subsol',zona: 'stanga'|'centru'|'dreapta',v: string) { setModel(m => ({...m,[bloc]:{...m[bloc],[zona]:{...m[bloc][zona],[limba]:v}}})); }
     function seteazaImagine(bloc: 'antet'|'subsol',zona: string,imagine?: DateSimple<rapoarte.Imagine>) {
         setModel(m => { const imagini={...m[bloc].imagini}; if(imagine) imagini[zona]=imagine;else delete imagini[zona];return {...m,[bloc]:{...m[bloc],imagini}}; });

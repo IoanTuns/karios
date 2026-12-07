@@ -629,3 +629,11 @@ export function VerificaReguliPlanificare(arg1, arg2) {
 export function DeschideRaportSalvat() {
   return window['go']['main']['App']['DeschideRaportSalvat']();
 }
+
+export function DeschideTipizatSalvat() {
+  return window['go']['main']['App']['DeschideTipizatSalvat']();
+}
+
+export function SalveazaTipizateJSON() {
+  return window['go']['main']['App']['SalveazaTipizateJSON']();
+}

@@ -7,6 +7,7 @@ import {CompleteazaSchimburiInitiale, ListaSchimburi, SalveazaSchimb, SchimbaAct
 import {datebaza, main} from '../wailsjs/go/models';
 import {EditorNomenclator} from './Nomenclatoare';
 import {Dialog, durata} from './Formulare';
+import {confirmaActiune} from './Parasire';
 
 export function oraText(minute: number) { return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`; }
 
@@ -94,7 +95,7 @@ function FormularSchimb({tipuri,regimuri,categorii, schimb, ocupat, eroare, inch
     const [campuri, setCampuri] = useState(initial);
     const [validare, setValidare] = useState('');
     function seteaza<K extends keyof typeof campuri>(cheie: K, valoare: typeof campuri[K]) { setCampuri(c => ({...c, [cheie]: valoare})); }
-    function inchideCuVerificare() { if (JSON.stringify(initial) === JSON.stringify(campuri) || window.confirm(t('ui.renunta'))) inchide(); }
+    async function inchideCuVerificare() { if (JSON.stringify(initial) === JSON.stringify(campuri) || await confirmaActiune(t('ui.renunta'))) inchide(); }
     return <Dialog titlu={t(schimb.id ? 'schimburi.editeaza' : 'schimburi.adauga')} ocupat={ocupat} inchide={inchideCuVerificare}>
         <form onSubmit={async e => {
             e.preventDefault(); setValidare('');
