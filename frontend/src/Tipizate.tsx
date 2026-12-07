@@ -14,6 +14,7 @@ import {
     StergeFisaTipizat,
     StergeSablonTipizat,
 } from '../wailsjs/go/main/App';
+import {tipizate} from '../wailsjs/go/models';
 import {useCont} from './Conturi';
 import {Dialog, DialogConfirmare} from './Formulare';
 import {limbaRapoarte} from './limba';
@@ -509,7 +510,7 @@ export function DefinireTipizate() {
         if (!sablonEdit || ocupat) return;
         setOcupat(true); setEroare('');
         try {
-            if (aplica(await SalveazaSablonTipizat(sablonEdit))) {
+            if (aplica(await SalveazaSablonTipizat(tipizate.Sablon.createFrom(sablonEdit)))) {
                 setSablonEdit(null);
                 notifica(t('ui.salvat'));
             }
@@ -522,7 +523,7 @@ export function DefinireTipizate() {
         if (!fisaEdit || ocupat) return;
         setOcupat(true); setEroare('');
         try {
-            if (aplica(await SalveazaFisaTipizat(fisaEdit))) {
+            if (aplica(await SalveazaFisaTipizat(tipizate.Fisa.createFrom(fisaEdit)))) {
                 setFisaEdit(null);
                 notifica(t('ui.salvat'));
             }

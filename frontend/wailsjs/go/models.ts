@@ -2539,10 +2539,10 @@ export namespace main {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.token = source["token"];
 	        this.an = source["an"];
 	        this.luna = source["luna"];
 	        this.propunere = this.convertValues(source["propunere"], ai.PropunereActiune);
-	        this.token = source["token"];
 	    }
 
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -3417,6 +3417,38 @@ export namespace main {
 	        this.randuri = source["randuri"];
 	        this.necalculate = source["necalculate"];
 	        this.anulat = source["anulat"];
+	        this.eroare = this.convertValues(source["eroare"], MesajEroare);
+	    }
+
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class RaspunsExportTipizateJSON {
+	    json?: string;
+	    eroare?: MesajEroare;
+
+	    static createFrom(source: any = {}) {
+	        return new RaspunsExportTipizateJSON(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.json = source["json"];
 	        this.eroare = this.convertValues(source["eroare"], MesajEroare);
 	    }
 
@@ -4380,6 +4412,38 @@ export namespace main {
 	        this.blocat = source["blocat"];
 	    }
 	}
+	export class RaspunsTipizate {
+	    pachet: tipizate.Pachet;
+	    eroare?: MesajEroare;
+
+	    static createFrom(source: any = {}) {
+	        return new RaspunsTipizate(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.pachet = this.convertValues(source["pachet"], tipizate.Pachet);
+	        this.eroare = this.convertValues(source["eroare"], MesajEroare);
+	    }
+
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class RaspunsTraduceri {
 	    folder: string;
 	    corecturi: Record<string, number>;
@@ -4604,12 +4668,6 @@ export namespace rapoarte {
 		}
 	}
 	export class Cerere {
-	    grupuri_id?: string[];
-	    functii_id?: string[];
-	    contracte_id?: string[];
-	    pozitii?: string[];
-	    garzi?: string[];
-	    exclusi_id?: string[];
 	    grup_id: string;
 	    functie_id: string;
 	    contract_id: string;
@@ -4623,6 +4681,12 @@ export namespace rapoarte {
 	    departament_id: string;
 	    angajat_id: string;
 	    limba: string;
+	    grupuri_id?: string[];
+	    functii_id?: string[];
+	    contracte_id?: string[];
+	    pozitii?: string[];
+	    garzi?: string[];
+	    exclusi_id?: string[];
 
 	    static createFrom(source: any = {}) {
 	        return new Cerere(source);
@@ -4630,12 +4694,6 @@ export namespace rapoarte {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.grupuri_id = source["grupuri_id"];
-	        this.functii_id = source["functii_id"];
-	        this.contracte_id = source["contracte_id"];
-	        this.pozitii = source["pozitii"];
-	        this.garzi = source["garzi"];
-	        this.exclusi_id = source["exclusi_id"];
 	        this.grup_id = source["grup_id"];
 	        this.functie_id = source["functie_id"];
 	        this.contract_id = source["contract_id"];
@@ -4649,6 +4707,12 @@ export namespace rapoarte {
 	        this.departament_id = source["departament_id"];
 	        this.angajat_id = source["angajat_id"];
 	        this.limba = source["limba"];
+	        this.grupuri_id = source["grupuri_id"];
+	        this.functii_id = source["functii_id"];
+	        this.contracte_id = source["contracte_id"];
+	        this.pozitii = source["pozitii"];
+	        this.garzi = source["garzi"];
+	        this.exclusi_id = source["exclusi_id"];
 	    }
 	}
 	export class Coloana {
@@ -5251,6 +5315,135 @@ export namespace stocare {
 	        this.modificat = source["modificat"];
 	        this.manual = source["manual"];
 	    }
+	}
+
+}
+
+export namespace tipizate {
+
+	export class Coloana {
+	    titlu: string;
+	    latime_procent: number;
+	    valoare_fixa?: string;
+
+	    static createFrom(source: any = {}) {
+	        return new Coloana(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.titlu = source["titlu"];
+	        this.latime_procent = source["latime_procent"];
+	        this.valoare_fixa = source["valoare_fixa"];
+	    }
+	}
+	export class Fisa {
+	    id: string;
+	    sablon_id: string;
+	    compartiment: string;
+	    denumire: string;
+	    camera: string;
+	    parametri: string;
+	    serie: string;
+	    copii_implicite: number;
+	    ordine: number;
+	    activ: boolean;
+
+	    static createFrom(source: any = {}) {
+	        return new Fisa(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.sablon_id = source["sablon_id"];
+	        this.compartiment = source["compartiment"];
+	        this.denumire = source["denumire"];
+	        this.camera = source["camera"];
+	        this.parametri = source["parametri"];
+	        this.serie = source["serie"];
+	        this.copii_implicite = source["copii_implicite"];
+	        this.ordine = source["ordine"];
+	        this.activ = source["activ"];
+	    }
+	}
+	export class Sablon {
+	    id: string;
+	    denumire: string;
+	    titlu: string;
+	    subtitlu: string;
+	    cod_formular: string;
+	    coloane: Coloana[];
+	    sigla_base64: string;
+	    hasureaza_weekend: boolean;
+	    activ: boolean;
+
+	    static createFrom(source: any = {}) {
+	        return new Sablon(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.denumire = source["denumire"];
+	        this.titlu = source["titlu"];
+	        this.subtitlu = source["subtitlu"];
+	        this.cod_formular = source["cod_formular"];
+	        this.coloane = this.convertValues(source["coloane"], Coloana);
+	        this.sigla_base64 = source["sigla_base64"];
+	        this.hasureaza_weekend = source["hasureaza_weekend"];
+	        this.activ = source["activ"];
+	    }
+
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Pachet {
+	    sabloane: Sablon[];
+	    fise: Fisa[];
+
+	    static createFrom(source: any = {}) {
+	        return new Pachet(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.sabloane = this.convertValues(source["sabloane"], Sablon);
+	        this.fise = this.convertValues(source["fise"], Fisa);
+	    }
+
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 
 }

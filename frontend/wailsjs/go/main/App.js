@@ -14,14 +14,6 @@ export function AdaugaSectie(arg1) {
   return window['go']['main']['App']['AdaugaSectie'](arg1);
 }
 
-export function RedenumesteSectie(arg1, arg2) {
-  return window['go']['main']['App']['RedenumesteSectie'](arg1, arg2);
-}
-
-export function RedenumesteDepartament(arg1, arg2) {
-  return window['go']['main']['App']['RedenumesteDepartament'](arg1, arg2);
-}
-
 export function AnalizeazaImportAngajati(arg1, arg2) {
   return window['go']['main']['App']['AnalizeazaImportAngajati'](arg1, arg2);
 }
@@ -178,40 +170,16 @@ export function DeschidePDFPentruTiparire(arg1) {
   return window['go']['main']['App']['DeschidePDFPentruTiparire'](arg1);
 }
 
-export function ListaTipizate() {
-  return window['go']['main']['App']['ListaTipizate']();
-}
-
-export function SalveazaSablonTipizat(arg1) {
-  return window['go']['main']['App']['SalveazaSablonTipizat'](arg1);
-}
-
-export function StergeSablonTipizat(arg1) {
-  return window['go']['main']['App']['StergeSablonTipizat'](arg1);
-}
-
-export function SalveazaFisaTipizat(arg1) {
-  return window['go']['main']['App']['SalveazaFisaTipizat'](arg1);
-}
-
-export function StergeFisaTipizat(arg1) {
-  return window['go']['main']['App']['StergeFisaTipizat'](arg1);
-}
-
-export function ExportaTipizateJSON() {
-  return window['go']['main']['App']['ExportaTipizateJSON']();
-}
-
-export function ImportaTipizateJSON(arg1) {
-  return window['go']['main']['App']['ImportaTipizateJSON'](arg1);
-}
-
-export function SalveazaPDFTipizate(arg1, arg2) {
-  return window['go']['main']['App']['SalveazaPDFTipizate'](arg1, arg2);
-}
-
 export function DeschidePDFTipizate(arg1) {
   return window['go']['main']['App']['DeschidePDFTipizate'](arg1);
+}
+
+export function DeschideRaportSalvat() {
+  return window['go']['main']['App']['DeschideRaportSalvat']();
+}
+
+export function DeschideTipizatSalvat() {
+  return window['go']['main']['App']['DeschideTipizatSalvat']();
 }
 
 export function DetaliiDezvoltare(arg1) {
@@ -250,6 +218,10 @@ export function ExportaSalarizare(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['ExportaSalarizare'](arg1, arg2, arg3, arg4);
 }
 
+export function ExportaTipizateJSON() {
+  return window['go']['main']['App']['ExportaTipizateJSON']();
+}
+
 export function FinalizeazaRaportPdfme(arg1, arg2) {
   return window['go']['main']['App']['FinalizeazaRaportPdfme'](arg1, arg2);
 }
@@ -272,6 +244,10 @@ export function IesireDinCont() {
 
 export function ImportaFolderTraduceri() {
   return window['go']['main']['App']['ImportaFolderTraduceri']();
+}
+
+export function ImportaTipizateJSON(arg1) {
+  return window['go']['main']['App']['ImportaTipizateJSON'](arg1);
 }
 
 export function IncarcaDemo() {
@@ -340,6 +316,10 @@ export function ListaSabloaneAI() {
 
 export function ListaSchimburi() {
   return window['go']['main']['App']['ListaSchimburi']();
+}
+
+export function ListaTipizate() {
+  return window['go']['main']['App']['ListaTipizate']();
 }
 
 export function ModificaCont(arg1) {
@@ -414,6 +394,14 @@ export function RecupereazaCont(arg1, arg2, arg3) {
   return window['go']['main']['App']['RecupereazaCont'](arg1, arg2, arg3);
 }
 
+export function RedenumesteDepartament(arg1, arg2) {
+  return window['go']['main']['App']['RedenumesteDepartament'](arg1, arg2);
+}
+
+export function RedenumesteSectie(arg1, arg2) {
+  return window['go']['main']['App']['RedenumesteSectie'](arg1, arg2);
+}
+
 export function ReseteazaParolaCont(arg1, arg2) {
   return window['go']['main']['App']['ReseteazaParolaCont'](arg1, arg2);
 }
@@ -446,6 +434,10 @@ export function SalveazaExcelRaport(arg1) {
   return window['go']['main']['App']['SalveazaExcelRaport'](arg1);
 }
 
+export function SalveazaFisaTipizat(arg1) {
+  return window['go']['main']['App']['SalveazaFisaTipizat'](arg1);
+}
+
 export function SalveazaModelExportSalarizare(arg1) {
   return window['go']['main']['App']['SalveazaModelExportSalarizare'](arg1);
 }
@@ -460,6 +452,10 @@ export function SalveazaNormaIntreaga(arg1) {
 
 export function SalveazaPDFRaport(arg1) {
   return window['go']['main']['App']['SalveazaPDFRaport'](arg1);
+}
+
+export function SalveazaPDFTipizate(arg1, arg2) {
+  return window['go']['main']['App']['SalveazaPDFTipizate'](arg1, arg2);
 }
 
 export function SalveazaPlanificare(arg1, arg2, arg3) {
@@ -478,6 +474,10 @@ export function SalveazaSablonAI(arg1, arg2) {
   return window['go']['main']['App']['SalveazaSablonAI'](arg1, arg2);
 }
 
+export function SalveazaSablonTipizat(arg1) {
+  return window['go']['main']['App']['SalveazaSablonTipizat'](arg1);
+}
+
 export function SalveazaSarbatoare(arg1, arg2, arg3) {
   return window['go']['main']['App']['SalveazaSarbatoare'](arg1, arg2, arg3);
 }
@@ -492,6 +492,10 @@ export function SalveazaSchita(arg1, arg2, arg3) {
 
 export function SalveazaTipAbsenta(arg1, arg2, arg3) {
   return window['go']['main']['App']['SalveazaTipAbsenta'](arg1, arg2, arg3);
+}
+
+export function SalveazaTipizateJSON() {
+  return window['go']['main']['App']['SalveazaTipizateJSON']();
 }
 
 export function SarcinaAIActiva() {
@@ -574,12 +578,20 @@ export function StergeConfigurare(arg1, arg2, arg3) {
   return window['go']['main']['App']['StergeConfigurare'](arg1, arg2, arg3);
 }
 
+export function StergeFisaTipizat(arg1) {
+  return window['go']['main']['App']['StergeFisaTipizat'](arg1);
+}
+
 export function StergeRegulaConfigurabila(arg1) {
   return window['go']['main']['App']['StergeRegulaConfigurabila'](arg1);
 }
 
 export function StergeSablonAI(arg1) {
   return window['go']['main']['App']['StergeSablonAI'](arg1);
+}
+
+export function StergeSablonTipizat(arg1) {
+  return window['go']['main']['App']['StergeSablonTipizat'](arg1);
 }
 
 export function StergeSchimbareContract(arg1, arg2) {
@@ -624,16 +636,4 @@ export function VerificaPontajAI(arg1) {
 
 export function VerificaReguliPlanificare(arg1, arg2) {
   return window['go']['main']['App']['VerificaReguliPlanificare'](arg1, arg2);
-}
-
-export function DeschideRaportSalvat() {
-  return window['go']['main']['App']['DeschideRaportSalvat']();
-}
-
-export function DeschideTipizatSalvat() {
-  return window['go']['main']['App']['DeschideTipizatSalvat']();
-}
-
-export function SalveazaTipizateJSON() {
-  return window['go']['main']['App']['SalveazaTipizateJSON']();
 }

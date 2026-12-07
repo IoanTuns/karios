@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.39 · 2026-12-07
+
+- F16-T77: aliniate tipurile Wails generate pentru `tipizate.Sablon` / `tipizate.Fisa` (`models.ts`, `App.d.ts`, `App.js`) și conversia `createFrom(...)` în `Tipizate.tsx` pentru buildul de producție Windows (`build.ps1`).
+
 ## 1.0.38 · 2026-12-07
 
 - F16-T77 (I179, I180, I181): îmbunătățiri UI/UX/GUI/CX în **Tipizate lunare** și **Definire tipizate** (rezumat filtre active și indicare pagini selectate ascunse cu resetare rapidă, stare de generare PDF, blocare `ocupat` și afișarea erorilor în dialogul de previzualizare, eliminare emoji din butoane, sumar live + confirmare la Import JSON, dialog nativ `SaveFileDialog` la Export JSON, miniatură siglă + sumă `%` coloane, buton **Deschide PDF-ul salvat** și **Încarcă model de pornire**) și înlocuirea tuturor dialogurilor native `window.confirm` rămase în aplicație (11 ecrane + `Parasire`) cu `<DialogConfirmare>` unitar, plus protecție la modificări nesalvate în **Definire tipizate**.

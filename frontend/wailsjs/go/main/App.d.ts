@@ -10,6 +10,7 @@ import {ai} from '../models';
 import {conturi} from '../models';
 import {raportare} from '../models';
 import {calcul} from '../models';
+import {tipizate} from '../models';
 import {exportsalarizare} from '../models';
 import {diagnoza} from '../models';
 
@@ -18,10 +19,6 @@ export function AdaugaDepartament(arg1:string,arg2:i18n.Text):Promise<main.Raspu
 export function AdaugaSchimbareContract(arg1:acces.SchimbareContract):Promise<main.RaspunsIstoricContract>;
 
 export function AdaugaSectie(arg1:i18n.Text):Promise<main.RaspunsDate>;
-
-export function RedenumesteSectie(arg1:string,arg2:i18n.Text):Promise<main.RaspunsDate>;
-
-export function RedenumesteDepartament(arg1:string,arg2:i18n.Text):Promise<main.RaspunsDate>;
 
 export function AnalizeazaImportAngajati(arg1:string,arg2:string):Promise<main.RaspunsAnalizaImportAngajati>;
 
@@ -101,23 +98,11 @@ export function DeschideManualAjutor(arg1:string):Promise<main.MesajEroare>;
 
 export function DeschidePDFPentruTiparire(arg1:string):Promise<main.RaspunsFisierRaport>;
 
-export function ListaTipizate():Promise<any>;
-
-export function SalveazaSablonTipizat(arg1:any):Promise<any>;
-
-export function StergeSablonTipizat(arg1:string):Promise<any>;
-
-export function SalveazaFisaTipizat(arg1:any):Promise<any>;
-
-export function StergeFisaTipizat(arg1:string):Promise<any>;
-
-export function ExportaTipizateJSON():Promise<any>;
-
-export function ImportaTipizateJSON(arg1:string):Promise<any>;
-
-export function SalveazaPDFTipizate(arg1:string,arg2:string):Promise<main.RaspunsFisierRaport>;
-
 export function DeschidePDFTipizate(arg1:string):Promise<main.RaspunsFisierRaport>;
+
+export function DeschideRaportSalvat():Promise<main.RaspunsFisierRaport>;
+
+export function DeschideTipizatSalvat():Promise<main.RaspunsFisierRaport>;
 
 export function DetaliiDezvoltare(arg1:string):Promise<main.DetaliiDezvoltare>;
 
@@ -137,6 +122,8 @@ export function ExportaPontajExcelCuExcluderi(arg1:number,arg2:number,arg3:strin
 
 export function ExportaSalarizare(arg1:string,arg2:number,arg3:number,arg4:string):Promise<main.RaspunsExportSalarizare>;
 
+export function ExportaTipizateJSON():Promise<main.RaspunsExportTipizateJSON>;
+
 export function FinalizeazaRaportPdfme(arg1:string,arg2:string):Promise<main.RaspunsRaport>;
 
 export function FontSistem(arg1:string):Promise<main.RaspunsFontSistem>;
@@ -148,6 +135,8 @@ export function GenereazaCheieRecuperareNoua():Promise<main.RaspunsRecuperare>;
 export function IesireDinCont():Promise<main.RaspunsStareCont>;
 
 export function ImportaFolderTraduceri():Promise<main.RaspunsTraduceri>;
+
+export function ImportaTipizateJSON(arg1:string):Promise<main.RaspunsTipizate>;
 
 export function IncarcaDemo():Promise<main.RaspunsDate>;
 
@@ -182,6 +171,8 @@ export function ListaReguliConfigurabile():Promise<main.RaspunsListaReguli>;
 export function ListaSabloaneAI():Promise<main.RaspunsInstrumenteAI>;
 
 export function ListaSchimburi():Promise<main.RaspunsSchimburi>;
+
+export function ListaTipizate():Promise<main.RaspunsTipizate>;
 
 export function ModificaCont(arg1:conturi.Cont):Promise<main.RaspunsConturi>;
 
@@ -219,6 +210,10 @@ export function PublicaPlanificare(arg1:datebaza.CererePublicarePlan):Promise<ma
 
 export function RecupereazaCont(arg1:string,arg2:Array<string>,arg3:string):Promise<main.RaspunsStareCont>;
 
+export function RedenumesteDepartament(arg1:string,arg2:i18n.Text):Promise<main.RaspunsDate>;
+
+export function RedenumesteSectie(arg1:string,arg2:i18n.Text):Promise<main.RaspunsDate>;
+
 export function ReseteazaParolaCont(arg1:string,arg2:string):Promise<main.RaspunsConturi>;
 
 export function SalveazaAbsente(arg1:Array<datebaza.ZiAbsenta>,arg2:number):Promise<main.RaspunsAbsente>;
@@ -235,6 +230,8 @@ export function SalveazaElementNomenclator(arg1:string,arg2:datebaza.ElementNome
 
 export function SalveazaExcelRaport(arg1:string):Promise<main.RaspunsFisierRaport>;
 
+export function SalveazaFisaTipizat(arg1:tipizate.Fisa):Promise<main.RaspunsTipizate>;
+
 export function SalveazaModelExportSalarizare(arg1:exportsalarizare.Model):Promise<main.RaspunsModeleExport>;
 
 export function SalveazaModelRaport(arg1:rapoarte.Definitie):Promise<main.RaspunsModeleRapoarte>;
@@ -242,6 +239,8 @@ export function SalveazaModelRaport(arg1:rapoarte.Definitie):Promise<main.Raspun
 export function SalveazaNormaIntreaga(arg1:number):Promise<main.RaspunsDate>;
 
 export function SalveazaPDFRaport(arg1:string):Promise<main.RaspunsFisierRaport>;
+
+export function SalveazaPDFTipizate(arg1:string,arg2:string):Promise<main.RaspunsFisierRaport>;
 
 export function SalveazaPlanificare(arg1:number,arg2:number,arg3:Array<datebaza.PozitiePlanificare>):Promise<main.RaspunsPlanificare>;
 
@@ -251,6 +250,8 @@ export function SalveazaRegulaConfigurabila(arg1:calcul.RegulaConfigurabila):Pro
 
 export function SalveazaSablonAI(arg1:string,arg2:ai.IntentiePlan):Promise<main.RaspunsInstrumenteAI>;
 
+export function SalveazaSablonTipizat(arg1:tipizate.Sablon):Promise<main.RaspunsTipizate>;
+
 export function SalveazaSarbatoare(arg1:string,arg2:datebaza.Sarbatoare,arg3:number):Promise<main.RaspunsCalendar>;
 
 export function SalveazaSchimb(arg1:datebaza.Schimb):Promise<main.RaspunsSchimburi>;
@@ -258,6 +259,8 @@ export function SalveazaSchimb(arg1:datebaza.Schimb):Promise<main.RaspunsSchimbu
 export function SalveazaSchita(arg1:number,arg2:number,arg3:Array<datebaza.CelulaSchita>):Promise<main.RaspunsSchita>;
 
 export function SalveazaTipAbsenta(arg1:string,arg2:datebaza.TipAbsenta,arg3:number):Promise<main.RaspunsAbsente>;
+
+export function SalveazaTipizateJSON():Promise<main.RaspunsFisierRaport>;
 
 export function SarcinaAIActiva():Promise<string>;
 
@@ -299,9 +302,13 @@ export function StatisticiDiagnoza():Promise<diagnoza.StatisticiDiagnoza>;
 
 export function StergeConfigurare(arg1:string,arg2:string,arg3:string):Promise<main.RaspunsDate>;
 
+export function StergeFisaTipizat(arg1:string):Promise<main.RaspunsTipizate>;
+
 export function StergeRegulaConfigurabila(arg1:string):Promise<main.RaspunsListaReguli>;
 
 export function StergeSablonAI(arg1:string):Promise<main.RaspunsInstrumenteAI>;
+
+export function StergeSablonTipizat(arg1:string):Promise<main.RaspunsTipizate>;
 
 export function StergeSchimbareContract(arg1:string,arg2:string):Promise<main.RaspunsIstoricContract>;
 
@@ -324,9 +331,3 @@ export function VerificaLuna(arg1:number,arg2:number):Promise<main.RaspunsVerifi
 export function VerificaPontajAI(arg1:ai.IntentiePlan):Promise<main.RaspunsInstrumenteAI>;
 
 export function VerificaReguliPlanificare(arg1:number,arg2:number):Promise<main.RaspunsVerificaReguli>;
-
-export function DeschideRaportSalvat():Promise<main.RaspunsFisierRaport>;
-
-export function DeschideTipizatSalvat():Promise<main.RaspunsFisierRaport>;
-
-export function SalveazaTipizateJSON():Promise<main.RaspunsFisierRaport>;
