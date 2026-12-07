@@ -6,6 +6,8 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I182 | 2026-12-07 | Configurează antetul, subsolul și codul formularului per model sau șablon | Utilizator, Codex | transformată | F09-T53, [D132](decizii/D132-antet-subsol-cod-formular.md). |
+| I183 | 2026-12-07 | Verifică lotul nominal și paginile efective înainte de salvare sau tipărire | Utilizator, Codex | transformată | F09-T53, [D132](decizii/D132-antet-subsol-cod-formular.md). |
 | I181 | 2026-12-07 | Polish și onboarding Tipizate lunare: miniatură siglă și sumă `%` coloane în Definire tipizate, deschiderea PDF-ului salvat (`DeschideTipizatSalvat`) și model de pornire în starea goală | Antigravity, Utilizator | transformată | [Review 1.0.37](review-ui-ux-gui-cx-1.0.37.md), F16-T77 |
 | I180 | 2026-12-07 | Eliminarea completă a dialogurilor native `window.confirm` rămase în cele 11 ecrane și înlocuirea lor cu `<DialogConfirmare>`, plus protecție la modificări nesalvate în Definire tipizate | Antigravity, Utilizator | transformată | [Review 1.0.37](review-ui-ux-gui-cx-1.0.37.md), F16-T77 |
 | I179 | 2026-12-07 | Îmbunătățiri UI/UX/GUI în Tipizate lunare: rezumat filtre și pagini ascunse cu resetare, stare de generare PDF, blocare `ocupat` și erori vizibile în dialogul de previzualizare, eliminare emoji din butoane, sumar înainte de Import JSON și `SaveFileDialog` nativ la Export JSON | Antigravity, Utilizator | transformată | [Review 1.0.37](review-ui-ux-gui-cx-1.0.37.md), F16-T77 |

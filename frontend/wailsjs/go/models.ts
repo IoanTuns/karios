@@ -4774,6 +4774,7 @@ export namespace rapoarte {
 	    }
 	}
 	export class Pagina {
+	    cod_formular?: string;
 	    format: string;
 	    orientare: string;
 	    margine_mm: number;
@@ -4789,6 +4790,7 @@ export namespace rapoarte {
 	        this.orientare = source["orientare"];
 	        this.margine_mm = source["margine_mm"];
 	        this.font_pt = source["font_pt"];
+	        this.cod_formular = source["cod_formular"];
 	    }
 	}
 	export class ElementRaport {
@@ -5321,6 +5323,30 @@ export namespace stocare {
 
 export namespace tipizate {
 
+	export class Zone {
+	    stanga: string;
+	    centru: string;
+	    dreapta: string;
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.stanga = source["stanga"];
+	        this.centru = source["centru"];
+	        this.dreapta = source["dreapta"];
+	    }
+	}
+
+	export class AntetSubsol {
+	    antet: Zone;
+	    subsol: Zone;
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.antet = new Zone(source["antet"]);
+	        this.subsol = new Zone(source["subsol"]);
+	    }
+	}
+
 	export class Coloana {
 	    titlu: string;
 	    latime_procent: number;
@@ -5368,6 +5394,7 @@ export namespace tipizate {
 	    }
 	}
 	export class Sablon {
+	    antet_subsol?: AntetSubsol;
 	    id: string;
 	    denumire: string;
 	    titlu: string;
@@ -5391,6 +5418,7 @@ export namespace tipizate {
 	        this.cod_formular = source["cod_formular"];
 	        this.coloane = this.convertValues(source["coloane"], Coloana);
 	        this.sigla_base64 = source["sigla_base64"];
+	        this.antet_subsol = this.convertValues(source["antet_subsol"], AntetSubsol);
 	        this.hasureaza_weekend = source["hasureaza_weekend"];
 	        this.activ = source["activ"];
 	    }

@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.40 · 2026-12-07
+
+- F09-T53: antet și subsol în trei zone, plus cod formular / ediție pentru rapoarte și tipizate (migrarea 0044). Tipizatele au previzualizare din editor și recapitularea lotului cu avertizare pentru coduri lipsă. Salvarea și tipărirea folosesc PDF-ul previzualizat, verificat la numărul de pagini.
+
 ## 1.0.39 · 2026-12-07
 
 - F16-T77: aliniate tipurile Wails generate pentru `tipizate.Sablon` / `tipizate.Fisa` (`models.ts`, `App.d.ts`, `App.js`) și conversia `createFrom(...)` în `Tipizate.tsx` pentru buildul de producție Windows (`build.ps1`).

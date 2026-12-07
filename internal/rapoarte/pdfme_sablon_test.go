@@ -7,8 +7,37 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
+
+func TestZoneFormularPdfme(t *testing.T) {
+	p := Pagina{Format: "A4", MargineMM: 10, FontPT: 9, CodFormular: "LAB-01 / ed. 2"}
+	d := Document{
+		Pagina:          p,
+		Antet:           []string{"Unitate", "Compartiment", "{{luna}}"},
+		Subsol:          []string{"Intocmit", "Verificat", "Aprobat"},
+		VariabileRaport: map[string]string{"luna": "decembrie"},
+		Flexibil:        &RaportFlexibil{ModAspect: ModPdfme, Sablon: SablonDinColoane(nil, p, OptiuniSablon{TextPagina: "{currentPage}/{totalPages}"})},
+	}
+	d.adaugaCodFormular()
+	sablon, err := SablonPentruDocument(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, zona := range []string{"antet_stanga", "antet_centru", "antet_dreapta", "subsol_stanga", "subsol_centru", "subsol_dreapta", "currentPage", "totalPages"} {
+		if !strings.Contains(sablon, "{"+zona+"}") {
+			t.Errorf("lipsește câmpul %s din șablon", zona)
+		}
+	}
+	intrari, err := DatePdfme(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if intrari["antet_dreapta"] != "decembrie" || intrari["subsol_dreapta"] != "Aprobat\nLAB-01 / ed. 2" {
+		t.Fatalf("intrări neașteptate: %#v", intrari)
+	}
+}
 
 // egalJSON compara doua valori JSON, cu toleranta pentru numerele reale
 // (impartirile din TypeScript si Go pot diferi pe ultima zecimala).

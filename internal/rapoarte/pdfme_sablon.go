@@ -213,6 +213,7 @@ func SablonPentruDocument(d Document) (string, error) {
 	if err := json.Unmarshal([]byte(d.Flexibil.Sablon), &t); err != nil {
 		return "", eroare("rapoarte.pdfme_invalid")
 	}
+	zoneModificate := adaugaZonePdfme(t, d)
 	pagini, _ := t["schemas"].([]any)
 	for _, pg := range pagini {
 		elemente, _ := pg.([]any)
@@ -233,7 +234,7 @@ func SablonPentruDocument(d Document) (string, error) {
 				noi[i] = c.Cod
 			}
 			if strings.Join(vechi, "\x00") == strings.Join(noi, "\x00") {
-				return d.Flexibil.Sablon, nil
+				break
 			}
 			head, _ := tabel["head"].([]any)
 			latimi := []float64{}
@@ -296,5 +297,62 @@ func SablonPentruDocument(d Document) (string, error) {
 			return string(b), nil
 		}
 	}
-	return d.Flexibil.Sablon, nil
+	if !zoneModificate {
+		return d.Flexibil.Sablon, nil
+	}
+	b, err := json.Marshal(t)
+	return string(b), err
+}
+
+// Pastreaza pozitiile definite in editor si completeaza zonele configurate care lipsesc.
+func adaugaZonePdfme(sablon obiect, d Document) bool {
+	baza, ok := sablon["basePdf"].(obiect)
+	if !ok {
+		return false
+	}
+	fixe, _ := baza["staticSchema"].([]any)
+	w, _ := baza["width"].(float64)
+	h, _ := baza["height"].(float64)
+	if w <= 0 || h <= 0 {
+		return false
+	}
+	_, _, m, font := dimensiuniPagina(d.Pagina)
+	treime := (w - 2*m) / 3
+	var pagina obiect
+	var continuturi []string
+	for _, el := range fixe {
+		camp, _ := el.(obiect)
+		continut, _ := camp["content"].(string)
+		continuturi = append(continuturi, continut)
+		if camp["type"] == "text" && strings.Contains(continut, "{currentPage}") {
+			pagina = camp
+		}
+	}
+	modificat := false
+	zone := []string{"stanga", "centru", "dreapta"}
+	alinieri := []string{"left", "center", "right"}
+	for _, bloc := range []struct {
+		nume  string
+		texte []string
+		y     float64
+	}{{"antet", d.Antet, m}, {"subsol", d.Subsol, h - m - 6}} {
+		for i, zona := range zone {
+			cheie := bloc.nume + "_" + zona
+			variabila := "{" + cheie + "}"
+			if i >= len(bloc.texte) || strings.TrimSpace(bloc.texte[i]) == "" || slices.ContainsFunc(continuturi, func(s string) bool { return strings.Contains(s, variabila) }) {
+				continue
+			}
+			if cheie == "subsol_dreapta" && pagina != nil {
+				pagina["content"] = variabila + "\n" + pagina["content"].(string)
+				pagina["dynamicFontSize"] = obiect{"min": 6.0, "max": 8.0, "fit": "vertical"}
+			} else {
+				fixe = append(fixe, textFixSablon(cheie+"_txt", variabila, m+float64(i)*treime, bloc.y, treime, alinieri[i], font, obiect{"fontSize": 8.0}))
+			}
+			modificat = true
+		}
+	}
+	if modificat {
+		baza["staticSchema"] = fixe
+	}
+	return modificat
 }

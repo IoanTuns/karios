@@ -31,10 +31,14 @@ func TestCRUDTipizateSiImportExportJSON(t *testing.T) {
 	s := deschideTest(t)
 
 	sab, err := s.SalveazaSablon(ctx, Sablon{
-		Denumire:         "Monitorizare temperaturi",
-		Titlu:            "MONITORIZARE TEMPERATURI FRIGIDERE",
-		Subtitlu:         "Luna {luna} Anul {an} | {parametri} | {compartiment} {camera}",
-		CodFormular:      "Cod: TEST-01 / Ed. 1",
+		Denumire:    "Monitorizare temperaturi",
+		Titlu:       "MONITORIZARE TEMPERATURI FRIGIDERE",
+		Subtitlu:    "Luna {luna} Anul {an} | {parametri} | {compartiment} {camera}",
+		CodFormular: "Cod: TEST-01 / Ed. 1",
+		AntetSubsol: &AntetSubsol{
+			Antet:  Zone{Stanga: "Unitate", Centru: "{luna}", Dreapta: "{camera}"},
+			Subsol: Zone{Stanga: "Întocmit", Centru: "Verificat", Dreapta: "Aprobat"},
+		},
 		Coloane:          []Coloana{{Titlu: "Ziua", LatimeProcent: 10}, {Titlu: "Semnătură", LatimeProcent: 45}, {Titlu: "Temp.", LatimeProcent: 45}},
 		HasureazaWeekend: true,
 		Activ:            true,
@@ -74,6 +78,9 @@ func TestCRUDTipizateSiImportExportJSON(t *testing.T) {
 	}
 	if len(p2.Sabloane) != 1 || len(p2.Fise) != 1 || p2.Fise[0].CopiiImplicite != 2 {
 		t.Fatalf("pachet importat neașteptat: %#v", p2)
+	}
+	if primit := p2.Sabloane[0]; primit.AntetSubsol == nil || *primit.AntetSubsol != *sab.AntetSubsol || primit.CodFormular != sab.CodFormular {
+		t.Fatalf("antetul, subsolul sau codul nu s-au păstrat: %#v", primit)
 	}
 
 	// Ștergere fișă și apoi șablon.

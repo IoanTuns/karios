@@ -22,15 +22,20 @@ import {notifica} from './Toast';
 import {
     calculeazaTotalPagini,
     genereazaPDFTipizate,
+    substituieCampuri,
     type ColoanaTipizat,
     type FisaTipizat,
     type SablonTipizat,
+    type ZoneTipizat,
+    zoneTipizat,
 } from './tipizatePdf';
 
 interface PachetTipizate {
     sabloane: SablonTipizat[];
     fise: FisaTipizat[];
 }
+
+const zoneGoale: ZoneTipizat = {stanga: '', centru: '', dreapta: ''};
 
 function normalizat(text: string): string {
     return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();
@@ -307,7 +312,7 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
         }
     }
 
-    async function genereaza(mod: 'previzualizare' | 'salveaza' | 'tipareste') {
+    async function genereaza() {
         if (ocupat || !elementeSelectate.length) return;
         setOcupat(true); setGenerand(true); setEroare('');
         try {
@@ -316,22 +321,8 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
                 sarbatori,
                 limba: limbaRapoarte(),
             });
-            if (mod === 'previzualizare') {
-                if (previzualizare?.url) URL.revokeObjectURL(previzualizare.url);
-                const blob = new Blob([rez.octeti.slice().buffer], {type: 'application/pdf'});
-                setPrevizualizare({url: URL.createObjectURL(blob), base64: rez.base64, pagini: rez.pagini});
-            } else if (mod === 'salveaza') {
-                const r = await SalveazaPDFTipizate(numeFisierPDF, rez.base64);
-                if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
-                else if (!r.anulat && r.cale) {
-                    setCaleSalvata(r.cale);
-                    notifica(t('tipizate.pdf_salvat', {cale: r.cale, pagini: String(rez.pagini)}));
-                }
-            } else {
-                const r = await DeschidePDFTipizate(rez.base64);
-                if (r.eroare) setEroare(String(t(r.eroare.cod, r.eroare.param ?? {})));
-                else notifica(t('tipizate.pdf_deschis', {pagini: String(rez.pagini)}));
-            }
+            const blob = new Blob([rez.octeti.slice().buffer], {type: 'application/pdf'});
+            setPrevizualizare({url: URL.createObjectURL(blob), base64: rez.base64, pagini: rez.pagini});
         } catch {
             setEroare(t('rapoarte.eroare'));
         } finally {
@@ -339,6 +330,10 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
             setOcupat(false);
         }
     }
+
+    const limbaPDF = limbaRapoarte();
+    const fiseFaraCod = elementeSelectate.filter(({sablon, fisa}) => !substituieCampuri(sablon.cod_formular, fisa, an, luna, limbaPDF));
+    const numarPaginiDiferit = previzualizare !== null && previzualizare.pagini !== totalPagini;
 
     if (incarcare) return <div className="asteptare" role="status">{t('ui.incarcare')}</div>;
 
@@ -373,10 +368,8 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
                             {paginiAscunse > 0 && <span className="nota-ascunse-tipizate"> ({t('tipizate.pagini_ascunse', {ascunse: String(paginiAscunse)})})</span>}
                         </>}
                 </span>
-                <button type="button" className="buton secundar" disabled={ocupat || !totalPagini} onClick={() => void genereaza('previzualizare')}>{t('tipizate.previzualizeaza')}</button>
-                <button type="button" className="buton secundar" disabled={ocupat || !totalPagini} onClick={() => void genereaza('salveaza')}>{t('tipizate.salveaza_pdf')}</button>
+                <button type="button" className="buton primar" disabled={ocupat || !totalPagini} onClick={() => void genereaza()}>{t('tipizate.verifica_lot')}</button>
                 {caleSalvata && <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void deschideSalvat()}>{t('tipizate.deschide_salvat')}</button>}
-                <button type="button" className="buton primar" disabled={ocupat || !totalPagini} onClick={() => void genereaza('tipareste')}>{t('tipizate.tipareste')}</button>
             </div>
         </div>
 
@@ -440,12 +433,25 @@ export function TipizateLunare({initial, onDeschideDefinire}: {
 
         {previzualizare && <Dialog titlu={`${t('ui.tipizate_lunare')} · ${previzualizare.pagini} ${t('tipizate.pagini')}`} ocupat={ocupat} clasa="dialog-previzualizare-raport" maximizatInitial={true} inchide={() => setPrevizualizare(null)}>
             {eroare && <div className="mesaj eroare" role="alert">{eroare}</div>}
+            {numarPaginiDiferit && <p className="mesaj eroare" role="alert">{t('tipizate.pagini_diferite', {asteptate: totalPagini, obtinute: previzualizare.pagini})}</p>}
+            <details className="sumar-lot-tipizate">
+                <summary>{t('tipizate.recapitulare_lot', {luna: t(`rapoarte.luna_${String(luna).padStart(2, '0')}`), an, fise: elementeSelectate.length, pagini: previzualizare.pagini})}</summary>
+                <ul>
+                    {elementeSelectate.map(({fisa, copii}) => <li key={fisa.id}>
+                        {[fisa.compartiment, fisa.denumire, fisa.camera, fisa.serie].filter(Boolean).join(' · ')} · {t('tipizate.copii_lot', {numar: copii})}
+                        {!iduriFiltrate.has(fisa.id) && <> · {t('tipizate.fisa_ascunsa')}</>}
+                    </li>)}
+                </ul>
+            </details>
+            {fiseFaraCod.length > 0 && <p className="mesaj avertisment" role="status">
+                {t('tipizate.fise_fara_cod', {numar: fiseFaraCod.length, fise: fiseFaraCod.map(({fisa}) => [fisa.compartiment, fisa.denumire].filter(Boolean).join(' / ')).join(', ')})}
+            </p>}
             <iframe className="previzualizare-pdf" src={previzualizare.url} title={t('ui.tipizate_lunare')}/>
             <footer className="subsol-dialog">
                 <button type="button" className="buton secundar" disabled={ocupat} onClick={() => setPrevizualizare(null)}>{t('ui.inchide')}</button>
-                <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void salveazaDinBase64(previzualizare.base64, previzualizare.pagini)}>{t('tipizate.salveaza_pdf')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat || numarPaginiDiferit} onClick={() => void salveazaDinBase64(previzualizare.base64, previzualizare.pagini)}>{t('tipizate.salveaza_pdf')}</button>
                 {caleSalvata && <button type="button" className="buton secundar" disabled={ocupat} onClick={() => void deschideSalvat()}>{t('tipizate.deschide_salvat')}</button>}
-                <button type="button" className="buton primar" disabled={ocupat} onClick={() => void deschideDinBase64(previzualizare.base64, previzualizare.pagini)}>{t('tipizate.tipareste')}</button>
+                <button type="button" className="buton primar" disabled={ocupat || numarPaginiDiferit} onClick={() => void deschideDinBase64(previzualizare.base64, previzualizare.pagini)}>{t('tipizate.tipareste')}</button>
             </footer>
         </Dialog>}
     </section>;
@@ -465,10 +471,17 @@ export function DefinireTipizate() {
     const [ocupat, setOcupat] = useState(false);
     const [eroare, setEroare] = useState('');
     const [confirmare, setConfirmare] = useState<{mesaj: string; actiune: () => void} | null>(null);
+    const [previzualizareSablon, setPrevizualizareSablon] = useState<{url: string; pagini: number} | null>(null);
+    const [eroarePrevizualizare, setEroarePrevizualizare] = useState('');
+
+    useEffect(() => () => {
+        if (previzualizareSablon) URL.revokeObjectURL(previzualizareSablon.url);
+    }, [previzualizareSablon]);
 
     const deschideSablon = (s: SablonTipizat) => {
         setSablonEdit(s);
         setSablonInitial(JSON.stringify(s));
+        setEroarePrevizualizare('');
     };
     const deschideFisa = (f: FisaTipizat) => {
         setFisaEdit(f);
@@ -504,6 +517,28 @@ export function DefinireTipizate() {
     useEffect(() => {
         ListaTipizate().then(aplica).catch(() => setEroare(t('date.eroare')));
     }, []);
+
+    async function verificaSablon() {
+        if (!sablonEdit || ocupat) return;
+        const acum = new Date();
+        const an = acum.getFullYear();
+        const luna = acum.getMonth() + 1;
+        const fisa = pachet.fise.find(f => f.sablon_id === sablonEdit.id && f.activ)
+            ?? {...fisaGoala(sablonEdit.id), denumire: sablonEdit.denumire, compartiment: t('tipizate.fisa_exemplu')};
+        setOcupat(true);
+        setEroarePrevizualizare('');
+        try {
+            const calendar = sablonEdit.hasureaza_weekend ? await CitesteCalendar(an) : null;
+            const sarbatori = new Set((calendar?.calendar?.sarbatori ?? []).map(zi => zi.data));
+            const rez = await genereazaPDFTipizate([{sablon: sablonEdit, fisa, copii: 1}], an, luna, {limba: limbaRapoarte(), sarbatori});
+            const blob = new Blob([rez.octeti.slice().buffer], {type: 'application/pdf'});
+            setPrevizualizareSablon({url: URL.createObjectURL(blob), pagini: rez.pagini});
+        } catch {
+            setEroarePrevizualizare(t('rapoarte.eroare'));
+        } finally {
+            setOcupat(false);
+        }
+    }
 
     async function salveazaSablon(e: FormEvent) {
         e.preventDefault();
@@ -663,9 +698,23 @@ export function DefinireTipizate() {
 
         {sablonEdit && <Dialog titlu={t(sablonEdit.id ? 'tipizate.editeaza_sablon' : 'tipizate.adauga_sablon')} ocupat={ocupat} inchide={inchideSablon}>
             <form onSubmit={salveazaSablon}><div className="corp-dialog">
+                {eroarePrevizualizare && <p className="mesaj eroare" role="alert">{eroarePrevizualizare}</p>}
                 <fieldset className="campuri" disabled={ocupat}>
                     <label>{t('tipizate.sablon')} *<input required value={sablonEdit.denumire} onChange={e => setSablonEdit({...sablonEdit, denumire: e.target.value})}/></label>
-                    <label>{t('tipizate.cod_formular')}<input value={sablonEdit.cod_formular} onChange={e => setSablonEdit({...sablonEdit, cod_formular: e.target.value})}/></label>
+                    {(['antet', 'subsol'] as const).map(bloc => <fieldset className="componenta-raport latime-completa" key={bloc}>
+                        <legend>{t(`rapoarte.${bloc}`)}</legend>
+                        <p className="text-discret">{t('tipizate.campuri_indiciu')}</p>
+                        <div className="zone-raport">{zoneTipizat.map(zona => <label key={zona}>{t(`rapoarte.${zona}`)}
+                            <textarea rows={2} maxLength={180} value={sablonEdit.antet_subsol?.[bloc]?.[zona] ?? ''} onChange={e => {
+                                const incadrare = sablonEdit.antet_subsol ?? {antet: zoneGoale, subsol: zoneGoale};
+                                setSablonEdit({...sablonEdit, antet_subsol: {...incadrare, [bloc]: {...incadrare[bloc], [zona]: e.target.value}}});
+                            }}/>
+                        </label>)}</div>
+                        {bloc === 'subsol' && <label>{t('tipizate.cod_formular')}
+                            <input maxLength={160} value={sablonEdit.cod_formular} onChange={e => setSablonEdit({...sablonEdit, cod_formular: e.target.value})}/>
+                            <small>{t('tipizate.cod_sub_zone')}</small>
+                        </label>}
+                    </fieldset>)}
                     <label className="latime-completa">{t('tipizate.titlu_pdf')} *<input required value={sablonEdit.titlu} onChange={e => setSablonEdit({...sablonEdit, titlu: e.target.value})}/></label>
                     <label className="latime-completa">{t('tipizate.subtitlu_pdf')}<input value={sablonEdit.subtitlu} onChange={e => setSablonEdit({...sablonEdit, subtitlu: e.target.value})}/><small>{t('tipizate.campuri_indiciu')}</small></label>
                     <label className="latime-completa">{t('tipizate.sigla_antet')}<input type="file" accept="image/png,image/jpeg" onChange={incarcaSigla}/>
@@ -691,8 +740,14 @@ export function DefinireTipizate() {
                 <button type="button" className="buton secundar mic" onClick={() => setSablonEdit({...sablonEdit, coloane: [...sablonEdit.coloane, {titlu: '', latime_procent: 15}]})}>{t('export_salarizare.adauga_coloana')}</button>
             </div><footer className="subsol-dialog">
                 <button type="button" className="buton secundar" disabled={ocupat} onClick={inchideSablon}>{t('ui.anuleaza')}</button>
+                <button type="button" className="buton secundar" disabled={ocupat || !sablonEdit.titlu.trim() || !sablonEdit.coloane.length} onClick={() => void verificaSablon()}>{t('tipizate.previzualizeaza_sablon')}</button>
                 <button type="submit" className="buton primar" disabled={ocupat}>{t('ui.salveaza')}</button>
             </footer></form>
+        </Dialog>}
+
+        {previzualizareSablon && <Dialog titlu={t('tipizate.previzualizeaza_sablon')} ocupat={false} clasa="dialog-previzualizare-raport" maximizatInitial={true} inchide={() => setPrevizualizareSablon(null)}>
+            {previzualizareSablon.pagini !== 1 && <p className="mesaj eroare" role="alert">{t('tipizate.pagini_diferite', {asteptate: 1, obtinute: previzualizareSablon.pagini})}</p>}
+            <iframe className="previzualizare-pdf" src={previzualizareSablon.url} title={t('tipizate.previzualizeaza_sablon')}/>
         </Dialog>}
 
         {fisaEdit && <Dialog titlu={t(fisaEdit.id ? 'tipizate.editeaza_fisa' : 'tipizate.adauga_fisa')} ocupat={ocupat} inchide={inchideFisa}>

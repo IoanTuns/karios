@@ -74,7 +74,10 @@ describe('tipizatePdf (F09-T49)', () => {
 
     it('generează un singur PDF combinat multi-șablon cu numărul exact de copii per pagină', async () => {
         const elemente = [
-            {fisa: fisa1, sablon: sablonFrig, copii: 2},
+            {fisa: fisa1, sablon: {...sablonFrig, antet_subsol: {
+                antet: {stanga: 'Unitate', centru: '{luna}', dreapta: '{camera}'},
+                subsol: {stanga: 'Intocmit', centru: 'Verificat', dreapta: 'Aprobat'},
+            }}, copii: 2},
             {fisa: fisa2, sablon: sablonUV, copii: 1},
         ];
         expect(calculeazaTotalPagini(elemente)).toBe(3);

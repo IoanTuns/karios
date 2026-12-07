@@ -46,8 +46,8 @@ func TestDeschideSiMigreaza(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n != 43 {
-		t.Errorf("migrări aplicate: %d, așteptat 43", n)
+	if n != 44 {
+		t.Errorf("migrări aplicate: %d, așteptat 44", n)
 	}
 
 	// F04-T10 (I131, D105): tabelele de tarif din D003 au fost șterse prin migrarea 0038.

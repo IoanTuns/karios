@@ -17,7 +17,11 @@ export interface SablonTipizat {
     sigla_base64: string;
     hasureaza_weekend: boolean;
     activ: boolean;
+    antet_subsol?: {antet: ZoneTipizat; subsol: ZoneTipizat};
 }
+
+export const zoneTipizat = ['stanga', 'centru', 'dreapta'] as const;
+export type ZoneTipizat = Record<typeof zoneTipizat[number], string>;
 
 export interface FisaTipizat {
     id: string;
@@ -108,7 +112,7 @@ export async function genereazaPDFTipizate(
     }
     const limba = optiuni?.limba || 'ro';
     const font = optiuni?.font || await fonturiPdfme();
-    const {generate} = await import('@pdfme/generator');
+    const [{generate}, {PDFDocument}] = await Promise.all([import('@pdfme/generator'), import('@pdfme/pdf-lib')]);
     const plugins = await pluginuriPdfme();
 
     const schemas: Schema[][] = [];
@@ -121,6 +125,11 @@ export async function genereazaPDFTipizate(
         const titlu = substituieCampuri(sablon.titlu, fisa, an, luna, limba);
         const subtitlu = substituieCampuri(sablon.subtitlu, fisa, an, luna, limba);
         const cod = substituieCampuri(sablon.cod_formular, fisa, an, luna, limba);
+        const texteZone = (bloc: 'antet' | 'subsol') => zoneTipizat.map(zona =>
+            (sablon.antet_subsol?.[bloc]?.[zona] ?? '').split('\n')
+                .map(linie => substituieCampuri(linie, fisa, an, luna, limba)).join('\n').trim());
+        const antet = texteZone('antet');
+        const subsol = texteZone('subsol');
         const marcheaza = optiuni?.marcheazaWeekend ?? sablon.hasureaza_weekend;
         const randuri = construiesteRanduriZile(an, luna, sablon.coloane, marcheaza, optiuni?.sarbatori, limba);
         const randuriJSON = JSON.stringify(randuri);
@@ -129,11 +138,12 @@ export async function genereazaPDFTipizate(
         const headWidthPercentages = sablon.coloane.map(c => Number((((c.latime_procent > 0 ? c.latime_procent : 1) / sumaLatimi) * 100).toFixed(2)));
         const head = sablon.coloane.map(c => c.titlu);
         const numeFont = font['Go'] ? 'Go' : Object.keys(font)[0];
-        const yTitlu = areSigla ? 30 : 10;
-        const ySubtitlu = areSigla ? 38 : 18;
-        const yTabel = areSigla ? 46 : 26;
+        const yAntet = areSigla ? 29 : 7;
+        const yTitlu = antet.some(Boolean) ? yAntet + 14 : areSigla ? 30 : 10;
+        const ySubtitlu = yTitlu + 8;
+        const yTabel = yTitlu + 16;
         // Înălțimea tabelului calibrată pentru 31 rânduri + antet pe 1 pagină A4 (297mm).
-        const hTabel = areSigla ? 234 : 254;
+        const hTabel = (subsol.some(Boolean) ? 274 : 280) - yTabel;
         const fontBody = randuri.length >= 30 ? 8 : 8.5;
         const padV = randuri.length >= 30 ? 1.15 : 1.35;
 
@@ -141,6 +151,22 @@ export async function genereazaPDFTipizate(
         for (let c = 0; c < copii; c++) {
             const p = `p${idxPagina}`;
             const paginaSchemas: Schema[] = [];
+
+            function adaugaZone(bloc: string, texte: string[], y: number) {
+                const latime = 190 / 3;
+                const alinieri = ['left', 'center', 'right'] as const;
+                texte.forEach((text, i) => {
+                    if (!text) return;
+                    const nume = `${p}_${bloc}_${zoneTipizat[i]}`;
+                    paginaSchemas.push({
+                        name: nume, type: 'text', position: {x: 10 + i * latime, y},
+                        width: latime, height: 12, fontName: numeFont, fontSize: 8,
+                        alignment: alinieri[i], verticalAlignment: 'top',
+                        dynamicFontSize: {min: 6, max: 8, fit: 'vertical'},
+                    } as Schema);
+                    input[nume] = text;
+                });
+            }
 
             if (areSigla) {
                 const imgVal = sablon.sigla_base64.startsWith('data:') ? sablon.sigla_base64 : `data:image/png;base64,${sablon.sigla_base64}`;
@@ -154,6 +180,7 @@ export async function genereazaPDFTipizate(
                 input[`${p}_sigla`] = imgVal;
             }
 
+            adaugaZone('antet', antet, yAntet);
             paginaSchemas.push({
                 name: `${p}_titlu`,
                 type: 'text',
@@ -227,11 +254,12 @@ export async function genereazaPDFTipizate(
             } as unknown as Schema);
             input[`${p}_tabel`] = randuriJSON;
 
+            adaugaZone('subsol', subsol, 275);
             if (cod) {
                 paginaSchemas.push({
                     name: `${p}_cod`,
                     type: 'text',
-                    position: {x: 10, y: 285},
+                    position: {x: 10, y: subsol.some(Boolean) ? 288 : 285},
                     width: 190,
                     height: 5.5,
                     fontName: numeFont,
@@ -260,5 +288,6 @@ export async function genereazaPDFTipizate(
         options: {font},
     });
 
-    return {octeti, base64: inBase64(octeti), pagini: idxPagina};
+    const pdf = await PDFDocument.load(octeti, {updateMetadata: false});
+    return {octeti, base64: inBase64(octeti), pagini: pdf.getPageCount()};
 }

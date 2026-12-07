@@ -11,6 +11,7 @@ import (
 	"errors"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"pontix/internal/calcul"
 )
@@ -23,16 +24,28 @@ type Coloana struct {
 }
 
 // Sablon definește structura unui tip de fișă lunară (titlu, coloane, antet/subsol).
+type Zone struct {
+	Stanga  string `json:"stanga"`
+	Centru  string `json:"centru"`
+	Dreapta string `json:"dreapta"`
+}
+
+type AntetSubsol struct {
+	Antet  Zone `json:"antet"`
+	Subsol Zone `json:"subsol"`
+}
+
 type Sablon struct {
-	ID               string    `json:"id"`
-	Denumire         string    `json:"denumire"`
-	Titlu            string    `json:"titlu"`
-	Subtitlu         string    `json:"subtitlu"`
-	CodFormular      string    `json:"cod_formular"`
-	Coloane          []Coloana `json:"coloane"`
-	SiglaBase64      string    `json:"sigla_base64"`
-	HasureazaWeekend bool      `json:"hasureaza_weekend"`
-	Activ            bool      `json:"activ"`
+	AntetSubsol      *AntetSubsol `json:"antet_subsol,omitempty"`
+	ID               string       `json:"id"`
+	Denumire         string       `json:"denumire"`
+	Titlu            string       `json:"titlu"`
+	Subtitlu         string       `json:"subtitlu"`
+	CodFormular      string       `json:"cod_formular"`
+	Coloane          []Coloana    `json:"coloane"`
+	SiglaBase64      string       `json:"sigla_base64"`
+	HasureazaWeekend bool         `json:"hasureaza_weekend"`
+	Activ            bool         `json:"activ"`
 }
 
 // Fisa reprezintă o instanță concretă de tipizat (ex. un frigider, o hotă sau o încăpere).
@@ -93,7 +106,7 @@ func eroare(cod string, param ...map[string]string) error {
 func (s *Serviciu) Lista(ctx context.Context) (Pachet, error) {
 	rez := Pachet{Sabloane: []Sablon{}, Fise: []Fisa{}}
 	randuri, err := s.db.QueryContext(ctx, `
-		SELECT id, denumire, titlu, subtitlu, cod_formular, coloane_json, sigla_base64, hasureaza_weekend, activ
+		SELECT id, denumire, titlu, subtitlu, cod_formular, coloane_json, sigla_base64, hasureaza_weekend, activ, antet_subsol_json
 		FROM tipizate_sabloane
 		ORDER BY denumire COLLATE NOCASE, id`)
 	if err != nil {
@@ -102,9 +115,12 @@ func (s *Serviciu) Lista(ctx context.Context) (Pachet, error) {
 	defer randuri.Close()
 	for randuri.Next() {
 		var sab Sablon
-		var colJSON string
+		var colJSON, antetSubsolJSON string
 		var hasW, act int
-		if err := randuri.Scan(&sab.ID, &sab.Denumire, &sab.Titlu, &sab.Subtitlu, &sab.CodFormular, &colJSON, &sab.SiglaBase64, &hasW, &act); err != nil {
+		if err := randuri.Scan(&sab.ID, &sab.Denumire, &sab.Titlu, &sab.Subtitlu, &sab.CodFormular, &colJSON, &sab.SiglaBase64, &hasW, &act, &antetSubsolJSON); err != nil {
+			return rez, err
+		}
+		if err := json.Unmarshal([]byte(antetSubsolJSON), &sab.AntetSubsol); err != nil {
 			return rez, err
 		}
 		if err := json.Unmarshal([]byte(colJSON), &sab.Coloane); err != nil {
@@ -143,6 +159,18 @@ func valideazaSablon(sab *Sablon) error {
 	sab.Titlu = strings.TrimSpace(sab.Titlu)
 	sab.Subtitlu = strings.TrimSpace(sab.Subtitlu)
 	sab.CodFormular = strings.TrimSpace(sab.CodFormular)
+	if utf8.RuneCountInString(sab.CodFormular) > 160 {
+		return eroare("rapoarte.text_invalid")
+	}
+	if sab.AntetSubsol != nil {
+		for _, zona := range []Zone{sab.AntetSubsol.Antet, sab.AntetSubsol.Subsol} {
+			for _, text := range []string{zona.Stanga, zona.Centru, zona.Dreapta} {
+				if utf8.RuneCountInString(text) > 180 {
+					return eroare("rapoarte.text_invalid")
+				}
+			}
+		}
+	}
 	if sab.Denumire == "" || len([]rune(sab.Denumire)) > 120 {
 		return eroare("tipizate.denumire_invalida")
 	}
@@ -195,10 +223,14 @@ func (s *Serviciu) SalveazaSablon(ctx context.Context, sab Sablon) (Sablon, erro
 	if err != nil {
 		return sab, err
 	}
+	antetSubsolBytes, err := json.Marshal(sab.AntetSubsol)
+	if err != nil {
+		return sab, err
+	}
 	acum := moment()
 	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO tipizate_sabloane (id, denumire, titlu, subtitlu, cod_formular, coloane_json, sigla_base64, hasureaza_weekend, activ, creat_la, modificat_la)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO tipizate_sabloane (id, denumire, titlu, subtitlu, cod_formular, coloane_json, sigla_base64, hasureaza_weekend, activ, creat_la, modificat_la, antet_subsol_json)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
 			denumire = excluded.denumire,
 			titlu = excluded.titlu,
@@ -206,10 +238,11 @@ func (s *Serviciu) SalveazaSablon(ctx context.Context, sab Sablon) (Sablon, erro
 			cod_formular = excluded.cod_formular,
 			coloane_json = excluded.coloane_json,
 			sigla_base64 = excluded.sigla_base64,
+			antet_subsol_json = excluded.antet_subsol_json,
 			hasureaza_weekend = excluded.hasureaza_weekend,
 			activ = excluded.activ,
 			modificat_la = excluded.modificat_la`,
-		sab.ID, sab.Denumire, sab.Titlu, sab.Subtitlu, sab.CodFormular, string(colBytes), sab.SiglaBase64, b2i(sab.HasureazaWeekend), b2i(sab.Activ), acum, acum)
+		sab.ID, sab.Denumire, sab.Titlu, sab.Subtitlu, sab.CodFormular, string(colBytes), sab.SiglaBase64, b2i(sab.HasureazaWeekend), b2i(sab.Activ), acum, acum, string(antetSubsolBytes))
 	return sab, err
 }
 
@@ -318,9 +351,13 @@ func (s *Serviciu) ImportaJSON(ctx context.Context, brut string) (Pachet, error)
 		if err != nil {
 			return Pachet{}, err
 		}
+		antetSubsolBytes, err := json.Marshal(sab.AntetSubsol)
+		if err != nil {
+			return Pachet{}, err
+		}
 		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO tipizate_sabloane (id, denumire, titlu, subtitlu, cod_formular, coloane_json, sigla_base64, hasureaza_weekend, activ, creat_la, modificat_la)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			INSERT INTO tipizate_sabloane (id, denumire, titlu, subtitlu, cod_formular, coloane_json, sigla_base64, hasureaza_weekend, activ, creat_la, modificat_la, antet_subsol_json)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT(id) DO UPDATE SET
 				denumire = excluded.denumire,
 				titlu = excluded.titlu,
@@ -328,10 +365,11 @@ func (s *Serviciu) ImportaJSON(ctx context.Context, brut string) (Pachet, error)
 				cod_formular = excluded.cod_formular,
 				coloane_json = excluded.coloane_json,
 				sigla_base64 = excluded.sigla_base64,
+			antet_subsol_json = excluded.antet_subsol_json,
 				hasureaza_weekend = excluded.hasureaza_weekend,
 				activ = excluded.activ,
 				modificat_la = excluded.modificat_la`,
-			sab.ID, sab.Denumire, sab.Titlu, sab.Subtitlu, sab.CodFormular, string(colBytes), sab.SiglaBase64, b2i(sab.HasureazaWeekend), b2i(sab.Activ), acum, acum); err != nil {
+			sab.ID, sab.Denumire, sab.Titlu, sab.Subtitlu, sab.CodFormular, string(colBytes), sab.SiglaBase64, b2i(sab.HasureazaWeekend), b2i(sab.Activ), acum, acum, string(antetSubsolBytes)); err != nil {
 			return Pachet{}, err
 		}
 	}

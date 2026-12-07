@@ -105,6 +105,14 @@ type Document struct {
 	GeneratLa         time.Time          `json:"-"`
 }
 
+func (d *Document) adaugaCodFormular() {
+	cod := strings.TrimSpace(d.Pagina.CodFormular)
+	if cod == "" {
+		return
+	}
+	d.Subsol[2] = strings.TrimSpace(d.Subsol[2] + "\n" + cod)
+}
+
 func textJSON(v string, limba i18n.Limba) string {
 	var t i18n.Text
 	_ = json.Unmarshal([]byte(v), &t)
@@ -458,6 +466,7 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 	}
 	doc := Document{Limba: limba, Titlu: d.Denumire.In(limba), Sursa: d.Continut.Sursa, RevizieModel: d.Revizie, Pagina: d.Pagina, Antet: bloc(d.Antet), Introducere: inlocuieste(d.Continut.Text.In(limba)), Subsol: bloc(d.Subsol), Coloane: []Coloana{}, Randuri: []Rand{}, Nota: t("nota_schita"), FaraDate: t("fara_date"), Paginare: t("paginare"), GeneratLa: acum}
 	doc.variabileStandard = valori
+	doc.adaugaCodFormular()
 	if len(garziRaport) > 0 {
 		doc.Nota += " " + t("nota_garzi")
 	}

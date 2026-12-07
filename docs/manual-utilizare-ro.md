@@ -49,6 +49,10 @@ Meniul principal conține **Angajați**, **Pontaj**, **Planificare**, **Concedii
 
 În **Tipizate lunare** poți genera într-un singur PDF combinat A4 fișele lunare repetitive (de ex. monitorizare temperatură, dezinfecție, lămpi UV), cu posibilitatea de a alege numărul de copii pentru fiecare fișă și de a marca zilele de weekend și sărbătorile legale. Șabloanele și fișele se administrează separat din **Setări → Definire tipizate**, inclusiv prin import/export JSON.
 
+În **Setări → Definire rapoarte** și **Setări → Definire tipizate**, deschide modelul utilizat și completează zonele **Stânga**, **Centru** și **Dreapta** din antet și subsol. În **Cod formular / ediție**, introdu identificatorul complet al documentului aprobat. Poți verifica un tipizat din editor prin **Previzualizează șablonul** înainte de salvare.
+
+În **Tipizate lunare**, apasă **Verifică lotul și previzualizează**. Deschide lista din dialog pentru a vedea toate fișele și copiile, inclusiv selecțiile ascunse de filtre. Verifică perioada, paginile și avertizarea pentru codurile lipsă. **Salvează PDF** și **Deschide pentru tipărire** folosesc documentul afișat. Dacă numărul paginilor diferă de numărul de copii, închide previzualizarea și verifică spațiul ocupat pe pagină înainte de a genera din nou.
+
 În Setări găsești și zilele libere, schimburile, categoriile de program, configurarea pontajului, definițiile rapoartelor, definirea tipizatelor, jurnalul modificărilor și, pentru administrator, conturile. În unele ecrane denumirile sunt grupate în file sau subsecțiuni.
 
 Destinațiile Setărilor apar o singură dată în navigarea secundară de sub titlu, pe mai multe rânduri când este necesar. Bara laterală păstrează intrarea **Setări**. Destinațiile pentru administratori rămân condiționate de rol.
