@@ -4,7 +4,7 @@ import type {Font, Template} from '@pdfme/common';
 import type {Designer} from '@pdfme/ui';
 import {ListaFonturiSistem} from '../wailsjs/go/main/App';
 import {Dialog} from './Formulare';
-import {antetEditabil, antetFix, etichetePdfme, STATIC_PDFME, fontSistem, numeFontDinLista, fonturiDinSablon, fonturiPentruSablon, pluginuriPdfme, TIPURI_PDFME, zoomPotrivit, type StareTabel} from './raportPdfme';
+import {distribuieColoane, antetEditabil, antetFix, etichetePdfme, STATIC_PDFME, fontSistem, numeFontDinLista, fonturiDinSablon, fonturiPentruSablon, pluginuriPdfme, TIPURI_PDFME, zoomPotrivit, type StareTabel} from './raportPdfme';
 import {notifica} from './Toast';
 
 const FONTURI_GO = new Set(['Go', 'GoBold', 'GoItalic', 'GoBoldItalic']);
@@ -283,6 +283,15 @@ export function SpatiuPdfme({sablon, schimba, coloaneSQL, stare, ocupat, eroare,
         inchide();
     }
 
+    const [distributie, setDistributie] = useState<{inainte: string; dupa: string}>();
+    function distribuie() {
+        const dupa = distribuieColoane(sablon, coloaneSQL);
+        if (dupa === sablon) return;
+        setDistributie({inainte: sablon, dupa});
+        schimba(dupa);
+        setFila('pagina');
+    }
+
     const nepotrivit = stare && stare.exista && !stare.potrivit;
     const coloaneSchimbate = stare && (nepotrivit || stare.adaugate.length > 0 || stare.eliminate.length > 0);
     const afiseazaPDF = fila === 'pdf' && !!url && !antet;
@@ -315,6 +324,16 @@ export function SpatiuPdfme({sablon, schimba, coloaneSQL, stare, ocupat, eroare,
                 <div className="actiuni-pdfme">
                     <button type="button" className={'buton ' + (antet ? 'primar' : 'secundar')} aria-pressed={antet} disabled={ocupat} onClick={() => (antet ? iesiDinAntet() : intraInAntet())}>{t(antet ? 'rapoarte.pdfme_antet_gata' : 'rapoarte.pdfme_editeaza_antet')}</button>
                     {stare && stare.exista && <button type="button" className={'buton ' + (nepotrivit ? 'primar' : 'secundar')} disabled={ocupat} onClick={() => void actualizeazaTabel()}>{t('rapoarte.pdfme_actualizeaza_tabel')}</button>}
+                    {stare?.exista && !antet && <>
+                        <button type="button" className="buton secundar" disabled={ocupat || !!coloaneSchimbate}
+                            title={t('rapoarte.pdfme_distributie_indiciu')} onClick={distribuie}>
+                            {t('rapoarte.pdfme_distributie')}
+                        </button>
+                        {distributie?.dupa === sablon && <button type="button" className="buton secundar" disabled={ocupat}
+                            onClick={() => { schimba(distributie.inainte); setDistributie(undefined); setFila('pagina'); }}>
+                            {t('rapoarte.pdfme_distributie_anuleaza')}
+                        </button>}
+                    </>}
                     <button type="button" className="buton primar" disabled={ocupat} onClick={verificaOricand}>{t('rapoarte.flex_verifica')}</button>
                     <button type="button" className="buton secundar" disabled={ocupat} onClick={inchideSpatiu}>{t('rapoarte.pdfme_gata')}</button>
                 </div>

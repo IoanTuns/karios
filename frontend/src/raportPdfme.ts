@@ -282,6 +282,32 @@ export function stareTabel(sablon: string, coloane: ColoanaSablon[], semnaleazaD
     return {exista: true, potrivit: dinamic || vechi.join('|') === noi.join('|'), adaugate, eliminate};
 }
 
+// O zi este unitatea de bază. Pe A3 cu 31 de zile, numele primește
+// aproximativ 65 mm, iar marca 15 mm din cei 400 mm disponibili.
+function pondereColoana(cod: string, titlu: string): number {
+    const cheie = cod.trim().toLowerCase();
+    if (/^z(0[1-9]|[12]\d|3[01])$/.test(cheie)) return 1;
+    if (cheie === 'angajat') return 6.3;
+    if (cheie === 'marca') return 1.5;
+    if (['functie', 'sectie', 'compartiment', 'denumire'].includes(cheie)) return 4;
+    if (['nume', 'prenume', 'data'].includes(cheie)) return 3;
+    return Math.max(1.5, Math.min(5, titlu.trim().length / 3));
+}
+
+export function distribuieColoane(sablon: string, coloaneSQL: string[]): string {
+    const template = JSON.parse(sablon);
+    const tabel = tabelDate(template);
+    if (!tabel?.head?.length) return sablon;
+    const coduri = coduriTabel(tabel, coloaneSQL.map(cod => ({cod, titlu: cod})));
+    const ponderi = tabel.head.map((titlu, i) => {
+        const cod = coduri[i].startsWith('#') ? coloaneSQL[i] ?? titlu : coduri[i];
+        return pondereColoana(cod, titlu);
+    });
+    const total = ponderi.reduce((a, b) => a + b, 0);
+    tabel.headWidthPercentages = ponderi.map(p => 100 * p / total);
+    return JSON.stringify(template);
+}
+
 // actualizeazaTabel aduce tabelul la coloanele SQL curente, in ordinea lor:
 // coloanele pastrate isi pastreaza titlul si latimea, cele noi primesc latimea
 // medie, iar totalul se normalizeaza la 100%. Restul paginii ramane neatins.

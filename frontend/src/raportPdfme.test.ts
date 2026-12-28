@@ -19,7 +19,7 @@ vi.mock('./Toast', () => ({notifica: (m: string) => notificari.push(m)}));
 vi.mock('i18next', () => ({default: {t: (k: string, p?: Record<string, string>) => k + (p ? ' ' + JSON.stringify(p) : '')}}));
 vi.mock('../wailsjs/go/models', () => ({main: {RaspunsRaport: class { constructor(v: object) { Object.assign(this, v); } }}}));
 
-import {actualizeazaTabel, antetEditabil, antetFix, sablonPePagina, COLOANE_SQL, completeazaRaport, etichetePdfme, fonturiDinSablon, fonturiPentruSablon, numeFontDinLista, genereazaPdfPdfme, inBase64, dinBase64, pluginuriPdfme, sablonDinColoane, stareTabel, titluColoana, zoomPotrivit} from './raportPdfme';
+import {distribuieColoane, actualizeazaTabel, antetEditabil, antetFix, sablonPePagina, COLOANE_SQL, completeazaRaport, etichetePdfme, fonturiDinSablon, fonturiPentruSablon, numeFontDinLista, genereazaPdfPdfme, inBase64, dinBase64, pluginuriPdfme, sablonDinColoane, stareTabel, titluColoana, zoomPotrivit} from './raportPdfme';
 import cheiPdfme from './cheiPdfme.json';
 import catalogRo from '../../internal/i18n/locales/ro.json';
 import catalogEn from '../../internal/i18n/locales/en.json';
@@ -33,6 +33,36 @@ describe('sablon pdfme', () => {
     beforeAll(async () => {
         await Promise.all([import('@pdfme/schemas'), import('@pdfme/generator')]);
     }, 120000);
+
+    it('distribuie egal zilele și păstrează restul șablonului', async () => {
+        const coduri = ['angajat', 'marca', ...Array.from({length: 31}, (_, i) => 'z' + String(i + 1).padStart(2, '0'))];
+        const initial = await sablonDinColoane(coduri.map(cod => ({cod, titlu: cod})), {...pagina, format: 'A3', orientare: 'PEISAJ'}, 'Pagina');
+        const rezultat = distribuieColoane(initial, coduri);
+        const original = JSON.parse(initial);
+        const tabel = original.schemas[0].find((e: {name: string}) => e.name === 'tabel');
+        const latimi: number[] = JSON.parse(rezultat).schemas[0].find((e: {name: string}) => e.name === 'tabel').headWidthPercentages;
+        expect(latimi).toHaveLength(33);
+        expect(new Set(latimi.slice(2)).size).toBe(1);
+        expect(latimi[0] * 4).toBeCloseTo(65, 0);
+        expect(latimi[1] * 4).toBeCloseTo(15, 0);
+        expect(latimi.reduce((a, b) => a + b)).toBeCloseTo(100);
+        tabel.headWidthPercentages = latimi;
+        expect(JSON.parse(rezultat)).toEqual(original);
+        expect(distribuieColoane(rezultat, coduri)).toBe(rezultat);
+        const {pdf} = await genereazaPdfPdfme(rezultat, {
+            titlu: 'Grafic', antet_stanga: '', antet_centru: '', antet_dreapta: '', subsol_stanga: '', subsol_centru: '',
+            tabel: JSON.stringify([['Angajat demonstrativ', '0001', ...Array(31).fill('12')]]),
+        });
+        expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1);
+    }, 30000);
+
+    it('păstrează titlurile personalizate în tabele vechi și ignoră paginile fără tabel', () => {
+        const s = JSON.stringify({schemas: [[{type: 'table', name: 'tabel', head: ['Persoană', '01', '02']}]]});
+        const tabel = JSON.parse(distribuieColoane(s, ['angajat', 'z01', 'z02'])).schemas[0][0];
+        expect(tabel.head).toEqual(['Persoană', '01', '02']);
+        expect(tabel.headWidthPercentages[0]).toBeGreaterThan(tabel.headWidthPercentages[1]);
+        expect(distribuieColoane('{}', [])).toBe('{}');
+    });
 
     it('construieste tabelul din coloanele SQL si pagina din model', async () => {
         const s = JSON.parse(await sablonDinColoane(coloane, {...pagina, orientare: 'PEISAJ'}, 'Pagina {currentPage} din {totalPages}'));
