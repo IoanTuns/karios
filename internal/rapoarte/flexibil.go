@@ -139,6 +139,7 @@ func preparaFlexibil(ctx context.Context, tx *sql.Tx, d Definitie, c Cerere, acu
 	for k, v := range b.variabile {
 		doc.VariabileRaport[k] = v
 	}
+	doc.adaugaCodFormular()
 	doc.VariabileRaport["luna_nume"] = t(fmt.Sprintf("luna_%02d", c.Luna))
 	doc.VariabileRaport["luna_an"] = doc.VariabileRaport["luna_nume"] + " " + strconv.Itoa(c.An)
 	prec := map[string]int{}

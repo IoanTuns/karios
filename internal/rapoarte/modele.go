@@ -35,10 +35,11 @@ type Continut struct {
 	Text              i18n.Text         `json:"text"`
 }
 type Pagina struct {
-	Format    string `json:"format"`
-	Orientare string `json:"orientare"`
-	MargineMM int64  `json:"margine_mm"`
-	FontPT    int64  `json:"font_pt"`
+	CodFormular string `json:"cod_formular,omitempty"`
+	Format      string `json:"format"`
+	Orientare   string `json:"orientare"`
+	MargineMM   int64  `json:"margine_mm"`
+	FontPT      int64  `json:"font_pt"`
 }
 type Definitie struct {
 	ID       string    `json:"id"`
@@ -118,6 +119,9 @@ func contine(lista []string, valoare string) bool {
 }
 
 func Valideaza(d Definitie) error {
+	if utf8.RuneCountInString(d.Pagina.CodFormular) > 160 {
+		return eroare("rapoarte.text_invalid")
+	}
 	if e := valideazaPrezentare(d.Continut.Prezentare); e != nil {
 		return e
 	}

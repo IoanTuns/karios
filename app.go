@@ -29,7 +29,8 @@ type App struct {
 	raportCache        map[string]raportPregatit
 	raportOrdine       []string
 
-	ultimulRaportSalvat string
+	ultimulRaportSalvat  string
+	ultimulTipizatSalvat string
 
 	aiManager     *ai.Manager
 	aiManagerOnce sync.Once

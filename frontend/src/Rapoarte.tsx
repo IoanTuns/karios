@@ -15,6 +15,7 @@ import {ListaModeleRapoarte, SalveazaModelRaport, PregatesteRaport, SalveazaPDFR
 import {datebaza, main, rapoarte} from '../wailsjs/go/models';
 import {Dialog, denumireDepartament, denumireSectie} from './Formulare';
 import {completeazaRaport, dimensiunePagina, sablonPePagina} from './raportPdfme';
+import {confirmaActiune} from './Parasire';
 import {notifica} from './Toast';
 import {limbaRapoarte} from './limba';
 import {RezumatIntervalRaport} from './RezumatIntervalRaport';
@@ -102,7 +103,7 @@ function EditorModel({initial,configuratie,ocupat:salvareInCurs,eroare,inchide,s
     // F09-T28: activarea sau dezactivarea nu schimba continutul raportului, deci nu cere previzualizare.
     const doarStare = initial.id !== '' && JSON.stringify({...model, activ: initial.activ}) === JSON.stringify(initial);
     useEffect(() => semnaleazaModificari('rapoarte', modificate), [modificate]);
-    function renunta() { if (!modificate || window.confirm(t('ui.renunta'))) inchide(); }
+    async function renunta() { if (!modificate || await confirmaActiune(t('ui.renunta'))) inchide(); }
     function textBloc(bloc: 'antet' | 'subsol',zona: 'stanga'|'centru'|'dreapta',v: string) { setModel(m => ({...m,[bloc]:{...m[bloc],[zona]:{...m[bloc][zona],[limba]:v}}})); }
     function seteazaImagine(bloc: 'antet'|'subsol',zona: string,imagine?: DateSimple<rapoarte.Imagine>) {
         setModel(m => { const imagini={...m[bloc].imagini}; if(imagine) imagini[zona]=imagine;else delete imagini[zona];return {...m,[bloc]:{...m[bloc],imagini}}; });
@@ -144,7 +145,9 @@ function EditorModel({initial,configuratie,ocupat:salvareInCurs,eroare,inchide,s
                 <p className="nota-calendar">{t('rapoarte.explicatii_indiciu')}</p>
                 <label>{t('rapoarte.introducere')}<textarea name="introducere" rows={2} maxLength={1000} value={model.continut.text?.[limba] || ''} onChange={e => setModel(m => ({...m,continut:{...m.continut,text:{...m.continut.text,[limba]:e.target.value}}}))}/></label>
 </fieldset>
-            <fieldset className="componenta-raport" disabled={ocupat}><legend>3 · {t('rapoarte.subsol')}</legend>{zone('subsol')}</fieldset>
+            <fieldset className="componenta-raport" disabled={ocupat}><legend>3 · {t('rapoarte.subsol')}</legend>{zone('subsol')}
+                <label>{t('tipizate.cod_formular')}<input name="cod_formular" maxLength={160} value={model.pagina.cod_formular ?? ''} onChange={e => setModel(m => ({...m, pagina: {...m.pagina, cod_formular: e.target.value}}))}/><small>{t('tipizate.cod_subsol_dreapta')}</small></label>
+            </fieldset>
             <EditorPrezentare disabled={ocupat} doarEtichete={vizual} value={model.continut.prezentare} schimba={prezentare=>setModel(m=>({...m,continut:{...m.continut,prezentare}}))}/>
             <fieldset className="componenta-raport" disabled={ocupat}><legend>{t('rapoarte.pagina')}</legend><div className="campuri"><label>{t('rapoarte.format')}<select name="format" value={model.pagina.format} onChange={e => setModel(m => cuPagina(m,{...m.pagina,format:e.target.value}))}><option value="A4">A4</option><option value="A3">A3</option></select></label><label>{t('rapoarte.orientare')}<select name="orientare" value={model.pagina.orientare} onChange={e => setModel(m => cuPagina(m,{...m.pagina,orientare:e.target.value}))}>{['PORTRET','PEISAJ'].map(o => <option key={o} value={o}>{t(`rapoarte.${o}`)}</option>)}</select></label>
                 <label>{t('rapoarte.margine')}<input name="margine_mm" type="number" min="5" max="25" required value={model.pagina.margine_mm} onChange={e => setModel(m => ({...m,pagina:{...m.pagina,margine_mm:Number(e.target.value)}}))}/></label><label>{t('rapoarte.font')}<input name="font_pt" type="number" min="6" max="14" required value={model.pagina.font_pt} onChange={e => setModel(m => ({...m,pagina:{...m.pagina,font_pt:Number(e.target.value)}}))}/></label></div></fieldset>

@@ -294,5 +294,35 @@
       "my account",
       "change password"
     ]
+  },
+  {
+    "id": "tipizate.genereaza",
+    "ecran": "tipizate_lunare",
+    "capitol": 10,
+    "termeni": [
+      "tipizate",
+      "fise",
+      "lunare",
+      "copii",
+      "pdf",
+      "tiparire",
+      "monthly forms",
+      "copies",
+      "print"
+    ]
+  },
+  {
+    "id": "tipizate.defineste",
+    "ecran": "definire_tipizate",
+    "capitol": 10,
+    "termeni": [
+      "definire tipizate",
+      "sabloane",
+      "fise",
+      "import json",
+      "export json",
+      "form templates",
+      "monthly forms"
+    ]
   }
 ]

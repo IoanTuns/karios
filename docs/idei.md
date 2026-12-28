@@ -6,9 +6,15 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
-| I181 | 2026-12-28 | Perioada contractului în fișă, pontaj, planificare și rapoarte | Codex | implementată | F16-T80, [D133](decizii/D133-interval-contract.md) |
-| I180 | 2026-12-28 | Distribuire automată cu zile egale și revenire în editorul PDF | Codex | gata | F16-T79 |
-| I179 | 2026-12-28 | Derulare orizontală la rapoarte late | Codex | gata | F16-T78 |
+| I187 | 2026-12-28 | Perioada contractului în fișă, pontaj, planificare și rapoarte | Codex | implementată | F16-T80, [D133](decizii/D133-interval-contract.md) |
+| I186 | 2026-12-28 | Distribuire automată cu zile egale și revenire în editorul PDF | Codex | gata | F16-T79 |
+| I185 | 2026-12-28 | Derulare orizontală la rapoarte late | Codex | gata | F16-T78 |
+| I182 | 2026-12-07 | Configurează antetul, subsolul și codul formularului per model sau șablon | Utilizator, Codex | transformată | F09-T53, [D132](decizii/D132-antet-subsol-cod-formular.md). |
+| I183 | 2026-12-07 | Verifică lotul nominal și paginile efective înainte de salvare sau tipărire | Utilizator, Codex | transformată | F09-T53, [D132](decizii/D132-antet-subsol-cod-formular.md). |
+| I181 | 2026-12-07 | Polish și onboarding Tipizate lunare: miniatură siglă și sumă `%` coloane în Definire tipizate, deschiderea PDF-ului salvat (`DeschideTipizatSalvat`) și model de pornire în starea goală | Antigravity, Utilizator | transformată | [Review 1.0.37](review-ui-ux-gui-cx-1.0.37.md), F16-T77 |
+| I180 | 2026-12-07 | Eliminarea completă a dialogurilor native `window.confirm` rămase în cele 11 ecrane și înlocuirea lor cu `<DialogConfirmare>`, plus protecție la modificări nesalvate în Definire tipizate | Antigravity, Utilizator | transformată | [Review 1.0.37](review-ui-ux-gui-cx-1.0.37.md), F16-T77 |
+| I179 | 2026-12-07 | Îmbunătățiri UI/UX/GUI în Tipizate lunare: rezumat filtre și pagini ascunse cu resetare, stare de generare PDF, blocare `ocupat` și erori vizibile în dialogul de previzualizare, eliminare emoji din butoane, sumar înainte de Import JSON și `SaveFileDialog` nativ la Export JSON | Antigravity, Utilizator | transformată | [Review 1.0.37](review-ui-ux-gui-cx-1.0.37.md), F16-T77 |
+| I178 | 2026-12-06 | Ecran separat „Tipizate lunare” (și „Definire tipizate” în Setări) pentru generarea combinată într-un singur PDF A4 a tabelelor lunare repetitive (temperaturi, umiditate, lămpi UV, dezinfecție), cu număr de copii configurabil pe fiecare pagină și Import/Export JSON | Utilizator, Antigravity | transformată | [D131](decizii/D131-tipizate-lunare.md), F09-T49 |
 | I174 | 2026-12-06 | Protejează exportul Excel direct din Pontaj când grila are editări nesalvate | Codex | transformată | F16-T74. Oferă salvare și export, respectiv anulare. |
 | I175 | 2026-12-06 | Diferențiază registrul lunii de exportul Excel al raportului și arată populația înainte de generare | Codex | transformată | F16-T74. Explică și blocajul când marca selectată este exclusă. |
 | I176 | 2026-12-06 | Leagă poziția coloanei fixe a mărcii de lățimea coloanei numelui la ferestre înguste | Codex | transformată | F16-T75, [D130](decizii/D130-latimi-coloane-fixe.md). |

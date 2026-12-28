@@ -1,4 +1,4 @@
-# D132 · Distribuirea coloanelor în editorul vizual
+# D134 · Distribuirea coloanelor în editorul vizual
 
 Stare: propusă · 2026-12-28 · Codex · F16-T79
 

@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ListaSabloaneAI, SalveazaSablonAI, StergeSablonAI} from '../wailsjs/go/main/App';
 import {ai, datebaza} from '../wailsjs/go/models';
+import {confirmaActiune} from './Parasire';
 
 export function SabloaneAsistentAI({intentie, blocat, onIncarca}: {intentie?: ai.IntentiePlan; blocat: boolean; onIncarca: (i: ai.IntentiePlan) => void}) {
     const {t} = useTranslation();
@@ -37,7 +38,7 @@ export function SabloaneAsistentAI({intentie, blocat, onIncarca}: {intentie?: ai
                 <button type="button" className="buton secundar mic" disabled={!selectat} onClick={() => {
                     const s = lista.find(s => s.id === selectat); if (s) onIncarca(new ai.IntentiePlan({...s.intentie, an_de_confirmat: true, clarificari: []}));
                 }}>{t('ai.sablon_incarca')}</button>
-                <button type="button" className="buton secundar mic" disabled={!selectat} onClick={() => {if (window.confirm(t('ai.sablon_confirma_stergere'))) void modifica(true);}}>{t('ai.sablon_sterge')}</button>
+                <button type="button" className="buton secundar mic" disabled={!selectat} onClick={async () => {if (await confirmaActiune(t('ai.sablon_confirma_stergere'))) void modifica(true);}}>{t('ai.sablon_sterge')}</button>
             </div>
             {intentie && <><label>{t('ai.sablon_nume')}<input maxLength={100} value={nume} onChange={e => setNume(e.target.value)}/></label>
                 <button type="button" className="buton secundar mic" disabled={!nume.trim()} onClick={() => void modifica(false)}>{t('ai.sablon_salveaza')}</button></>}

@@ -13,6 +13,7 @@ import type {CerereConcediu} from './cerereConcediu';
 import {CitesteAbsente, CitesteCalendar, CitesteDocumentAbsenta, SalveazaCategorieAbsenta, SalveazaAbsente, SalveazaTipAbsenta} from '../wailsjs/go/main/App';
 import {datebaza, main} from '../wailsjs/go/models';
 import {Dialog} from './Formulare';
+import {confirmaActiune} from './Parasire';
 import {PanouGanttAbsente} from './GanttAbsente';
 import {formatData, dataAfisata} from './formatare';
 import {grupeazaPeCereri, type GrupCerere} from './grupareCereri';
@@ -188,8 +189,8 @@ export function Absente({date, filtruInitial, cerereConcediu, onCerereDeschisa,o
     const alese = vizibile.filter(z => selectate.has(cheieZi(z)));
     const angajatFormular = sectiuneActiva === 'sumar' ? angajatSumar : sectiuneActiva === 'zile' || sectiuneActiva === 'toate' ? angajat : '';
     function schimbaFiltru(actiune: () => void) { actiune(); setSelectate(new Set()); }
-    function anuleaza(lista: datebaza.ZiAbsenta[]) {
-        if (!lista.filter(z=>z.activ).length || !window.confirm(t('absente.confirma_anulare', {numar: lista.length})+' '+t('continuitate.anulare_absenta'))) return;
+    async function anuleaza(lista: datebaza.ZiAbsenta[]) {
+        if (!lista.filter(z=>z.activ).length || !(await confirmaActiune(t('absente.confirma_anulare', {numar: lista.length})+' '+t('continuitate.anulare_absenta')))) return;
         const active=lista.filter(z=>z.activ);setCorecturi([]);
         executa(() => SalveazaAbsente(active.map(z => new datebaza.ZiAbsenta({...z, activ: false})), an),()=>setCorecturi(active.map(z=>({angajatId:z.angajat_id,data:z.data}))));
     }
@@ -319,7 +320,7 @@ function FormularTip({tip, categorii, ocupat, eroare, inchide, salveaza}: {tip: 
     const [campuri, setCampuri] = useState(initial);
     const [validare, setValidare] = useState('');
     function seteaza<K extends keyof typeof campuri>(k: K, v: typeof campuri[K]) { setCampuri(c => ({...c,[k]:v})); }
-    function renunta() { if (JSON.stringify(initial) === JSON.stringify(campuri) || window.confirm(t('ui.renunta'))) inchide(); }
+    async function renunta() { if (JSON.stringify(initial) === JSON.stringify(campuri) || await confirmaActiune(t('ui.renunta'))) inchide(); }
     return <Dialog titlu={t(tip.cod ? 'absente.editeaza_tip' : 'absente.adauga_tip')} ocupat={ocupat} inchide={renunta}><form onSubmit={e => { e.preventDefault(); if (!campuri.ro.trim() && !campuri.en.trim()) { setValidare(t('sarbatori.denumire_obligatorie')); return; } setValidare(''); salveaza(new datebaza.TipAbsenta({cod:campuri.cod, denumire:{...tip.denumire,ro:campuri.ro,en:campuri.en}, categorie_id:campuri.categorie, categorie:categorii.find(c=>c.cod===campuri.categorie)?.natura||'SPECIAL', efect_ore:categorii.find(c=>c.cod===campuri.categorie)?.efect_ore||'FARA_ORE', activ:campuri.activ})); }}>
         <div className="corp-dialog">{(eroare || validare) && <p className="mesaj eroare" role="alert">{validare || eroare}</p>}<fieldset className="campuri" disabled={ocupat}>
             <label>{t('schimburi.cod')} *<input name="cod" required maxLength={16} readOnly={!!tip.cod} value={campuri.cod} onChange={e => seteaza('cod',e.target.value)}/></label>
@@ -417,7 +418,7 @@ export function FormularAbsente({celuleConversie, dinPontaj = false, zi, lot, da
         cititor.onerror = () => setValidare(t('absente.document_invalid'));
         cititor.readAsDataURL(fisier);
     }
-    function renunta() { if ((JSON.stringify(initial) === JSON.stringify(campuri) && !excluse.size) || window.confirm(t('ui.renunta'))) inchide(); }
+    async function renunta() { if ((JSON.stringify(initial) === JSON.stringify(campuri) && !excluse.size) || await confirmaActiune(t('ui.renunta'))) inchide(); }
     const inlocuitoriDisponibili = date.angajati.filter(a => (!acelasiAngajatLot || a.id !== campuri.angajat) && (a.activ || a.id === campuri.inlocuitor));
     const alteZileActive = absente.zile.filter(z => z.activ && (z.stare_aprobare || 'IN_ASTEPTARE') !== 'RESPINSA' && !(lot ? lot.some(l => l.angajat_id === z.angajat_id && l.data === z.data) : zi && zi.angajat_id === z.angajat_id && zi.data === z.data));
     const zileInlocuitorAbsent = campuri.inlocuitor && campuri.stareAprobare !== 'RESPINSA' ? alese.filter(data => alteZileActive.some(z => z.angajat_id === campuri.inlocuitor && z.data === data)) : [];

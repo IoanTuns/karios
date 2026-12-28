@@ -4,25 +4,26 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
-## 1.0.41 · 2026-12-28
+## 1.0.42 · 2026-12-28
 
-Perioada contractului în fișa angajatului, pontaj, planificare, sold și rapoarte. Migrarea 0043. Versiuni rapoarte Pontaj 26, Detaliat 31, Fișă 25, Absențe 18, Gărzi 18 și Flexibil 30.
+- F16-T80. Contractul se aplică în pontaj, planificare, sold, import și rapoarte. Migrarea 0045 urmează migrărilor 0043 și 0044 din main. Versiuni rapoarte Pontaj 26, Detaliat 31, Fișă 25, Absențe 18, Gărzi 18 și Flexibil 31.
+- F16-T78 și F16-T79. Previzualizare cu derulare orizontală și distribuirea automată a coloanelor. Versiunile intermediare 1.0.37–1.0.41 de pe ramura Codex sunt reunite aici.
 
-## 1.0.40 · 2026-12-28
+## 1.0.40 · 2026-12-07
 
-Editorul vizual SQL permite distribuirea automată a coloanelor și revenirea la lățimile anterioare (F16-T79).
+- F09-T53: antet și subsol în trei zone, plus cod formular / ediție pentru rapoarte și tipizate (migrarea 0044). Tipizatele au previzualizare din editor și recapitularea lotului cu avertizare pentru coduri lipsă. Salvarea și tipărirea folosesc PDF-ul previzualizat, verificat la numărul de pagini.
 
-## 1.0.39 · 2026-12-28
+## 1.0.39 · 2026-12-07
 
-Actualizarea modulelor Go pentru F16-T79.
+- F16-T77: aliniate tipurile Wails generate pentru `tipizate.Sablon` / `tipizate.Fisa` (`models.ts`, `App.d.ts`, `App.js`) și conversia `createFrom(...)` în `Tipizate.tsx` pentru buildul de producție Windows (`build.ps1`).
 
-## 1.0.38 · 2026-12-28
+## 1.0.38 · 2026-12-07
 
-Rapoarte. Previzualizarea permite derularea orizontală când pagina depășește lățimea ferestrei.
+- F16-T77 (I179, I180, I181): îmbunătățiri UI/UX/GUI/CX în **Tipizate lunare** și **Definire tipizate** (rezumat filtre active și indicare pagini selectate ascunse cu resetare rapidă, stare de generare PDF, blocare `ocupat` și afișarea erorilor în dialogul de previzualizare, eliminare emoji din butoane, sumar live + confirmare la Import JSON, dialog nativ `SaveFileDialog` la Export JSON, miniatură siglă + sumă `%` coloane, buton **Deschide PDF-ul salvat** și **Încarcă model de pornire**) și înlocuirea tuturor dialogurilor native `window.confirm` rămase în aplicație (11 ecrane + `Parasire`) cu `<DialogConfirmare>` unitar, plus protecție la modificări nesalvate în **Definire tipizate**.
 
-## 1.0.37 · 2026-12-28
+## 1.0.37 · 2026-12-06
 
-Actualizare Go și dependențe ale interfeței (F16-T78).
+- F09-T49 (I178, D131, migrare BD `0043_tipizate_lunare.sql`): adăugat ecranul separat **Tipizate lunare** în meniul principal și fila **Setări › Definire tipizate** (CRUD șabloane și fișe, antet grafic, import/export JSON). Operatorul poate alege luna/anul, marcarea weekendurilor și sărbătorilor legale, filtrarea după compartiment sau șablon și numărul de copii per pagină (`0..50`), generând un singur PDF combinat A4 (previzualizare pe tot ecranul, salvare sau deschidere directă pentru tipărire).
 
 ## 1.0.36 · 2026-12-06
 

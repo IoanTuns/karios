@@ -2,7 +2,7 @@ import type {FilaSetari} from './Setari';
 
 export interface TintaSetare {
     id: string;
-    ecran: 'setari' | 'sarbatori' | 'schimburi' | 'categorii_program' | 'reguli_pontaj' | 'definire_rapoarte' | 'jurnal_modificari' | 'conturi';
+    ecran: 'setari' | 'sarbatori' | 'schimburi' | 'categorii_program' | 'reguli_pontaj' | 'definire_rapoarte' | 'definire_tipizate' | 'jurnal_modificari' | 'conturi';
     fila?: FilaSetari;
     cheieTitlu: string;
     cheieGrup?: string;
@@ -22,6 +22,7 @@ export const tinteSetari: readonly TintaSetare[] = [
     {id: 'categorii_program', ecran: 'categorii_program', cheieTitlu: 'ui.categorii_program', cuvinte: ['categorii', 'program', 'implicit', 'eligibilitate', 'categories']},
     {id: 'reguli_pontaj', ecran: 'reguli_pontaj', cheieTitlu: 'ui.reguli_pontaj', cuvinte: ['reguli', 'pontaj', 'configurare', 'znl', 'totaluri', 'conditionate', 'schimbare', 'ora', 'rules', 'timesheet']},
     {id: 'definire_rapoarte', ecran: 'definire_rapoarte', cheieTitlu: 'ui.definire_rapoarte', cuvinte: ['rapoarte', 'definire', 'sql', 'pdf', 'pdfme', 'sablon', 'antet', 'font', 'reports', 'template']},
+    {id: 'definire_tipizate', ecran: 'definire_tipizate', cheieTitlu: 'ui.definire_tipizate', cuvinte: ['tipizate', 'fise', 'frigidere', 'incinte', 'umiditate', 'uv', 'lampa', 'dezinfectie', 'copii', 'forms', 'sheets']},
     {id: 'jurnal_modificari', ecran: 'jurnal_modificari', cheieTitlu: 'ui.jurnal_modificari', cuvinte: ['jurnal', 'modificari', 'audit', 'istoric', 'csv', 'log', 'history']},
     {id: 'conturi', ecran: 'conturi', cheieTitlu: 'ui.conturi', cuvinte: ['conturi', 'utilizatori', 'parole', 'administrator', 'recuperare', 'accounts', 'users'], doarAdmin: true},
 ];

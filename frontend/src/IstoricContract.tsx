@@ -4,6 +4,7 @@ import {AdaugaSchimbareContract, ListaIstoricContract, StergeSchimbareContract} 
 import {acces, main} from '../wailsjs/go/models';
 import {dataAfisata} from './formatare';
 import {notifica} from './Toast';
+import {confirmaActiune} from './Parasire';
 
 // F07-T43 (I010, D101): schimbarile normei zilnice si ale dreptului la concediu, valabile de la o data.
 // Valorile din fisa raman cele de dinaintea primei schimbari. Schimbarile se salveaza imediat.
@@ -82,7 +83,7 @@ export function IstoricContract({angajatId}: {angajatId: string}) {
             <td>{s.norma_minute == null ? t('istoric.neschimbat') : oreText(s.norma_minute)}</td>
             <td>{s.concediu_zile_an == null ? t('istoric.neschimbat') : t('ui.zile', {numar: s.concediu_zile_an})}</td>
             <td><button type="button" className="legatura" disabled={ocupat}
-                onClick={() => { if (window.confirm(t('istoric.confirma_stergere', {data: dataAfisata(s.de_la)}))) void aplica(() => StergeSchimbareContract(angajatId, s.de_la), 'istoric.stearsa'); }}>{t('ui.sterge')}</button></td>
+                onClick={async () => { if (await confirmaActiune(t('istoric.confirma_stergere', {data: dataAfisata(s.de_la)}))) void aplica(() => StergeSchimbareContract(angajatId, s.de_la), 'istoric.stearsa'); }}>{t('ui.sterge')}</button></td>
         </tr>)}</tbody></table> : <p className="text-discret">{t('istoric.gol')}</p>}
         <fieldset disabled={ocupat} className="campuri">
             <label>{t('istoric.de_la')}<input type="date" name="istoric_de_la" value={deLa} onChange={e => setDeLa(e.target.value)} onKeyDown={laEnter}/></label>
