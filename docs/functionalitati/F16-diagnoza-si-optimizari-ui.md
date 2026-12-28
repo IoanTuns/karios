@@ -10,6 +10,7 @@ Sistem integrat de diagnoză locală, captare robustă a erorilor pe frontend ș
 
 | ID | Task | Responsabil | Stare | Legături | Note |
 | --- | --- | --- | --- | --- | --- |
+| F16-T78 | Derulare orizontală pentru rapoarte late | Codex | în lucru | I179 | Verificare la lățime redusă. |
 | F16-T76 | Clarifică proveniența exportului și verifică zero față de neaplicabil | Antigravity | gata | 1.0.36, I168, I177, ramura F10-T08-excel-neaplicabil-provenienta | Excel `v1.7.0` (referințe RO/EN noi): `0` distinct de `—` (neaplicabil) în Pontaj Lunar și Centralizator Salarii (`TestExportExcelZeroVsNeaplicabilSiProvenienta`), linie de proveniență pe A3 (perioadă, sursă, model, starea lunii), `<DialogConfirmare>` în `FormularAngajat`, fișa `proba-lizibilitate-operator.md` actualizată la 1.0.36. |
 | F16-T75 | Verifică alinierea coloanelor fixe în ferestre înguste | Codex | gata | I176, [D130](../decizii/D130-latimi-coloane-fixe.md) | Corecția este în Angajați. Proba Edge a trecut în Angajați și Pontaj la 1024, 700 și 420 px. Verificarea în fereastra Wails/WebView2 rămâne pentru validarea desktop. Urmează F16-T76. |
 | F16-T74 | Protejează editările și clarifică cele două exporturi Excel | Codex | gata | I174, I175, [D129](../decizii/D129-salvare-inainte-de-export.md) | Proba Edge a confirmat blocarea exportului la eroare și folosirea schiței actualizate după salvare. Urmează F16-T75 în WebView2. |

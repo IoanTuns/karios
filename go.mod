@@ -2,7 +2,7 @@ module pontix
 
 go 1.27
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/ncruces/go-sqlite3 v0.38.2
