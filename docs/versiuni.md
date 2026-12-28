@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.39 · 2026-12-28
+
+Actualizarea modulelor Go pentru F16-T79.
+
 ## 1.0.38 · 2026-12-28
 
 Rapoarte. Previzualizarea permite derularea orizontală când pagina depășește lățimea ferestrei.
