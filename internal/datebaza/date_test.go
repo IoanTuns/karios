@@ -56,7 +56,7 @@ func verificaCod(t *testing.T, err error, cod string) {
 }
 
 func angajatTest(marca string) Angajat {
-	return Angajat{Nume: " Exemplu ", Prenume: " Ana ", Marca: marca, TipContract: "INTREAGA", Activ: true}
+	return Angajat{InceputContract: "2025-01-01", Nume: " Exemplu ", Prenume: " Ana ", Marca: marca, TipContract: "INTREAGA", Activ: true}
 }
 
 func TestFluxAngajatCuPersistentaSiPontaj(t *testing.T) {

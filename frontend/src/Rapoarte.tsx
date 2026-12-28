@@ -1,3 +1,4 @@
+import {inContract} from './intervalContract';
 import {RezumatFiltre} from './FiltreAfisare';
 import {EditorPrezentare,EditorCopieRaport,stilCSS} from './PrezentareRaport';
 import type {TFunction} from 'i18next';
@@ -182,7 +183,9 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
     }, [salvat]);
     const modele = (configuratie?.modele || []).filter(d => d.activ);
     const model = modele.find(d => d.id===(selectie.model || modele[0]?.id));
-    const persoaneEligibile=date.angajati.filter(a=>corespundeProfesionalRaport(a,filtruProfesional)&&(!selectie.sectie||a.sectie_id===selectie.sectie)&&(!selectie.departament||a.departament_id===selectie.departament));
+    const anual = model?.continut.sursa === 'ABSENTE_ANUALE';
+    const perioadaContract = String(selectie.an).padStart(4, '0') + (anual ? '' : '-' + String(selectie.luna).padStart(2, '0'));
+    const persoaneEligibile=date.angajati.filter(a=>inContract(a, perioadaContract + (anual ? '-01-01' : '-01'), perioadaContract + (anual ? '-12-31' : '-31'))&&corespundeProfesionalRaport(a,filtruProfesional)&&(!selectie.sectie||a.sectie_id===selectie.sectie)&&(!selectie.departament||a.departament_id===selectie.departament));
     const persoaneRaport=persoaneEligibile.filter(a=>!exclusi.includes(a.id));
     const angajatExclus = persoaneEligibile.find(a => a.id === selectie.angajat && exclusi.includes(a.id));
     const numarMarciSelectate = persoaneRaport.filter(a => !selectie.angajat || a.id === selectie.angajat).length;
@@ -196,7 +199,7 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
     const sectiiRaport=[...date.sectii.filter(s=>persoaneRaport.some(a=>a.sectie_id===s.id)).map(s=>s.id),...(persoaneRaport.some(a=>!a.sectie_id||!date.sectii.some(s=>s.id===a.sectie_id))?['-']:[])];
     const pePaginiPosibil=Boolean(model)&&model?.continut.sursa!=='SQL_LIBER'&&model?.continut.sursa!=='FISA_INDIVIDUALA'&&!selectie.sectie&&!selectie.departament&&!selectie.angajat&&sectiiRaport.length>1;
     const pePagini=paginaPeSectie&&pePaginiPosibil;
-    useEffect(()=>{if(selectie.angajat&&!persoaneEligibile.some(a=>a.id===selectie.angajat)){setSelectie(s=>({...s,angajat:''}));setRezultat(null);setMesaj(t('ux30.angajat_resetat'));}},[date,filtruProfesional,selectie.angajat,selectie.sectie,selectie.departament]);
+    useEffect(()=>{if(selectie.angajat&&!persoaneEligibile.some(a=>a.id===selectie.angajat)){setSelectie(s=>({...s,angajat:''}));setRezultat(null);setMesaj(t('ux30.angajat_resetat'));}},[date,perioadaContract,filtruProfesional,selectie.angajat,selectie.sectie,selectie.departament]);
 
     function seteaza<K extends keyof typeof selectie>(k: K,v: typeof selectie[K]) { setSelectie(s => ({...s,[k]:v,...(k==='sectie'?{departament:'',angajat:''}:k==='departament'?{angajat:''}:{})}));setRezultat(null);setEroare('');setMesaj(''); }
     useEffect(() => { if (!rezultat?.pdf) { setURL('');return; } const octeti=Uint8Array.from(atob(rezultat.pdf),c => c.charCodeAt(0)),nou=URL.createObjectURL(new Blob([octeti],{type:'application/pdf'}));setURL(nou);return () => URL.revokeObjectURL(nou); },[rezultat]);

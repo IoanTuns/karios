@@ -1744,3 +1744,5 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
 .derulare-pdf-raport::-webkit-scrollbar-thumb, .editor-copie-raport .tabel-derulant::-webkit-scrollbar-thumb {
     background: var(--discret); border: 2px solid var(--suprafata); border-radius: 7px;
 }
+
+table td.zi-fara-contract { text-align: center; color: var(--discret); background: repeating-linear-gradient(135deg, transparent 0 4px, var(--linie) 4px 5px); }

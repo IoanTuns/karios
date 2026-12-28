@@ -423,6 +423,15 @@ func (s *Serviciu) salveazaAbsente(ctx context.Context, zile []ZiAbsenta, conver
 		return traduceEroare(err)
 	}
 	return s.modificaTx(ctx, func(tx *sql.Tx, q *acces.Queries) error {
+		intervale, err := q.IntervaleContract(ctx)
+		if err != nil {
+			return err
+		}
+		for _, z := range zile {
+			if z.Activ && !intervale[z.AngajatID].Contine(z.Data) {
+				return eroare("planificare.motiv_in_afara_contractului")
+			}
+		}
 		if conversie != nil {
 			stare := "DESCHISA"
 			err := tx.QueryRowContext(ctx, "SELECT stare FROM stare_luni WHERE an=? AND luna=?", conversie.An, conversie.Luna).Scan(&stare)

@@ -7,9 +7,9 @@ import (
 
 // csvImport construieste un fisier CSV minimal pentru import.
 func csvImport(randuri ...string) []byte {
-	s := "Nume;Prenume;Prefix;Marca\n"
+	s := "Nume;Prenume;Prefix;Marca;Inceput_Contract\n"
 	for _, r := range randuri {
-		s += r + "\n"
+		s += r + ";2026-01-01\n"
 	}
 	return []byte(s)
 }

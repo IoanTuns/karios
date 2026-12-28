@@ -250,6 +250,10 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 		panaLa = fmt.Sprintf("%04d-12-31", c.An)
 		perioada = strconv.Itoa(c.An)
 	}
+	intervale, err := q.IntervaleContract(ctx)
+	if err != nil {
+		return Document{}, traduce(err)
+	}
 	ciorne, err := q.ListaCiorneLuna(ctx, acces.ListaCiorneLunaParams{DataDeLa: deLa, DataPanaLa: panaLa})
 	if err != nil {
 		return Document{}, traduce(err)
@@ -317,6 +321,9 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 	}
 	celule := map[string]string{}
 	for _, v := range ciorne {
+		if !intervale[v.AngajatID].Contine(v.Data) {
+			continue
+		}
 		celule[v.AngajatID+"/"+v.Data] = v.Valoare
 		if coduri := calcul.CoduriPrograme(v.Valoare); len(coduri) > 1 {
 			texte, cat := []string{}, []string{}
@@ -329,6 +336,9 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 		}
 	}
 	for _, v := range absente {
+		if !intervale[v.AngajatID].Contine(v.Data) {
+			continue
+		}
 		if v.Activ == 1 {
 			celule[v.AngajatID+"/"+v.Data] = v.Cod
 		}
@@ -364,6 +374,9 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 				return Document{}, traduce(err)
 			}
 			for _, g := range plan {
+				if !intervale[g.AngajatID].Contine(g.Data) {
+					continue
+				}
 				if legaturiGarzi[g.AngajatID] != "" && g.Sectiune == "GARZI" && g.Activ == 1 {
 					garziRaport = append(garziRaport, g)
 				}
@@ -434,6 +447,9 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 	totaluriAngajatMinute := map[string]int64{}
 	prezenteZi := map[string]int{}
 	for _, p := range planificari {
+		if !intervale[p.AngajatID].Contine(p.Data) {
+			continue
+		}
 		if d.Continut.Sursa == "GRAFIC_GARZI" && p.Sectiune != "GARZI" {
 			continue
 		}
@@ -562,7 +578,7 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 		}
 	}
 	for _, a := range oameni {
-		if !profile[a.ID].corespunde(c) {
+		if !intervale[a.ID].Intersecteaza(deLa, panaLa) || !profile[a.ID].corespunde(c) {
 			continue
 		}
 		selectat := c.AngajatID == "" || a.ID == c.AngajatID || (d.Continut.Sursa == "PONTAJ_DETALIAT" && familie(a.ID) == familie(c.AngajatID))
@@ -685,6 +701,9 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 					}
 					v = calcul.TextValoarePontaj(totaluri[a.ID][sursa])
 				}
+				if len(col.Cod) == 10 && col.Cod[4] == '-' && !intervale[a.ID].Contine(col.Cod) {
+					v = ""
+				}
 				rand.Valori = append(rand.Valori, v)
 				rand.Culori = append(rand.Culori, culoare)
 			}
@@ -699,11 +718,14 @@ func pregatesteStandard(ctx context.Context, tx *sql.Tx, q *acces.Queries, d Def
 				if data > panaLa {
 					break
 				}
+				if !intervale[a.ID].Contine(data) {
+					continue
+				}
 				adauga(data, celule[a.ID+"/"+data])
 			}
 		case "ABSENTE_ANUALE":
 			for _, v := range absente {
-				if v.Activ == 1 && v.AngajatID == a.ID {
+				if v.Activ == 1 && v.AngajatID == a.ID && intervale[a.ID].Contine(v.Data) {
 					adauga(v.Data, v.Cod)
 				}
 			}

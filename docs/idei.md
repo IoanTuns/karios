@@ -6,6 +6,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I181 | 2026-12-28 | Perioada contractului în fișă, pontaj, planificare și rapoarte | Codex | implementată | F16-T80, [D133](decizii/D133-interval-contract.md) |
 | I180 | 2026-12-28 | Distribuire automată cu zile egale și revenire în editorul PDF | Codex | gata | F16-T79 |
 | I179 | 2026-12-28 | Derulare orizontală la rapoarte late | Codex | gata | F16-T78 |
 | I174 | 2026-12-06 | Protejează exportul Excel direct din Pontaj când grila are editări nesalvate | Codex | transformată | F16-T74. Oferă salvare și export, respectiv anulare. |

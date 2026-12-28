@@ -27,6 +27,10 @@ func (s *Serviciu) PrevizualizeazaPrecompletare(ctx context.Context, an, luna in
 	}
 	defer tx.Rollback()
 	q := acces.New(tx)
+	intervale, err := q.IntervaleContract(ctx)
+	if err != nil {
+		return gol, traduceEroare(err)
+	}
 	oameni, err := q.ListaAngajati(ctx)
 	if err != nil {
 		return gol, traduceEroare(err)
@@ -89,7 +93,7 @@ func (s *Serviciu) PrevizualizeazaPrecompletare(ctx context.Context, an, luna in
 				}
 			}
 		}
-		angajati = append(angajati, calcul.AngajatPrecompletare{ID: a.ID, CategorieID: categorie, NormaMinute: minute, Activ: a.Activ == 1, Schimbari: schimbariCalcul(istoric[a.ID])})
+		angajati = append(angajati, calcul.AngajatPrecompletare{Interval: intervale[a.ID], ID: a.ID, CategorieID: categorie, NormaMinute: minute, Activ: a.Activ == 1, Schimbari: schimbariCalcul(istoric[a.ID])})
 	}
 	if len(angajati) != len(ids) {
 		return gol, eroare("pontaj.celula_invalida")

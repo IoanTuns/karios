@@ -1,3 +1,4 @@
+import {inContract, ziContract} from './intervalContract';
 import {CorecturiPontaj,type TintaPontaj,type DeschideCorectiePontaj} from './CorecturiPontaj';
 import {normalizat} from './FiltreAfisare';
 import {FormularAbsente} from './Absente';
@@ -174,12 +175,13 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
     const randuri=useMemo(()=>{
         const termen=normalizat(cautare.trim());
         return date.angajati.filter(a=>{
+            if (!inContract(a, zile[0], zile[zile.length-1])) return false;
  if(!corespundeProfesional(a,filtruProfesional))return false;
             if(!corespundeStare(a.activ,stareLista)||(sectie&&a.sectie_id!==sectie)||(departament&&a.departament_id!==departament))return false;
             if(termen&&!normalizat(`${numeAngajatFaraPrefix(a)} ${a.marca}`).includes(termen))return false;
             return true;
         });
-    },[stareLista,filtruProfesional,date.angajati,plan,sectie,departament,cautare]);
+    },[zile,stareLista,filtruProfesional,date.angajati,plan,sectie,departament,cautare]);
 
     const angajatActivSumar=useMemo(()=>{
         if(angajatSumarId){
@@ -216,6 +218,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
     function aplicaProgramSelectie(schimbCod:string) {
         if(ocupat||!randuri.length)return;
         for(let r=inceputRand;r<=sfarsitRand;r++)for(let z=inceputZi;z<=sfarsitZi;z++){
+            if (!randuri[r] || !inContract(randuri[r], zile[z])) {setEroare(t('planificare.motiv_in_afara_contractului'));return;}
             if((plan?.pozitii??[]).filter(p=>p.activ&&p.angajat_id===randuri[r]?.id&&p.data===zile[z]).length>1){setEroare(t('planificare.multiple_schimba_sumar'));return;}
         }
         const sAles=schimburi.find(s=>s.cod===schimbCod);
@@ -287,6 +290,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
 
     function focalizeaza(p:Pozitie,extinde:boolean) {
         const urmator={rand:Math.max(0,Math.min(randuri.length-1,p.rand)),zi:Math.max(0,Math.min(numarZile-1,p.zi))};
+        urmator.zi = ziContract(randuri[urmator.rand], zile, urmator.zi);
         setSelectie(s=>extinde?{...s,sfarsit:urmator}:{inceput:urmator,sfarsit:urmator});
         const input=grilaRef.current?.querySelector<HTMLInputElement>(`input[data-rand="${urmator.rand}"][data-zi="${urmator.zi}"]`);
         // Focusul mutat de tastatura nu trebuie sa reduca selectia extinsa la o celula.
@@ -632,6 +636,7 @@ export function Planificare({date,initial,onOcupat,onDeschidePontaj,onModificari
                                 </th>
                                 <td className="fix-marca">{a.marca}</td>
                                 {zile.map((data,z)=>{
+                                    if (!inContract(a, data)) return <td key={data} className="zi-fara-contract" title={t('planificare.motiv_in_afara_contractului')}>—</td>;
                                     const weekend=[0,6].includes(new Date(`${data}T12:00:00Z`).getUTCDay());
                                     const selectata=r>=inceputRand&&r<=sfarsitRand&&z>=inceputZi&&z<=sfarsitZi;
                                     const k=`${a.id}/${data}`;
@@ -946,7 +951,7 @@ function PanouSumarAngajat({
         {avertismenteEchitate.filter(a=>a.angajat_id===angajat.id).map((a,i)=><p key={i}>{a.data}: {a.mesaj}</p>)}
         <div className="panou tabel-derulant"><table className="tabel-sumar-angajat">
             <thead><tr><th>{t('planificare.data')}</th><th>{t('planificare.tip_zi')}</th><th>{t('planificare.program')}</th><th>{t('planificare.durata')}</th><th>{t('planificare.actiune')}</th></tr></thead>
-            <tbody>{zile.map(d=>{
+            <tbody>{zile.filter(d=>inContract(angajat,d)).map(d=>{
                 const absenta=absente.get(`${angajat.id}/${d}`);
                 const weekend=[0,6].includes(new Date(`${d}T12:00:00Z`).getUTCDay());
                 const lista=active.filter(([,p])=>p.data===d).sort((a,b)=>(schimburi.find(s=>s.id===a[1].schimb_id)?.ora_start||0)-(schimburi.find(s=>s.id===b[1].schimb_id)?.ora_start||0));

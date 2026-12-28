@@ -1,3 +1,3 @@
 package garzi
 
-const Versiune = 17
+const Versiune = 18

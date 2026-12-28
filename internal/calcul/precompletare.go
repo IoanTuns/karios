@@ -6,6 +6,7 @@ import (
 )
 
 type AngajatPrecompletare struct {
+	Interval        IntervalContract
 	ID, CategorieID string
 	NormaMinute     int64
 	Activ           bool
@@ -109,6 +110,9 @@ func PlanificaPrecompletare(deLa, panaLa string, angajati []AngajatPrecompletare
 		p, areProgram := schimb[c.ImplicitID]
 		for d := inceput; !d.After(sfarsit); d = d.AddDate(0, 0, 1) {
 			data := d.Format(time.DateOnly)
+			if !a.Interval.Contine(data) {
+				continue
+			}
 			k := a.ID + "/" + data
 			motiv := ""
 			switch {

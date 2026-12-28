@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.41 · 2026-12-28
+
+Perioada contractului în fișa angajatului, pontaj, planificare, sold și rapoarte. Migrarea 0043. Versiuni rapoarte Pontaj 26, Detaliat 31, Fișă 25, Absențe 18, Gărzi 18 și Flexibil 30.
+
 ## 1.0.40 · 2026-12-28
 
 Editorul vizual SQL permite distribuirea automată a coloanelor și revenirea la lățimile anterioare (F16-T79).

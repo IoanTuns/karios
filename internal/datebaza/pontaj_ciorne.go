@@ -56,7 +56,14 @@ func (s *Serviciu) CitesteSchita(ctx context.Context, an, luna int, previzualiza
 	rez := SchitaLuna{An: an, Luna: luna, Celule: []CelulaSchita{}}
 	st, _ := s.CitesteStareLuna(ctx, an, luna)
 	rez.Stare = st.Stare
+	intervale, err := q.IntervaleContract(ctx)
+	if err != nil {
+		return SchitaLuna{}, traduceEroare(err)
+	}
 	for _, r := range randuri {
+		if !intervale[r.AngajatID].Contine(r.Data) {
+			continue
+		}
 		rez.Celule = append(rez.Celule, CelulaSchita{AngajatID: r.AngajatID, Data: r.Data, Valoare: r.Valoare, Revizie: strconv.FormatInt(r.Revizie, 10)})
 	}
 	rez.Absente, err = citesteAbsenteInterval(ctx, q, deLa, panaLa)
@@ -274,6 +281,15 @@ const marimeLotCiorne = 200
 // Trigger-ele auditului (D044) raman pe rand, deci sigiliile nu se schimba. In simulare
 // (previzualizarea efectelor), jurnalul colecteaza efectele pe celula, ca inainte.
 func scrieCiorneLot(ctx context.Context, tx *sql.Tx, q *acces.Queries, lot []scriereCiorna) error {
+	intervale, err := q.IntervaleContract(ctx)
+	if err != nil {
+		return err
+	}
+	for _, x := range lot {
+		if strings.TrimSpace(x.celula.Valoare) != "" && !intervale[x.celula.AngajatID].Contine(x.celula.Data) {
+			return eroare("planificare.motiv_in_afara_contractului")
+		}
+	}
 	acum := moment()
 	for start := 0; start < len(lot); start += marimeLotCiorne {
 		parte := lot[start:min(start+marimeLotCiorne, len(lot))]

@@ -110,6 +110,8 @@ export function FormularAngajat({angajat, date, ocupat, eroare, inchide, salveaz
     const [sectie, setSectie] = useState(angajat.sectie_id);
     const [departament, setDepartament] = useState(angajat.departament_id || '');
     const [categorieProgram,setCategorieProgram]=useState(angajat.categorie_program_id||'');
+    const [inceputContract, setInceputContract] = useState(angajat.inceput_contract || '');
+    const [sfarsitContract, setSfarsitContract] = useState(angajat.sfarsit_contract || '');
     const [contract, setContract] = useState(angajat.contract_id||angajat.tip_contract);
     const [ore, setOre] = useState(angajat.norma_partiala_minute == null ? '' : String(angajat.norma_partiala_minute / 60));
     const [concediu, setConcediu] = useState(angajat.concediu_zile_an == null ? '' : String(angajat.concediu_zile_an));
@@ -119,11 +121,11 @@ export function FormularAngajat({angajat, date, ocupat, eroare, inchide, salveaz
     const [activ, setActiv] = useState(angajat.activ);
     const [validare, setValidare] = useState('');
     const [confirmaRenuntare, setConfirmaRenuntare] = useState(false);
-    const initial = useRef(JSON.stringify([prefixId, nume, prenume, marca, functie, functieId, principalId, sectie, departament, categorieProgram, contract, ore, concediu, activ,lunaSold,oreSold,coInitial]));
+    const initial = useRef(JSON.stringify([prefixId, nume, prenume, marca, functie, functieId, principalId, sectie, departament, categorieProgram, contract, inceputContract, sfarsitContract, ore, concediu, activ,lunaSold,oreSold,coInitial]));
 
     function inchideCuVerificare() {
         if (ocupat) return;
-        const modificat = initial.current !== JSON.stringify([prefixId, nume, prenume, marca, functie, functieId, principalId, sectie, departament, categorieProgram, contract, ore, concediu, activ,lunaSold,oreSold,coInitial]);
+        const modificat = initial.current !== JSON.stringify([prefixId, nume, prenume, marca, functie, functieId, principalId, sectie, departament, categorieProgram, contract, inceputContract, sfarsitContract, ore, concediu, activ,lunaSold,oreSold,coInitial]);
         if (!modificat) inchide();
         else setConfirmaRenuntare(true);
     }
@@ -131,6 +133,9 @@ export function FormularAngajat({angajat, date, ocupat, eroare, inchide, salveaz
     async function trimite(e: FormEvent) {
         e.preventDefault(); setValidare('');
         if (!nume.trim() || !prenume.trim() || !marca.trim()) { setValidare(t('date.campuri_obligatorii')); return; }
+        if (!inceputContract || (sfarsitContract && sfarsitContract < inceputContract)) {
+            setValidare(t('date.interval_contract_invalid')); return;
+        }
         const modNormare=date.tipuri_contract?.find(c=>c.id===contract)?.normare||(contract==='PARTIALA'?'INDIVIDUALA':'GLOBALA');
         const minute = modNormare === 'INDIVIDUALA' ? minuteDinOre(ore) : null;
         if (modNormare === 'INDIVIDUALA' && minute === null) { setValidare(t('date.norma_invalida')); return; }
@@ -139,7 +144,7 @@ export function FormularAngajat({angajat, date, ocupat, eroare, inchide, salveaz
         const minuteSold=Math.round(Number(oreSold.replace(',','.'))*60),zileInitiale=Number(coInitial);
         if((!lunaSold&&(!!angajat.initializare||Number(oreSold.replace(',','.'))!==0||zileInitiale!==0))||(lunaSold&&(!Number.isSafeInteger(minuteSold)||!Number.isSafeInteger(zileInitiale)||zileInitiale<0))){setValidare(t('sold.initializare_invalida'));return;}
         await salveaza(new datebaza.Angajat({...angajat, prefix_id:prefixId, nume, prenume, marca, functie, functie_id:functieId, angajat_principal_id:principalId, sectie_id: sectie, departament_id: departament,
-            categorie_program_id:categorieProgram, contract_id:contract, tip_contract: modNormare==='INDIVIDUALA'?'PARTIALA':'INTREAGA', norma_partiala_minute: minute, concediu_zile_an: zile, activ,initializare:lunaSold?{luna:lunaSold,minute:minuteSold,co_zile:zileInitiale,revizie:angajat.initializare?.revizie||0}:undefined}));
+            categorie_program_id:categorieProgram, contract_id:contract, inceput_contract:inceputContract, sfarsit_contract:sfarsitContract, tip_contract: modNormare==='INDIVIDUALA'?'PARTIALA':'INTREAGA', norma_partiala_minute: minute, concediu_zile_an: zile, activ,initializare:lunaSold?{luna:lunaSold,minute:minuteSold,co_zile:zileInitiale,revizie:angajat.initializare?.revizie||0}:undefined}));
     }
 
     return <Dialog titlu={t(angajat.id ? 'ui.editare_angajat' : 'ui.adauga_angajat')} ocupat={ocupat} inchide={inchideCuVerificare}>
@@ -168,6 +173,14 @@ export function FormularAngajat({angajat, date, ocupat, eroare, inchide, salveaz
                         {(date.tipuri_contract?.length?date.tipuri_contract:[{id:'INTREAGA',denumire:{ro:t('ui.intreaga')},activ:true},{id:'PARTIALA',denumire:{ro:t('ui.partiala')},activ:true}]).filter(c=>c.activ||c.id===contract).map(c=><option key={c.id} value={c.id}>{(c.denumire as Record<string,string>)[i18n.language]||c.denumire.ro}</option>)}</select></label>
                     {(date.tipuri_contract?.find(c=>c.id===contract)?.normare||(contract==='PARTIALA'?'INDIVIDUALA':'GLOBALA')) === 'INDIVIDUALA' ? <label>{t('ui.norma_partiala')}<input type="number" min="0" max="24" step="any" required value={ore} onChange={e => setOre(e.target.value)}/></label>
                         : <div className="norma-preluata"><span>{t('ui.norma')}</span><strong>{(()=>{const c=date.tipuri_contract?.find(c=>c.id===contract);return c?.normare==='FARA'?t('structura.normare_FARA'):c?.normare==='LUNARA'?`${durata(c.norma_minute??0,t)} / ${t('structura.luna')}`:durata(c?.normare==='ZILNICA'?(c.norma_minute??0):date.norma_intreaga_minute,t)})()}</strong><small>{t('ui.norma_globala_indiciu')}</small></div>}
+                    <label>{t('date.inceput_contract')} *
+                        <input type="date" name="inceput_contract" required max="9999-12-31" value={inceputContract} onChange={e => setInceputContract(e.target.value)}/>
+                        <small>{t('date.inceput_contract_indiciu')}</small>
+                    </label>
+                    <label>{t('date.sfarsit_contract')}
+                        <input type="date" name="sfarsit_contract" min={inceputContract} max="9999-12-31" value={sfarsitContract} onChange={e => setSfarsitContract(e.target.value)}/>
+                        <small>{t('date.durata_nedeterminata')}</small>
+                    </label>
                     <label className="latime-completa">{t('program.categorie')}<select name="angajat_categorie_program" value={categorieProgram} onChange={e=>setCategorieProgram(e.target.value)}><option value="">{t('program.fara_categorie')}</option>{(date.categorii_program??[]).filter(c=>c.activ||c.id===categorieProgram).map(c=><option key={c.id} value={c.id}>{c.denumire[i18n.language]||c.denumire.ro}{!c.activ?` · ${t('ui.inactiv')}`:''}</option>)}</select><small>{t('program.atribuire_indiciu')}</small></label><EligibilitateProgram categorie={date.categorii_program?.find(c=>c.id===categorieProgram)}/>
                     <label className="latime-completa">{t('ui.concediu')}<input type="number" min="0" step="1" value={concediu} onChange={e => setConcediu(e.target.value)} aria-describedby="indiciu-concediu"/>
                         <small id="indiciu-concediu">{t('ui.concediu_indiciu')}</small></label>

@@ -13,6 +13,10 @@ func completeazaSolduri(ctx context.Context, q *acces.Queries, an, luna int, rez
 	if e != nil {
 		return e
 	}
+	intervale, e := q.IntervaleContract(ctx)
+	if e != nil {
+		return e
+	}
 	// F07-T43 (D101): norma fiecarei zile vine din istoricul contractului.
 	istoric, e := q.ListaIstoricContract(ctx)
 	if e != nil {
@@ -118,6 +122,9 @@ func completeazaSolduri(ctx context.Context, q *acces.Queries, an, luna int, rez
 		complet := map[string]bool{}
 		prezent := map[string]bool{}
 		for _, z := range baza.Celule {
+			if !intervale[z.AngajatID].Contine(z.Data) {
+				continue
+			}
 			prezent[z.AngajatID] = true
 			minute[z.AngajatID] += z.Minute
 			if !z.Calculabil {
@@ -130,7 +137,7 @@ func completeazaSolduri(ctx context.Context, q *acces.Queries, an, luna int, rez
 		}
 		abs := map[string][]calcul.AbsentaNorma{}
 		for _, z := range zile {
-			if z.Activ == 1 {
+			if z.Activ == 1 && intervale[z.AngajatID].Contine(z.Data) {
 				prezent[z.AngajatID] = true
 				abs[z.AngajatID] = append(abs[z.AngajatID], calcul.AbsentaNorma{Data: z.Data, Tip: categorii[z.Cod], Aprobata: z.StareAprobare == "APROBATA"})
 			}
@@ -142,11 +149,37 @@ func completeazaSolduri(ctx context.Context, q *acces.Queries, an, luna int, rez
 			}
 		}
 		for id, norma := range norme {
-			v, areInit := init[id]
-			if areInit && lunaText < v.Luna {
+			interval := intervale[id]
+			primaZi, ultimaZi := interval.Limite(deLa, panaLa)
+			if primaZi > ultimaZi {
 				continue
 			}
-			if areInit && lunaText == v.Luna {
+			v, areInit := init[id]
+			if interval.Inceput != "" {
+				// Soldul începe la zero în prima lună. O inițializare ulterioară rămâne un reper explicit.
+				if !inceputCalcul[id] {
+					inceputCalcul[id] = true
+					// Înaintea primei luni cu date nu există ore lucrate sau absențe.
+					if interval.Inceput < deLa && norma != nil && (!areInit || v.Luna != lunaText) {
+						d, _ := time.Parse(time.DateOnly, interval.Inceput)
+						for d.Before(m) {
+							ultima := time.Date(d.Year()+1, 1, 1, 0, 0, 0, 0, time.UTC)
+							if ultima.After(m) {
+								ultima = m
+							}
+							n, err := calcul.CalculeazaNormaDatorata(d.Format(time.DateOnly), ultima.AddDate(0, 0, -1).Format(time.DateOnly), norma, libere, nil, schimbariCalcul(istoric[id])...)
+							if err != nil {
+								return err
+							}
+							sold[id] -= n.Minute
+							d = ultima
+						}
+					}
+				}
+			} else if areInit && lunaText < v.Luna {
+				continue
+			}
+			if areInit && lunaText == v.Luna && (interval.Inceput == "" || lunaText > interval.Inceput[:7]) {
 				sold[id] = v.Minute
 				inceputCalcul[id] = true
 			}
@@ -154,7 +187,7 @@ func completeazaSolduri(ctx context.Context, q *acces.Queries, an, luna int, rez
 				continue
 			}
 			inceputCalcul[id] = true
-			n, e := calcul.CalculeazaNormaDatorata(deLa, panaLa, norma, libere, abs[id], schimbariCalcul(istoric[id])...)
+			n, e := calcul.CalculeazaNormaDatorata(primaZi, ultimaZi, norma, libere, abs[id], schimbariCalcul(istoric[id])...)
 			if e != nil {
 				return e
 			}

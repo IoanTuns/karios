@@ -10,6 +10,7 @@ Sistem integrat de diagnoză locală, captare robustă a erorilor pe frontend ș
 
 | ID | Task | Responsabil | Stare | Legături | Note |
 | --- | --- | --- | --- | --- | --- |
+| F16-T80 | Intervalul contractului în fișa angajatului | Codex | gata | I181, [D133](../decizii/D133-interval-contract.md) | Urmează proba cu operatorul pe un contract parțial și o lună închisă. |
 | F16-T79 | Distribuire automată coloane SQL în editorul vizual | Codex | gata | I180, [D132](../decizii/D132-distribuire-coloane.md) | De confirmat în WebView2 pe modelul utilizatorului. |
 | F16-T78 | Derulare orizontală pentru rapoarte late | Codex | gata | I179 | De confirmat în WebView2 cu PDF real la mărire. |
 | F16-T76 | Clarifică proveniența exportului și verifică zero față de neaplicabil | Antigravity | gata | 1.0.36, I168, I177, ramura F10-T08-excel-neaplicabil-provenienta | Excel `v1.7.0` (referințe RO/EN noi): `0` distinct de `—` (neaplicabil) în Pontaj Lunar și Centralizator Salarii (`TestExportExcelZeroVsNeaplicabilSiProvenienta`), linie de proveniență pe A3 (perioadă, sursă, model, starea lunii), `<DialogConfirmare>` în `FormularAngajat`, fișa `proba-lizibilitate-operator.md` actualizată la 1.0.36. |

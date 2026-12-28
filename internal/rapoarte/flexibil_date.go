@@ -33,6 +33,10 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 	deLa := start.Format(time.DateOnly)
 	panaLa := end.AddDate(0, 0, -1).Format(time.DateOnly)
 	extins := start.AddDate(0, 0, -2).Format(time.DateOnly)
+	intervale, e := q.IntervaleContract(ctx)
+	if e != nil {
+		return nil, e
+	}
 	oameni, e := q.ListaAngajati(ctx)
 	if e != nil {
 		return nil, e
@@ -84,6 +88,9 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 	garda := map[string]bool{}
 	ra := [][]any{}
 	for _, a := range oameni {
+		if !intervale[a.ID].Intersecteaza(deLa, panaLa) {
+			continue
+		}
 		p := profile[a.ID]
 		if !p.corespunde(c) || (c.AngajatID != "" && a.ID != c.AngajatID) || !sectieCeruta(c.SectieID, a.SectieID) || (c.DepartamentID != "" && optional(a.DepartamentID) != c.DepartamentID) || slices.Contains(c.ExclusiID, a.ID) {
 			continue
@@ -97,7 +104,7 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 		for _, x := range istoric[a.ID] {
 			sch = append(sch, calcul.SchimbareContract{DeLa: x.DeLa, NormaMinute: x.NormaMinute, ConcediuZileAn: x.ConcediuZileAn})
 		}
-		if n := calcul.NormaLaData(norme[a.ID], sch, inceputLuna); n != nil {
+		if n := calcul.NormaLaData(norme[a.ID], sch, max(inceputLuna, intervale[a.ID].Inceput)); n != nil {
 			norma = float64(*n) / 60
 		}
 		concediu := calcul.DreptConcediuAn(c.An, a.ConcediuZileAn, sch)
@@ -221,7 +228,7 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 	numarTip := map[string]map[string]int{}
 	totalAbs := map[string]int{}
 	for _, a := range abs {
-		if !inclus[a.AngajatID] {
+		if !inclus[a.AngajatID] || !intervale[a.AngajatID].Contine(a.Data) {
 			continue
 		}
 		rabs = append(rabs, []any{a.AngajatID, a.Data, a.Cod, asoc[a.Cod], a.Activ == 1, a.StareAprobare})
@@ -270,7 +277,7 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 	}
 	rci := [][]any{}
 	for _, v := range ciorne {
-		if inclus[v.AngajatID] {
+		if inclus[v.AngajatID] && intervale[v.AngajatID].Contine(v.Data) {
 			rci = append(rci, []any{v.AngajatID, v.Data, v.Valoare})
 		}
 	}
@@ -358,6 +365,9 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 			rows.Close()
 			return nil, e
 		}
+		if !intervale[id].Contine(d) {
+			continue
+		}
 		if !inclus[id] {
 			continue
 		}
@@ -382,7 +392,7 @@ func incarcatBazaRaport(ctx context.Context, tx *sql.Tx, c Cerere, f *RaportFlex
 		return nil, e
 	}
 	for _, p := range plan {
-		if !inclus[p.AngajatID] {
+		if !inclus[p.AngajatID] || !intervale[p.AngajatID].Contine(p.Data) {
 			continue
 		}
 		s := pr[p.SchimbID]

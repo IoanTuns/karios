@@ -73,17 +73,21 @@ La derularea orizontală a listei **Angajați**, coloanele pentru selecție, num
 
 1. Deschide **Angajați** și apasă butonul pentru adăugare.
 2. Introdu numele, prenumele și marca. Folosește o marcă unică.
-3. Alege tipul contractului. Pentru normă parțială completează orele zilnice; pentru normă întreagă verifică norma globală din Setări.
+3. În **Contract, norma și program**, alege tipul și completează **Început contract**. Completează **Sfârșit contract** numai pentru durată determinată. Pentru normă parțială completează orele zilnice; pentru normă întreagă verifică norma globală din Setări.
 4. Alege secția, compartimentul și categoria de program corespunzătoare.
 5. Completează celelalte informații necesare, inclusiv dreptul anual de concediu dacă este cunoscut.
 6. Salvează și verifică în listă persoana și marca.
+
+Prima și ultima zi sunt incluse. Pentru un contract început pe 15, soldul orelor pornește de la zero în luna respectivă, iar norma se calculează începând cu 15, după calendarul de lucru. O inițializare explicită dintr-o lună ulterioară se aplică în luna aleasă. Nu introduce soldul de preluare în prima lună de contract.
+
+În **Pontaj** și **Planificare**, zilele din afara intervalului sunt hașurate. Rapoartele includ persoanele al căror contract intersectează perioada raportată. Verifică datele înainte de a scurta un contract. Datele din afara intervalului rămân salvate, dar nu apar în grila lunii. Persoanele existente fără date de contract își păstrează istoricul. Completează intervalul la editarea fișei.
 
 **Dezactivarea** păstrează istoricul. Un angajat inactiv poate apărea în perioade pentru care are deja înregistrări. Pentru o informație greșită folosește editarea; nu crea o a doua persoană cu altă marcă pentru același angajat.
 
 ### Import din Excel sau CSV
 
 1. Deschide **Importă din Excel / CSV** și descarcă șablonul din aplicație.
-2. Completează șablonul, păstrând antetele așteptate. Nu folosi automat un fișier cu alte coloane.
+2. Completează șablonul, păstrând antetele așteptate. Pentru o marcă nouă, completează `Inceput_Contract` (de exemplu `2026-10-15`). Lasă `Sfarsit_Contract` gol pentru durată nedeterminată. La actualizare, dacă ambele câmpuri sunt goale, intervalul existent se păstrează. Nu folosi automat un fișier cu alte coloane.
 3. Selectează fișierul și așteaptă analiza.
 4. Verifică erorile pe rânduri, numărul de persoane noi și actualizările propuse.
 5. Verifică opțiunea de actualizare a înregistrărilor existente înainte de confirmare.

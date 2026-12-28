@@ -80,7 +80,8 @@ type ConfiguratiePontaj struct {
 	Conditionate []RegulaConditionata    `json:"conditionate,omitempty"`
 	Profile      map[string]ProfilPontaj `json:"-"`
 	// Norme: norma zilnica in minute pe angajat, pentru TOCN (D092); nil = fara norma zilnica.
-	Norme map[string]*int64 `json:"-"`
+	Intervale map[string]IntervalContract `json:"-"`
+	Norme     map[string]*int64           `json:"-"`
 	// IstoricNorme: schimbarile normei pe angajat (D101), pentru norma fiecarei zile la OS (D107).
 	IstoricNorme map[string][]SchimbareContract `json:"-"`
 	// Garzi: randurile marcii de garda (D060), cu regulile din D093 pentru ZNL, Ore garda 200% si Ore lucratoare.
@@ -430,6 +431,9 @@ func CalculeazaPontaj(deLa, panaLa string, c ConfiguratiePontaj, programe []Prog
 	// Fiecare interval contribuie separat; absenta se aplica o singura data pe zi.
 	expandate := make([]IntrarePontaj, 0, len(intrari))
 	for _, in := range intrari {
+		if !c.Intervale[in.AngajatID].Contine(in.Data) {
+			continue
+		}
 		if in.Absenta != "" {
 			expandate = append(expandate, in)
 			continue
@@ -636,12 +640,20 @@ func CalculeazaPontaj(deLa, panaLa string, c ConfiguratiePontaj, programe []Prog
 		return a.AngajatID < b.AngajatID || a.AngajatID == b.AngajatID && a.Data < b.Data
 	})
 	// TZLN: zilele lunii fara weekend si fara sarbatorile care cad luni-vineri (D092).
-	tzln := zileLucratoareNete(deLa, panaLa, libere)
+	zileLuna := zileLucratoareNete(deLa, panaLa, libere)
 	// Fiecare angajat cu norma cunoscuta primeste totaluri, ca TOCN sa existe si fara pontaj.
 	for id := range c.Norme {
 		persoana(id)
 	}
 	for id, a := range oameni {
+		prima, ultima := c.Intervale[id].Limite(deLa, panaLa)
+		if prima > ultima {
+			continue
+		}
+		tzln := zileLuna
+		if prima != deLa || ultima != panaLa {
+			tzln = zileLucratoareNete(prima, ultima, libere)
+		}
 		t := TotalPontaj{AngajatID: id, Valori: map[string]ValoarePontaj{}}
 		reguli := append([]RegulaColoana(nil), c.Reguli...)
 		aplicate := map[string]bool{}

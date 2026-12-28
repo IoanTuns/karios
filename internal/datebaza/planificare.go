@@ -64,18 +64,19 @@ type PublicarePlan struct {
 	Blocate     int                 `json:"blocate"`
 }
 type sursePlanificare struct {
-	sarbatori    map[string]bool
-	cheiEfective map[string]string
-	efective     []acces.PontajPrioritate
-	principali   map[string]string
-	pozitii      []acces.Planificare
-	oameni       map[string]acces.ListaAngajatiRow
-	schimburi    map[string]calcul.ProgramPrecompletare
-	coduri       map[string]calcul.ProgramPrecompletare
-	categorii    map[string]CategorieProgram
-	absente      map[string]bool
-	ciorne       map[string]acces.PontajCiorne
-	intervale    []calcul.IntervalPlanificare
+	contracteInterval map[string]calcul.IntervalContract
+	sarbatori         map[string]bool
+	cheiEfective      map[string]string
+	efective          []acces.PontajPrioritate
+	principali        map[string]string
+	pozitii           []acces.Planificare
+	oameni            map[string]acces.ListaAngajatiRow
+	schimburi         map[string]calcul.ProgramPrecompletare
+	coduri            map[string]calcul.ProgramPrecompletare
+	categorii         map[string]CategorieProgram
+	absente           map[string]bool
+	ciorne            map[string]acces.PontajCiorne
+	intervale         []calcul.IntervalPlanificare
 	// multipli: angajatii cu cel putin o celula cu mai multe programe ("A+B"), calculat o
 	// data pe lot de intervaleLotPontaj (I066); nil inseamna necalculat.
 	multipli map[string]bool
@@ -87,6 +88,11 @@ func sursePentruPlanificare(ctx context.Context, q *acces.Queries, deLa, panaLa 
 	ultima, _ := time.Parse(time.DateOnly, panaLa)
 	extDeLa, extPanaLa := prima.AddDate(0, 0, -2).Format(time.DateOnly), ultima.AddDate(0, 0, 2).Format(time.DateOnly)
 	s.sarbatori = map[string]bool{}
+	intervale, err := q.IntervaleContract(ctx)
+	if err != nil {
+		return s, err
+	}
+	s.contracteInterval = intervale
 	calendar, err := q.ListaToateSarbatori(ctx)
 	if err != nil {
 		return s, err
@@ -155,6 +161,9 @@ func sursePentruPlanificare(ctx context.Context, q *acces.Queries, deLa, panaLa 
 		return s, err
 	}
 	for _, c := range ciorne {
+		if !intervale[c.AngajatID].Contine(c.Data) {
+			continue
+		}
 		k := c.AngajatID + "/" + c.Data
 		s.ciorne[k] = c
 		if strings.TrimSpace(c.Valoare) == "" {
@@ -208,6 +217,9 @@ func (s sursePlanificare) verifica(p acces.Planificare, cuPontaj bool, ignoraCel
 	a, ok := s.oameni[p.AngajatID]
 	if !ok || a.Activ != 1 {
 		return "angajat_inactiv"
+	}
+	if !s.contracteInterval[p.AngajatID].Contine(p.Data) {
+		return "in_afara_contractului"
 	}
 	program, ok := s.schimburi[p.SchimbID]
 	if !ok || !program.Activ {
@@ -277,7 +289,7 @@ func (s *Serviciu) CitestePlanificare(ctx context.Context, an, luna int) (Planif
 		return rez, traduceEroare(err)
 	}
 	for _, p := range surse.pozitii {
-		if p.Data < deLa || p.Data > panaLa {
+		if p.Data < deLa || p.Data > panaLa || !surse.contracteInterval[p.AngajatID].Contine(p.Data) {
 			continue
 		}
 		stare := "NEPUBLICATA"
@@ -735,8 +747,15 @@ func (s *Serviciu) CitestePlanificatVsRealizat(ctx context.Context, an, luna int
 		idSchimbCod[sc.ID] = sc.Cod
 	}
 
+	intervale, err := q.IntervaleContract(ctx)
+	if err != nil {
+		return calcul.RaportPlanificatVsRealizat{}, traduceEroare(err)
+	}
 	var angajatiComp []calcul.AngajatComparativ
 	for _, o := range oameni {
+		if !intervale[o.ID].Intersecteaza(deLa, panaLa) {
+			continue
+		}
 		angajatiComp = append(angajatiComp, calcul.AngajatComparativ{
 			ID:      o.ID,
 			Nume:    o.Nume,
@@ -753,6 +772,9 @@ func (s *Serviciu) CitestePlanificatVsRealizat(ctx context.Context, an, luna int
 	}
 	var pozitiiComp []calcul.PozitieComparativ
 	for _, p := range pozitii {
+		if !intervale[p.AngajatID].Contine(p.Data) {
+			continue
+		}
 		cod := idSchimbCod[p.SchimbID]
 		if cod == "" {
 			cod = p.SchimbID
@@ -776,6 +798,9 @@ func (s *Serviciu) CitestePlanificatVsRealizat(ctx context.Context, an, luna int
 	}
 	var celuleComp []calcul.CelulaComparativ
 	for _, c := range ciorne {
+		if !intervale[c.AngajatID].Contine(c.Data) {
+			continue
+		}
 		val := strings.TrimSpace(c.Valoare)
 		if val == "" {
 			continue
@@ -803,6 +828,9 @@ func (s *Serviciu) CitestePlanificatVsRealizat(ctx context.Context, an, luna int
 	}
 	var absenteComp []calcul.AbsentaComparativ
 	for _, ab := range absente {
+		if !intervale[ab.AngajatID].Contine(ab.Data) {
+			continue
+		}
 		if ab.Activ == 1 {
 			absenteComp = append(absenteComp, calcul.AbsentaComparativ{
 				AngajatID: ab.AngajatID,

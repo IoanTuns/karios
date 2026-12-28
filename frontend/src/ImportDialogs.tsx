@@ -196,6 +196,8 @@ export function DialogImportAngajati({
                                             <th>{t('ui.sectie')}</th>
                                             <th>{t('ui.departament')}</th>
                                             <th>{t('ui.contract')}</th>
+                                            <th>{t('date.inceput_contract')}</th>
+                                            <th>{t('date.sfarsit_contract')}</th>
                                             <th>{t('ui.norma')}</th>
                                             <th>{t('ui.concediu')}</th>
                                         </tr>
@@ -236,6 +238,8 @@ export function DialogImportAngajati({
                                                     <td>{r.sectie || '—'}</td>
                                                     <td>{r.departament || '—'}</td>
                                                     <td>{r.tip_contract}</td>
+                                                    <td>{r.inceput_contract || '—'}</td>
+                                                    <td>{r.sfarsit_contract || '—'}</td>
                                                     <td>{durata(r.norma_minute, t)}</td>
                                                     <td>{r.concediu_zile_an ?? '—'}</td>
                                                 </tr>

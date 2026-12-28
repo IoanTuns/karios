@@ -19,8 +19,10 @@ import (
 )
 
 type RandImportAngajat struct {
-	Nume    string `json:"nume"`
-	Prenume string `json:"prenume"`
+	InceputContract string `json:"inceput_contract"`
+	SfarsitContract string `json:"sfarsit_contract"`
+	Nume            string `json:"nume"`
+	Prenume         string `json:"prenume"`
 	// PrefixImport: titulatura din coloana optionala Prefix (D089, F07-T41).
 	PrefixImport   string `json:"prefix_import"`
 	Marca          string `json:"marca"`
@@ -137,6 +139,7 @@ func (s *Serviciu) AnalizeazaImportAngajati(ctx context.Context, continut []byte
 	colFunctie, colSectie, colDepartament := -1, -1, -1
 	colContract, colNorma, colConcediu := -1, -1, -1
 	colPrefix := -1
+	colInceput, colSfarsit := -1, -1
 
 	for i, h := range antet {
 		c := curataAntet(h)
@@ -155,6 +158,10 @@ func (s *Serviciu) AnalizeazaImportAngajati(ctx context.Context, continut []byte
 			colSectie = i
 		case c == "compartiment" || c == "departament" || c == "subdepartament" || c == "department" || c == "birou":
 			colDepartament = i
+		case c == "inceputcontract" || c == "contractstart":
+			colInceput = i
+		case c == "sfarsitcontract" || c == "contractend":
+			colSfarsit = i
 		case c == "contract" || c == "tipcontract":
 			colContract = i
 		case c == "norma" || c == "normaore" || c == "normaorezi" || c == "normaminute" || c == "orezi" || c == "hours":
@@ -279,6 +286,13 @@ func (s *Serviciu) AnalizeazaImportAngajati(ctx context.Context, continut []byte
 			}
 		}
 
+		inceput, sfarsit := getVal(linia, colInceput), getVal(linia, colSfarsit)
+		r.InceputContract, r.SfarsitContract = formateazaData(inceput), formateazaData(sfarsit)
+		if r.Valid && (!r.ExistaDeja || inceput != "" || sfarsit != "") && (r.InceputContract == "" || sfarsit != "" && (r.SfarsitContract == "" || r.SfarsitContract < r.InceputContract)) {
+			r.Valid = false
+			r.CodEroare = "date.interval_contract_invalid"
+			r.MesajEroare = i18n.T(i18n.Romana, r.CodEroare, nil)
+		}
 		randuri = append(randuri, r)
 	}
 
@@ -367,6 +381,10 @@ func (s *Serviciu) ExecutaImportAngajati(ctx context.Context, randuri []RandImpo
 			continue
 		}
 
+		_, existent := hartaAngajati[strings.ToUpper(strings.TrimSpace(r.Marca))]
+		if (!existent || r.InceputContract != "" || r.SfarsitContract != "") && !intervalContractValid(r.InceputContract, r.SfarsitContract) {
+			return 0, eroare("date.interval_contract_invalid")
+		}
 		// Rezolvă secția
 		var sectieID string
 		if r.Sectie != "" {
@@ -456,6 +474,11 @@ func (s *Serviciu) ExecutaImportAngajati(ctx context.Context, randuri []RandImpo
 			}); err != nil {
 				return 0, traduceEroare(err)
 			}
+			if r.InceputContract != "" {
+				if err := salveazaIntervalContract(ctx, tx, q, Angajat{ID: exist.ID, InceputContract: r.InceputContract, SfarsitContract: r.SfarsitContract}, false); err != nil {
+					return 0, traduceEroare(err)
+				}
+			}
 			// Celula Prefix goala pastreaza prefixul existent, ca la functie.
 			if err := prefixe.salveaza(ctx, tx, q, exist.ID, r.PrefixImport, marcaUpper); err != nil {
 				return 0, traduceEroare(err)
@@ -486,6 +509,9 @@ func (s *Serviciu) ExecutaImportAngajati(ctx context.Context, randuri []RandImpo
 				return 0, traduceEroare(err)
 			}
 			if err := prefixe.salveaza(ctx, tx, q, id, r.PrefixImport, marcaUpper); err != nil {
+				return 0, traduceEroare(err)
+			}
+			if err := salveazaIntervalContract(ctx, tx, q, Angajat{ID: id, InceputContract: r.InceputContract, SfarsitContract: r.SfarsitContract}, true); err != nil {
 				return 0, traduceEroare(err)
 			}
 			hartaAngajati[marcaUpper] = acces.ListaAngajatiRow{ID: id, Marca: r.Marca}
@@ -697,15 +723,15 @@ func GenereazaSablonAngajati(format string) ([]byte, string, error) {
 		defer f.Close()
 		sheet := "Angajati"
 		f.SetSheetName("Sheet1", sheet)
-		headers := []string{"Nume", "Prenume", "Prefix", "Marca", "Functie", "Sectie", i18n.T(i18n.Romana, "ui.departament", nil), "Tip_Contract", "Norma_Ore_Zi", "Zile_Concediu_An"}
+		headers := []string{"Nume", "Prenume", "Prefix", "Marca", "Functie", "Sectie", i18n.T(i18n.Romana, "ui.departament", nil), "Tip_Contract", "Norma_Ore_Zi", "Zile_Concediu_An", "Inceput_Contract", "Sfarsit_Contract"}
 		for colIdx, h := range headers {
 			cell, _ := excelize.CoordinatesToCellName(colIdx+1, 1)
 			_ = f.SetCellValue(sheet, cell, h)
 		}
 		mostre := [][]any{
-			{"Popescu", "Ion", "Dr.", "M001", "Medic specialist", "Laborator", "Biochimie", "INTREAGA", 7, 22},
-			{"Ionescu", "Maria", "", "M002", "Asistent medical", "Laborator", "Hematologie", "INTREAGA", 7, 21},
-			{"Radu", "Elena", "Biol.", "M003", "Biolog", "Radiologie", "Imagistică", "PARTIALA", 4, 21},
+			{"Popescu", "Ion", "Dr.", "M001", "Medic specialist", "Laborator", "Biochimie", "INTREAGA", 7, 22, "2026-01-01", ""},
+			{"Ionescu", "Maria", "", "M002", "Asistent medical", "Laborator", "Hematologie", "INTREAGA", 7, 21, "2026-01-01", ""},
+			{"Radu", "Elena", "Biol.", "M003", "Biolog", "Radiologie", "Imagistică", "PARTIALA", 4, 21, "2026-01-01", ""},
 		}
 		for rIdx, r := range mostre {
 			for cIdx, v := range r {
@@ -725,10 +751,10 @@ func GenereazaSablonAngajati(format string) ([]byte, string, error) {
 	buf.Write([]byte("\xef\xbb\xbf")) // BOM
 	w := csv.NewWriter(&buf)
 	w.Comma = ';'
-	_ = w.Write([]string{"Nume", "Prenume", "Prefix", "Marca", "Functie", "Sectie", i18n.T(i18n.Romana, "ui.departament", nil), "Tip_Contract", "Norma_Ore_Zi", "Zile_Concediu_An"})
-	_ = w.Write([]string{"Popescu", "Ion", "Dr.", "M001", "Medic specialist", "Laborator", "Biochimie", "INTREAGA", "7", "22"})
-	_ = w.Write([]string{"Ionescu", "Maria", "", "M002", "Asistent medical", "Laborator", "Hematologie", "INTREAGA", "7", "21"})
-	_ = w.Write([]string{"Radu", "Elena", "Biol.", "M003", "Biolog", "Radiologie", "Imagistică", "PARTIALA", "4", "21"})
+	_ = w.Write([]string{"Nume", "Prenume", "Prefix", "Marca", "Functie", "Sectie", i18n.T(i18n.Romana, "ui.departament", nil), "Tip_Contract", "Norma_Ore_Zi", "Zile_Concediu_An", "Inceput_Contract", "Sfarsit_Contract"})
+	_ = w.Write([]string{"Popescu", "Ion", "Dr.", "M001", "Medic specialist", "Laborator", "Biochimie", "INTREAGA", "7", "22", "2026-01-01", ""})
+	_ = w.Write([]string{"Ionescu", "Maria", "", "M002", "Asistent medical", "Laborator", "Hematologie", "INTREAGA", "7", "21", "2026-01-01", ""})
+	_ = w.Write([]string{"Radu", "Elena", "Biol.", "M003", "Biolog", "Radiologie", "Imagistică", "PARTIALA", "4", "21", "2026-01-01", ""})
 	w.Flush()
 	return buf.Bytes(), "sablon_angajati.csv", nil
 }

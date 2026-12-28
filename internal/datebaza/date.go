@@ -22,6 +22,8 @@ import (
 
 type Angajat struct {
 	Initializare        *acces.InitializarePontaj `json:"initializare,omitempty"`
+	InceputContract     string                    `json:"inceput_contract"`
+	SfarsitContract     string                    `json:"sfarsit_contract"`
 	ContractID          string                    `json:"contract_id"`
 	GrupID              string                    `json:"grup_id"`
 	Conducere           bool                      `json:"conducere"`
@@ -206,12 +208,18 @@ func (s *Serviciu) Citeste(ctx context.Context) (Date, error) {
 	if err != nil {
 		return Date{}, traduceEroare(err)
 	}
+	intervale, err := q.IntervaleContract(ctx)
+	if err != nil {
+		return rez, err
+	}
 	contracte, err := citesteContracteAngajati(ctx, tx)
 	if err != nil {
 		return Date{}, traduceEroare(err)
 	}
 	for i := range rez.Angajati {
 		a := &rez.Angajati[i]
+		a.InceputContract = intervale[a.ID].Inceput
+		a.SfarsitContract = intervale[a.ID].Sfarsit
 		a.NormaDefinita = true
 		a.Garda = a.AngajatPrincipalID != ""
 		a.ContractID = contracte[a.ID]
@@ -305,6 +313,9 @@ func (s *Serviciu) SalveazaAngajat(ctx context.Context, a Angajat) error {
 	a.Functie = strings.TrimSpace(a.Functie)
 	if a.Nume == "" || a.Prenume == "" || a.Marca == "" {
 		return eroare("date.campuri_obligatorii")
+	}
+	if (a.ID == "" || a.InceputContract != "" || a.SfarsitContract != "") && !intervalContractValid(a.InceputContract, a.SfarsitContract) {
+		return eroare("date.interval_contract_invalid")
 	}
 	return s.modificaTx(ctx, func(tx *sql.Tx, q *acces.Queries) error {
 		if (a.ContractID == "INTREAGA" || a.ContractID == "PARTIALA") && (a.TipContract == "INTREAGA" || a.TipContract == "PARTIALA") && a.TipContract != a.ContractID {
@@ -433,6 +444,9 @@ func (s *Serviciu) SalveazaAngajat(ctx context.Context, a Angajat) error {
 				return err
 			}
 		}
+		if err := salveazaIntervalContract(ctx, tx, q, a, vechi == nil); err != nil {
+			return err
+		}
 		if err := salveazaPrefixAngajat(ctx, tx, q, a.ID, a.PrefixID); err != nil {
 			return err
 		}
@@ -479,6 +493,13 @@ func (s *Serviciu) SalveazaAngajat(ctx context.Context, a Angajat) error {
 		nou, err := q.CitesteAngajat(ctx, a.ID)
 		if err != nil {
 			return err
+		}
+		if vechi == nil {
+			return jurnal(ctx, q, "angajati", a.ID, nil, struct {
+				acces.CitesteAngajatRow
+				Inceput string `json:"inceput_contract"`
+				Sfarsit string `json:"sfarsit_contract"`
+			}{nou, a.InceputContract, a.SfarsitContract})
 		}
 		return jurnal(ctx, q, "angajati", a.ID, vechi, nou)
 	})

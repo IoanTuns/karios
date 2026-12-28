@@ -1,3 +1,4 @@
+import {inContract, ziContract} from './intervalContract';
 import type {DeschideCorectiePontaj} from './CorecturiPontaj';
 import {RezumatFiltre,descrieFiltreProfesionale} from './FiltreAfisare';
 import {useSalvareParasire,confirmaParasire} from './Parasire';
@@ -95,6 +96,7 @@ const RandPontaj = memo(function RandPontaj({a, r, zile, weekend, sarbatori, sel
     const valoareBruta = (z: number) => { const k = cheie(a.id, zile[z]); return modificari.get(k)?.valoare ?? originale.get(k)?.valoare ?? ''; };
     return <tr><th scope="row" className="fix-nume"><strong>{numeAngajatFaraPrefix(a)}</strong>{functie&&<small>{functie}</small>}{!a.activ && <small>{t('ui.inactiv')}</small>}</th><td className="fix-marca">{a.marca}</td>
         {zile.map((data, z) => {
+            if (!inContract(a, data)) return <td key={data} className="col-zi zi-fara-contract" title={t('planificare.motiv_in_afara_contractului')}>—</td>;
             const selectata = z >= selDe && z <= selPana;
             const k = cheie(a.id, data);
             const absenta = absente.get(k);
@@ -284,6 +286,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     const randuri = useMemo(() => {
         const termen = normalizat(cautare.trim());
         return date.angajati.filter(a => {
+            if (!inContract(a, zile[0], zile[zile.length-1])) return false;
             if(angajatVerificare&&a.id!==angajatVerificare)return false;
  if(!corespundeProfesional(a,filtruProfesional))return false;
             if (!corespundeStare(a.activ,stareLista) || (sectie && a.sectie_id !== sectie) || (departament && a.departament_id !== departament)) return false;
@@ -309,6 +312,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
             let minuteTotal = 0;
             let areGarda = false;
             randuri.forEach(a => {
+                if (!inContract(a, data)) return;
                 const k = cheie(a.id, data);
                 if (absente.has(k)) return;
                 const val = modificari.get(k)?.valoare ?? originale.get(k)?.valoare ?? '';
@@ -401,6 +405,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
     function aplicaCelule(celule: {rand: number; zi: number; text: string}[]) {
         if (lunaBlocata) { setEroare(t('pontaj.luna_inchisa')); return; }
         if (celule.some(c => !randuri[c.rand] || !zile[c.zi] || Array.from(c.text).length > (c.text.includes('+')?1024:16) || /[\0\t\r\n]/.test(c.text))) { setEroare(t('pontaj.lipire_invalida')); return; }
+        if (celule.some(c => !inContract(randuri[c.rand], zile[c.zi]))) { setEroare(t('planificare.motiv_in_afara_contractului')); return; }
         if (celule.some(c => absente.has(cheie(randuri[c.rand].id,zile[c.zi])))) { setEroare(t('absente.celula_protejata')); return; }
         for(const c of celule){
             if(c.text===(originale.get(cheie(randuri[c.rand].id,zile[c.zi]))?.valoare??''))continue;
@@ -463,7 +468,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
             if(categorie&&(!categorie.activ||!program||!categorie.schimburi_id.includes(program.id)||program.durata_minute!==randuri[r].norma_minute))continue;
             for (let z = 0; z < zile.length; z++) {
                 const data = zile[z], ziSapt = new Date(`${data}T12:00:00Z`).getUTCDay();
-                if (ziSapt === 0 || ziSapt === 6 || sarbatori.has(data)) continue;
+                if (!inContract(randuri[r], data) || ziSapt === 0 || ziSapt === 6 || sarbatori.has(data)) continue;
                 const k = cheie(randuri[r].id, data);
                 if (absente.has(k) || valoareBruta(r, z).trim() !== '') continue;
                 celule.push({rand: r, zi: z, text: programCompletare});
@@ -572,6 +577,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
 
     function focalizeaza(p: Pozitie, extinde: boolean) {
         const urmator = {rand: Math.max(0, Math.min(randuri.length - 1, p.rand)), zi: Math.max(0, Math.min(numarZile - 1, p.zi))};
+        urmator.zi = ziContract(randuri[urmator.rand], zile, urmator.zi);
         setSelectie(s => extinde ? {...s, sfarsit: urmator} : {inceput: urmator, sfarsit: urmator});
         const input = grila.current?.querySelector<HTMLInputElement>(`input[data-rand="${urmator.rand}"][data-zi="${urmator.zi}"]`);
         ignoraFocus.current = Boolean(input && document.activeElement !== input);
@@ -698,6 +704,7 @@ export function Pontaj({date, context, onModificari, onOcupat, onDeschideAbsente
         for(let r=inceputRand;r<=sfarsitRand;r++)for(let z=inceputZi;z<=sfarsitZi;z++) {
             if(!randuri[r]||!zile[z])continue;
             const id=randuri[r].id,data=zile[z];
+            if (!inContract(randuri[r], data)) continue;
             if([0,6].includes(new Date(`${data}T12:00:00Z`).getUTCDay()) || calendar?.sarbatori.some(s=>s.data===data))continue;
             celule.push(new datebaza.CelulaSchita(originale.get(cheie(id,data))||{angajat_id:id,data,valoare:'',revizie:''}));
         }

@@ -1048,6 +1048,8 @@ export namespace datebaza {
 	}
 	export class Angajat {
 	    initializare?: acces.InitializarePontaj;
+	    inceput_contract: string;
+	    sfarsit_contract: string;
 	    contract_id: string;
 	    grup_id: string;
 	    conducere: boolean;
@@ -1078,6 +1080,8 @@ export namespace datebaza {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.initializare = this.convertValues(source["initializare"], acces.InitializarePontaj);
+	        this.inceput_contract = source["inceput_contract"];
+	        this.sfarsit_contract = source["sfarsit_contract"];
 	        this.contract_id = source["contract_id"];
 	        this.grup_id = source["grup_id"];
 	        this.conducere = source["conducere"];
@@ -1284,6 +1288,8 @@ export namespace datebaza {
 	    }
 	}
 	export class RandImportAngajat {
+	    inceput_contract: string;
+	    sfarsit_contract: string;
 	    nume: string;
 	    prenume: string;
 	    prefix_import: string;
@@ -1308,6 +1314,8 @@ export namespace datebaza {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.nume = source["nume"];
 	        this.prenume = source["prenume"];
+	        this.inceput_contract = source["inceput_contract"];
+	        this.sfarsit_contract = source["sfarsit_contract"];
 	        this.prefix_import = source["prefix_import"];
 	        this.marca = source["marca"];
 	        this.functie = source["functie"];
