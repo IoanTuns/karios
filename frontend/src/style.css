@@ -1731,6 +1731,16 @@ fieldset.filtre-profesionale{border:0;padding:0;min-width:0}
     max-height: calc(100vh / var(--zoom-interfata, 1)) !important;
     border: 0; border-radius: 0;
 }
-.dialog-previzualizare-raport .previzualizare-pdf {
-    flex: 1; min-height: 0; height: auto; border: 0; border-radius: 0;
+.derulare-pdf-raport {
+    width: 100%; min-width: 0; height: min(700px, calc(70dvh / var(--zoom-interfata, 1)));
+    overflow-x: auto; overflow-y: hidden;
+}
+.derulare-pdf-raport .previzualizare-pdf { display: block; height: 100%; box-sizing: border-box; }
+.dialog-previzualizare-raport .derulare-pdf-raport { flex: 1; min-height: 0; height: auto; }
+.dialog-previzualizare-raport .previzualizare-pdf { border: 0; border-radius: 0; }
+.derulare-pdf-raport::-webkit-scrollbar, .editor-copie-raport .tabel-derulant::-webkit-scrollbar {
+    height: 14px; width: 14px; background: var(--suprafata);
+}
+.derulare-pdf-raport::-webkit-scrollbar-thumb, .editor-copie-raport .tabel-derulant::-webkit-scrollbar-thumb {
+    background: var(--discret); border: 2px solid var(--suprafata); border-radius: 7px;
 }

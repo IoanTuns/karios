@@ -259,6 +259,8 @@ Duratele sunt nominale. Pentru nopțile cu schimbarea orei, vezi opțiunea de ma
 
 ## 10. Rapoarte, Excel și tipărire
 
+Dacă pagina este mai lată decât zona de previzualizare, folosește bara de jos pentru a vedea partea dreaptă a raportului. Bara apare și în modul ecran complet când pagina nu încape.
+
 În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.
 
 Pentru o lună închisă, **Pontaj detaliat** preia valorile efective din grila Pontaj. Consultă **Grafic gărzi** pentru gărzile care figurează doar în Planificare.

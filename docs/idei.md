@@ -6,7 +6,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
-| I179 | 2026-12-28 | Derulare orizontală la rapoarte late | Codex | în lucru | F16-T78 |
+| I179 | 2026-12-28 | Derulare orizontală la rapoarte late | Codex | gata | F16-T78 |
 | I174 | 2026-12-06 | Protejează exportul Excel direct din Pontaj când grila are editări nesalvate | Codex | transformată | F16-T74. Oferă salvare și export, respectiv anulare. |
 | I175 | 2026-12-06 | Diferențiază registrul lunii de exportul Excel al raportului și arată populația înainte de generare | Codex | transformată | F16-T74. Explică și blocajul când marca selectată este exclusă. |
 | I176 | 2026-12-06 | Leagă poziția coloanei fixe a mărcii de lățimea coloanei numelui la ferestre înguste | Codex | transformată | F16-T75, [D130](decizii/D130-latimi-coloane-fixe.md). |

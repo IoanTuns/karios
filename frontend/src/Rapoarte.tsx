@@ -13,7 +13,7 @@ import {semnaleazaModificari} from './modificariNesalvate';
 import {ListaModeleRapoarte, SalveazaModelRaport, PregatesteRaport, SalveazaPDFRaport, DeschideRaportSalvat, DeschidePDFPentruTiparire, SalveazaExcelRaport, UnesteRapoarteSectii} from '../wailsjs/go/main/App';
 import {datebaza, main, rapoarte} from '../wailsjs/go/models';
 import {Dialog, denumireDepartament, denumireSectie} from './Formulare';
-import {completeazaRaport, sablonPePagina} from './raportPdfme';
+import {completeazaRaport, dimensiunePagina, sablonPePagina} from './raportPdfme';
 import {notifica} from './Toast';
 import {limbaRapoarte} from './limba';
 import {RezumatIntervalRaport} from './RezumatIntervalRaport';
@@ -247,8 +247,12 @@ export function GenerareRapoarte({date,initial,onPerioada,onModificari,onOcupat}
         }
     }
 
-    const previzualizare = url && <iframe className="previzualizare-pdf"
-        title={t('rapoarte.previzualizare')} src={`${url}#view=FitH`}/>;
+    const previzualizare = url && <div className="derulare-pdf-raport" tabIndex={0}
+        role="region" aria-label={t('rapoarte.previzualizare')}>
+        <iframe className="previzualizare-pdf"
+            style={{minWidth: model ? `${dimensiunePagina(model.pagina)[0]}mm` : undefined}}
+            title={t('rapoarte.previzualizare')} src={`${url}#view=FitH`}/>
+    </div>;
     return <section className="generare-rapoarte">{eroare && <p className="mesaj eroare" role="alert">{eroare}</p>}{mesaj && <p className="mesaj succes" role="status">{mesaj}</p>}
         <p className="nota-calendar">{t('rapoarte.paginare_indiciu')}</p><p className="nota-calendar">{t('continuitate.raport_date_salvate')}</p>
         {incarcare ? <p role="status">{t('ui.incarcare')}</p> : <><form className="panou filtre-raport" onSubmit={e => { e.preventDefault();genereaza(); }}><fieldset disabled={ocupat||stareCopie.modificat||stareCopie.ocupat}><fieldset className="grup-parametri-raport" data-grup-raport="model"><legend>{t('rapoarte.grup_model')}</legend><label className="alegere-model">{t('rapoarte.model')}<select name="model_raport" required value={model?.id || ''} onChange={e => seteaza('model',e.target.value)}>{!modele.length && <option value="">{t('rapoarte.selecteaza_model')}</option>}{modele.map(d => <option key={d.id} value={d.id}>{textIn(d.denumire,i18n.language)}</option>)}</select></label>
