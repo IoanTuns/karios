@@ -4,6 +4,7 @@ Toate acțiunile proiectului, cele mai noi primele. O intrare = ce s-a făcut, d
 
 | Data | Acțiune | Cine | Legături |
 | --- | --- | --- | --- |
+| 2026-12-29 | F16-T81. Build Windows x64 f9256b3 în copie izolată, arhivă și SHA-256 verificate, JPEG identic în PDF. | Codex | 1.0.43 |
 | 2026-12-29 | F16-T81. Închiderea raportată nu a fost reprodusă, fără eroare identificată în jurnal. Import Windows, validare Go, traduceri, legături Wails, PDF flexibil v32 cu referință nouă, manual. JPEG primit 2641×219 importat intact și inclus în PDF de probă local. Verificarea PDF prin pdf-lib a reușit, fitz indisponibil. Dependențe verificate, gofmt, vet, teste Go, build frontend, node --check și Vitest reușite (70 trecute, unul omis). Rămâne testul interactiv Windows. | Codex | [D135](decizii/D135-import-sigla.md) |
 | 2026-12-28 | F16-T80. Build Windows x64 din copia curată 032a429 cu CLI Wails 2.17.0 și modul 2.17.6. Arhiva build/bin/Pontix-1.0.42-032a429.zip cu manuale a trecut verificarea ZIP și SHA-256 după uniformizarea majusculelor. Ramura taskului a avansat la integrarea testată, main a rămas neschimbat. Reaplicate și verificate cele patru rânduri locale din documentație după conflictul autostash, separat de commit. | Codex | 1.0.42 |
 | 2026-12-28 | F16-T80. Integrarea izolată cu tipizatele din main a trecut gofmt, go vet, go test, build frontend și Vitest (70 trecute, unul omis). Diferența față de main include numai adăugări pentru migrări și referințe. | Codex | 1.0.42 |
