@@ -51,6 +51,8 @@ Meniul principal conține **Angajați**, **Pontaj**, **Planificare**, **Concedii
 
 În **Setări → Definire rapoarte** și **Setări → Definire tipizate**, deschide modelul utilizat și completează zonele **Stânga**, **Centru** și **Dreapta** din antet și subsol. În **Cod formular / ediție**, introdu identificatorul complet al documentului aprobat. Poți verifica un tipizat din editor prin **Previzualizează șablonul** înainte de salvare.
 
+La rapoarte, codul apare atât în lista din **Definire rapoarte**, cât și lângă numele fiecărui model din selectorul **Rapoarte**. În secțiunea **Subsol** a modelului, alege **Poziția codului în subsol** și previzualizează din nou raportul. Poziția implicită este **Dreapta**.
+
 În **Tipizate lunare**, apasă **Verifică lotul și previzualizează**. Deschide lista din dialog pentru a vedea toate fișele și copiile, inclusiv selecțiile ascunse de filtre. Verifică perioada, paginile și avertizarea pentru codurile lipsă. **Salvează PDF** și **Deschide pentru tipărire** folosesc documentul afișat. Dacă numărul paginilor diferă de numărul de copii, închide previzualizarea și verifică spațiul ocupat pe pagină înainte de a genera din nou.
 
 În Setări găsești și zilele libere, schimburile, categoriile de program, configurarea pontajului, definițiile rapoartelor, definirea tipizatelor, jurnalul modificărilor și, pentru administrator, conturile. În unele ecrane denumirile sunt grupate în file sau subsecțiuni.

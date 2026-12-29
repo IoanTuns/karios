@@ -6,6 +6,7 @@ Stări: `nouă`, `în analiză`, `transformată` (în task sau decizie), `amâna
 
 | ID | Data | Idee | Cine | Stare | Legături / motiv |
 | --- | --- | --- | --- | --- | --- |
+| I184 | 2026-12-07 | Afișează codul și ediția raportului la selecție și configurează zona codului în subsol | Utilizator, Codex | transformată | F09-T54, [D136](decizii/D136-cod-formular-selectie-rapoarte.md). |
 | I188 | 2026-12-29 | Import nativ al siglei din antet | Codex | implementată | F16-T81, [D135](decizii/D135-import-sigla.md) |
 | I187 | 2026-12-28 | Perioada contractului în fișă, pontaj, planificare și rapoarte | Codex | implementată | F16-T80, [D133](decizii/D133-interval-contract.md) |
 | I186 | 2026-12-28 | Distribuire automată cu zile egale și revenire în editorul PDF | Codex | gata | F16-T79 |

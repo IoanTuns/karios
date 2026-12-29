@@ -20,7 +20,6 @@ func TestZoneFormularPdfme(t *testing.T) {
 		VariabileRaport: map[string]string{"luna": "decembrie"},
 		Flexibil:        &RaportFlexibil{ModAspect: ModPdfme, Sablon: SablonDinColoane(nil, p, OptiuniSablon{TextPagina: "{currentPage}/{totalPages}"})},
 	}
-	d.adaugaCodFormular()
 	sablon, err := SablonPentruDocument(d)
 	if err != nil {
 		t.Fatal(err)
@@ -30,12 +29,25 @@ func TestZoneFormularPdfme(t *testing.T) {
 			t.Errorf("lipsește câmpul %s din șablon", zona)
 		}
 	}
-	intrari, err := DatePdfme(d)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if intrari["antet_dreapta"] != "decembrie" || intrari["subsol_dreapta"] != "Aprobat\nLAB-01 / ed. 2" {
-		t.Fatalf("intrări neașteptate: %#v", intrari)
+	for _, caz := range []struct{ zona, cheie, text string }{
+		{"", "subsol_dreapta", "Aprobat"},
+		{"stanga", "subsol_stanga", "Intocmit"},
+		{"centru", "subsol_centru", "Verificat"},
+		{"dreapta", "subsol_dreapta", "Aprobat"},
+	} {
+		t.Run(caz.cheie+"/"+caz.zona, func(t *testing.T) {
+			doc := d
+			doc.Subsol = append([]string(nil), d.Subsol...)
+			doc.Pagina.ZonaCodFormular = caz.zona
+			doc.adaugaCodFormular()
+			intrari, err := DatePdfme(doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if intrari["antet_dreapta"] != "decembrie" || intrari[caz.cheie] != caz.text+"\nLAB-01 / ed. 2" {
+				t.Fatalf("intrări neașteptate: %#v", intrari)
+			}
+		})
 	}
 }
 

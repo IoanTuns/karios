@@ -198,6 +198,8 @@ func TestDefinitiiIndependentePersistenteSiConflicte(t *testing.T) {
 	originalFisa := initiala(t, m, "raport-fisa")
 	d.Antet.Stanga = i18n.Text{"ro": "Unitate demo", "en": "Demo organisation"}
 	d.Subsol.Dreapta = i18n.Text{"ro": "Semnătură demo"}
+	d.Pagina.CodFormular = "F-04 / Ed. 2"
+	d.Pagina.ZonaCodFormular = "centru"
 	id, err := m.s.Salveaza(ctx, d)
 	if err != nil || id != d.ID {
 		t.Fatalf("salvare: %s %v", id, err)
@@ -205,11 +207,11 @@ func TestDefinitiiIndependentePersistenteSiConflicte(t *testing.T) {
 	_, err = m.s.Salveaza(ctx, d)
 	codEroare(t, err, "rapoarte.conflict")
 	actual := initiala(t, m, d.ID)
-	if actual.Revizie != "2" || actual.Antet.Stanga["ro"] != "Unitate demo" {
+	if actual.Revizie != "2" || actual.Antet.Stanga["ro"] != "Unitate demo" || actual.Pagina.ZonaCodFormular != "centru" || actual.Pagina.CodFormular != "F-04 / Ed. 2" {
 		t.Fatal("editare nepăstrată")
 	}
 	document, err := m.s.Pregateste(ctx, Cerere{ModelID: d.ID, Revizie: actual.Revizie, An: 2026, Luna: 10, Limba: "en"}, momentFix)
-	if err != nil || document.Antet[0] != "Demo organisation" || document.Subsol[2] != "Semnătură demo" {
+	if err != nil || document.Antet[0] != "Demo organisation" || document.Subsol[2] != "Semnătură demo" || document.Subsol[1] != "F-04 / Ed. 2" {
 		t.Fatalf("componentele personalizate nu sunt folosite: %+v %v", document, err)
 	}
 	neschimbata := initiala(t, m, "raport-fisa")

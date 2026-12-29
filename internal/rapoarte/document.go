@@ -110,7 +110,14 @@ func (d *Document) adaugaCodFormular() {
 	if cod == "" {
 		return
 	}
-	d.Subsol[2] = strings.TrimSpace(d.Subsol[2] + "\n" + cod)
+	zona := 2
+	switch d.Pagina.ZonaCodFormular {
+	case "stanga":
+		zona = 0
+	case "centru":
+		zona = 1
+	}
+	d.Subsol[zona] = strings.TrimSpace(d.Subsol[zona] + "\n" + cod)
 }
 
 func textJSON(v string, limba i18n.Limba) string {

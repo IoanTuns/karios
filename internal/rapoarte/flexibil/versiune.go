@@ -16,4 +16,5 @@ package flexibil
 // 30 afiseaza cele trei zone de subsol si codul formularului.
 // 31 aplică perioada contractului.
 // 32 include imaginile alese în formularul de raport.
-const Versiune = 32
+// 33 permite alegerea zonei codului din subsol (F09-T54).
+const Versiune = 33

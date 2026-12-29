@@ -4815,6 +4815,7 @@ export namespace rapoarte {
 	}
 	export class Pagina {
 	    cod_formular?: string;
+	    zona_cod_formular?: string;
 	    format: string;
 	    orientare: string;
 	    margine_mm: number;
@@ -4831,6 +4832,7 @@ export namespace rapoarte {
 	        this.margine_mm = source["margine_mm"];
 	        this.font_pt = source["font_pt"];
 	        this.cod_formular = source["cod_formular"];
+	        this.zona_cod_formular = source["zona_cod_formular"];
 	    }
 	}
 	export class ElementRaport {

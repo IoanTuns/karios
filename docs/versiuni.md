@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.44 · 2026-12-29
+
+- F09-T54 (I184, D136): codul formularului / ediția apare ca coloană dedicată în **Setări › Definire rapoarte** și lângă denumirea fiecărui model în selectorul **Rapoarte**; poziția codului în subsol (`Stânga`, `Centru`, `Dreapta`, implicit `Dreapta`) este configurabilă per model fără migrare BD. Raport flexibil v33 (`raport-flexibil-v33.json`).
+
 ## 1.0.43 · 2026-12-29
 
 F16-T81. Import nativ al imaginilor PNG și JPEG în model și redare în antet și subsol. Raport flexibil 32.
