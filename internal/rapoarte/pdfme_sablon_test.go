@@ -197,3 +197,26 @@ func TestSablonSeAdapteazaLaColoaneleSQL(t *testing.T) {
 		t.Fatalf("total latimi %v", total)
 	}
 }
+
+func TestSiglaAntetPdfme(t *testing.T) {
+	p := Pagina{Format: "A4", MargineMM: 10, FontPT: 9}
+	im := imagineFictiva(t, "jpeg")
+	d := Document{Pagina: p, AntetImagini: map[string]Imagine{"centru": im}, Flexibil: &RaportFlexibil{ModAspect: ModPdfme, Sablon: SablonDinColoane(nil, p, OptiuniSablon{TextPagina: "{currentPage}"})}}
+	for proba := 0; proba < 2; proba++ {
+		s, err := SablonPentruDocument(d)
+		if err != nil || strings.Count(s, im.Date) != 1 {
+			t.Fatalf("siglă absentă sau dublată: %v", err)
+		}
+		var sablon obiect
+		if err = json.Unmarshal([]byte(s), &sablon); err != nil {
+			t.Fatal(err)
+		}
+		for _, el := range sablon["basePdf"].(obiect)["staticSchema"].([]any) {
+			o := el.(obiect)
+			if o["content"] == "{currentPage}" && o["position"].(obiect)["y"].(float64) != 281 {
+				t.Fatal("subsol deplasat")
+			}
+		}
+		d.Flexibil.Sablon = s
+	}
+}

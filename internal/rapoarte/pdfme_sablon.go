@@ -214,6 +214,13 @@ func SablonPentruDocument(d Document) (string, error) {
 		return "", eroare("rapoarte.pdfme_invalid")
 	}
 	zoneModificate := adaugaZonePdfme(t, d)
+	if len(d.AntetImagini)+len(d.SubsolImagini) > 0 {
+		// Lucrăm pe copia de generare, ca să nu deplasăm repetat tabelul la salvare.
+		if !puneImaginiPdfme(t, d.Pagina, d.AntetImagini, d.SubsolImagini) {
+			return "", eroare("rapoarte.pdfme_invalid")
+		}
+		zoneModificate = true
+	}
 	pagini, _ := t["schemas"].([]any)
 	for _, pg := range pagini {
 		elemente, _ := pg.([]any)

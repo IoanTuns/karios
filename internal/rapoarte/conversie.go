@@ -283,7 +283,7 @@ func sablonDinElemente(el []ElementRaport, pas float64, p Pagina, opt OptiuniSab
 	return string(b), note
 }
 
-// adaugaImaginiSablon pune imaginile din antet (prima pagina, deasupra
+// adaugaImaginiSablon pune imaginile din antet (pe fiecare pagina, deasupra
 // textelor) si din subsol (pe fiecare pagina, deasupra textelor de subsol).
 // Daca sablonul ar depasi limita, imaginile raman doar in jurnal.
 func adaugaImaginiSablon(sablon string, d Definitie) (string, string) {
@@ -294,15 +294,32 @@ func adaugaImaginiSablon(sablon string, d Definitie) (string, string) {
 	if err := json.Unmarshal([]byte(sablon), &t); err != nil {
 		return sablon, ""
 	}
-	w, h, m, _ := dimensiuniPagina(d.Pagina)
+	if !puneImaginiPdfme(t, d.Pagina, d.Antet.Imagini, d.Subsol.Imagini) {
+		return sablon, ""
+	}
+	b, _ := json.Marshal(t)
+	if len(b) > maxSablonPdfme {
+		return sablon, "Imaginile din antet/subsol depasesc limita sablonului; au ramas doar in istoricul modelului."
+	}
+	return string(b), ""
+}
+
+func puneImaginiPdfme(t obiect, p Pagina, antet, subsol map[string]Imagine) bool {
+	w, h, m, _ := dimensiuniPagina(p)
 	treime := (w - 2*m) / 3
-	imagine := func(im Imagine, zona string, y float64) (obiect, float64) {
+	imagine := func(im Imagine, zona string, y float64, singura bool) (obiect, float64) {
 		_, cfg, format, err := dateImagine(im)
 		if err != nil {
 			return nil, 0
 		}
 		ih := float64(im.InaltimeMM)
-		iw := math.Min(treime, ih*float64(cfg.Width)/float64(cfg.Height))
+		latime := treime
+		if singura {
+			latime = w - 2*m
+		}
+		raport := float64(cfg.Width) / float64(cfg.Height)
+		iw := math.Min(latime, ih*raport)
+		ih = iw / raport
 		x := m
 		switch zona {
 		case "centru":
@@ -313,14 +330,29 @@ func adaugaImaginiSablon(sablon string, d Definitie) (string, string) {
 		mime := map[string]string{"png": "image/png", "jpeg": "image/jpeg"}[format]
 		return cuProprietati(bazaPdfme("image"), obiect{"name": "Imagine " + zona, "content": "data:" + mime + ";base64," + im.Date, "position": obiect{"x": x, "y": y}, "width": iw, "height": ih, "readOnly": true}), ih
 	}
-	pagini := t["schemas"].([]any)
-	prima := pagini[0].([]any)
-	baza := t["basePdf"].(obiect)
+	pagini, _ := t["schemas"].([]any)
+	baza, _ := t["basePdf"].(obiect)
+	if len(pagini) == 0 || baza == nil {
+		return false
+	}
+	prima, _ := pagini[0].([]any)
+	fixe, _ := baza["staticSchema"].([]any)
+	// La conversie, o siglă a putut fi inclusă deja în șablon.
+	inclusa := func(im Imagine) bool {
+		for _, el := range fixe {
+			o, _ := el.(obiect)
+			continut, _ := o["content"].(string)
+			if o["type"] == "image" && strings.HasSuffix(continut, ";base64,"+im.Date) {
+				return true
+			}
+		}
+		return false
+	}
 	maxSus := 0.0
 	imaginiSus := []any{}
 	for _, zona := range []string{"stanga", "centru", "dreapta"} {
-		if im, ok := d.Antet.Imagini[zona]; ok {
-			if el, ih := imagine(im, zona, m); el != nil {
+		if im, ok := antet[zona]; ok && !inclusa(im) {
+			if el, ih := imagine(im, zona, m, len(antet) == 1); el != nil {
 				imaginiSus = append(imaginiSus, el)
 				maxSus = math.Max(maxSus, ih)
 			}
@@ -333,24 +365,28 @@ func adaugaImaginiSablon(sablon string, d Definitie) (string, string) {
 			for _, e := range lista {
 				if o, ok := e.(obiect); ok {
 					if poz, ok := o["position"].(obiect); ok {
-						poz["y"] = poz["y"].(float64) + maxSus + 2
+						if y, ok := poz["y"].(float64); ok && y < h-m-8 {
+							poz["y"] = y + maxSus + 2
+						}
 					}
 				}
 			}
 		}
-		dedesubt(baza["staticSchema"].([]any))
+		dedesubt(fixe)
 		dedesubt(prima)
 		if pad, ok := baza["padding"].([]any); ok && len(pad) == 4 {
-			pad[0] = pad[0].(float64) + maxSus + 2
+			if sus, ok := pad[0].(float64); ok {
+				pad[0] = sus + maxSus + 2
+			}
 		}
-		baza["staticSchema"] = append(imaginiSus, baza["staticSchema"].([]any)...)
+		fixe = append(imaginiSus, fixe...)
 	}
-	static := baza["staticSchema"].([]any)
+	static := fixe
 	maxJos := 0.0
 	for _, zona := range []string{"stanga", "centru", "dreapta"} {
-		if im, ok := d.Subsol.Imagini[zona]; ok {
+		if im, ok := subsol[zona]; ok && !inclusa(im) {
 			ih := float64(im.InaltimeMM)
-			if el, _ := imagine(im, zona, h-m-6-ih-1); el != nil {
+			if el, _ := imagine(im, zona, h-m-6-ih-1, len(subsol) == 1); el != nil {
 				static = append(static, el)
 				maxJos = math.Max(maxJos, ih)
 			}
@@ -359,14 +395,12 @@ func adaugaImaginiSablon(sablon string, d Definitie) (string, string) {
 	baza["staticSchema"] = static
 	if maxJos > 0 {
 		if pad, ok := baza["padding"].([]any); ok && len(pad) == 4 {
-			pad[2] = pad[2].(float64) + maxJos + 1
+			if jos, ok := pad[2].(float64); ok {
+				pad[2] = jos + maxJos + 1
+			}
 		}
 	}
-	b, _ := json.Marshal(t)
-	if len(b) > maxSablonPdfme {
-		return sablon, "Imaginile din antet/subsol depasesc limita sablonului; au ramas doar in istoricul modelului."
-	}
-	return string(b), ""
+	return true
 }
 
 // RezultatConversie descrie conversia unui model, pentru jurnal si interfata.

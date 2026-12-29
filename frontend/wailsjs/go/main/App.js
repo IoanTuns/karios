@@ -14,6 +14,10 @@ export function AdaugaSectie(arg1) {
   return window['go']['main']['App']['AdaugaSectie'](arg1);
 }
 
+export function AlegeImagineRaport() {
+  return window['go']['main']['App']['AlegeImagineRaport']();
+}
+
 export function AnalizeazaImportAngajati(arg1, arg2) {
   return window['go']['main']['App']['AnalizeazaImportAngajati'](arg1, arg2);
 }

@@ -143,6 +143,12 @@ async function apasa(text) {
     assert(await evalueaza(`(() => { const b = [...document.querySelectorAll('button')].find(b => { const copie = b.cloneNode(true); copie.querySelectorAll('[aria-hidden="true"]').forEach(e => e.remove()); return copie.textContent.trim() === ${JSON.stringify(text)} && !b.disabled; }); if (!b) return false; b.click(); return true; })()`), `Buton lipsă: ${text}`);
 }
 
+// Selectorul Windows este simulat la limita punții Wails.
+async function alegeImagineRaport(selector, cale) {
+    const rezultat = cale.endsWith('.txt') ? {eroare: {cod: 'rapoarte.imagine_invalida'}} :
+        {imagine: {nume: basename(cale), date: readFileSync(cale).toString('base64'), inaltime_mm: 15}};
+    await evalueaza(`window.go.main.App.AlegeImagineRaport = async () => (${JSON.stringify(rezultat)}); document.querySelector('${selector}').click()`);
+}
 async function incarcaFisier(selector, cale) {
     const {root}=await cdp('DOM.getDocument');
     const {nodeId}=await cdp('DOM.querySelector',{nodeId:root.nodeId,selector});
@@ -882,18 +888,18 @@ try {
     assert.deepEqual(await evalueaza(`[...document.querySelectorAll('dialog legend')].slice(0,3).map(e=>e.textContent)`),['1 · Antet','2 · Conținut','3 · Subsol'],'Cele trei componente nu sunt separate.');
     await completeaza('dialog textarea[name="antet_stanga"]','Unitate demo\n{{sectie}}');
     await completeaza('dialog textarea[name="subsol_dreapta"]','Avizat demo');
-    await incarcaFisier('dialog input[name="antet_imagine_stanga"]',join(imaginiDemo,'antet-demo.png'));
+    await alegeImagineRaport('dialog button[name="antet_imagine_stanga"]',join(imaginiDemo,'antet-demo.png'));
     await asteapta(()=>evalueaza(`document.querySelector('.zona-model-raport img')?.src.startsWith('data:image/png;base64,')`),'Imaginea PNG nu este importata.');
-    await incarcaFisier('dialog input[name="subsol_imagine_dreapta"]',join(imaginiDemo,'subsol-demo.jpg'));
+    await alegeImagineRaport('dialog button[name="subsol_imagine_dreapta"]',join(imaginiDemo,'subsol-demo.jpg'));
     await asteapta(()=>evalueaza(`document.querySelectorAll('.imagine-model-raport img').length===2`),'Imaginea JPEG nu este importata.');
     await completeaza('dialog input[name="antet_inaltime_stanga"]','22');
-    await incarcaFisier('dialog input[name="antet_imagine_stanga"]',join(imaginiDemo,'subsol-demo.jpg'));
-    await asteapta(()=>evalueaza(`document.querySelector('input[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt==='subsol-demo.jpg'`),'Inlocuirea imaginii nu functioneaza.');
-    await incarcaFisier('dialog input[name="antet_imagine_stanga"]',join(imaginiDemo,'imagine-invalida.txt'));
+    await alegeImagineRaport('dialog button[name="antet_imagine_stanga"]',join(imaginiDemo,'subsol-demo.jpg'));
+    await asteapta(()=>evalueaza(`document.querySelector('button[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt==='subsol-demo.jpg'`),'Inlocuirea imaginii nu functioneaza.');
+    await alegeImagineRaport('dialog button[name="antet_imagine_stanga"]',join(imaginiDemo,'imagine-invalida.txt'));
     await asteapta(()=>evalueaza(`document.querySelector('dialog [role="alert"]')?.textContent.includes('Imaginea nu este validă')`),'Fisierul care nu este imagine nu este refuzat.');
-    assert.equal(await evalueaza(`document.querySelector('input[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt`),'subsol-demo.jpg','Importul invalid pierde imaginea existenta.');
-    await incarcaFisier('dialog input[name="antet_imagine_stanga"]',join(imaginiDemo,'antet-demo.png'));
-    await asteapta(()=>evalueaza(`document.querySelector('input[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt==='antet-demo.png'`),'Restaurarea PNG nu functioneaza.');
+    assert.equal(await evalueaza(`document.querySelector('button[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt`),'subsol-demo.jpg','Importul invalid pierde imaginea existenta.');
+    await alegeImagineRaport('dialog button[name="antet_imagine_stanga"]',join(imaginiDemo,'antet-demo.png'));
+    await asteapta(()=>evalueaza(`document.querySelector('button[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt==='antet-demo.png'`),'Restaurarea PNG nu functioneaza.');
     await completeaza('dialog textarea[name="introducere"]','{{executa_sql}}');await apasa('Salvează');
     await asteapta(() => evalueaza(`document.querySelector('dialog [role="alert"]')?.textContent.includes('câmp necunoscut')`),'Câmpul necunoscut nu este refuzat.');
     await completeaza('dialog textarea[name="introducere"]','Perioada {{perioada}}');
@@ -920,13 +926,13 @@ try {
     await evalueaza(`[...document.querySelectorAll('.tabel-modele-rapoarte tbody tr')].find(r=>r.cells[0].textContent==='Pontaj lunar').querySelectorAll('button')[1].click()`);
     await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog input[name="denumire_ro"]'))`),'Duplicarea nu deschide editorul.');
     await completeaza('dialog input[name="denumire_ro"]','Raport demo separat');
-    await evalueaza(`document.querySelector('input[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('button').click()`);
-    assert(await evalueaza(`!document.querySelector('input[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img')`),'Imaginea nu poate fi eliminata din copia modelului.');
+    await evalueaza(`document.querySelector('button[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('.imagine-model-raport button').click()`);
+    assert(await evalueaza(`!document.querySelector('button[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img')`),'Imaginea nu poate fi eliminata din copia modelului.');
     await evalueaza(`document.querySelector('dialog input[name="activ_model"]').click()`);await apasa('Salvează');
     await asteapta(() => evalueaza(`!document.querySelector('dialog')&&document.querySelectorAll('.tabel-modele-rapoarte tbody tr').length===5`),'Copia independentă nu a fost creată.');
     await evalueaza(`[...document.querySelectorAll('.tabel-modele-rapoarte tbody tr')].find(r=>r.cells[0].textContent==='Pontaj lunar').querySelector('button').click()`);
     await asteapta(() => evalueaza(`Boolean(document.querySelector('dialog textarea[name="antet_stanga"]'))`),'Formular conflict model lipsă.');
-    assert.equal(await evalueaza(`document.querySelector('input[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt`),'antet-demo.png','Imaginea modelului original s-a pierdut la duplicare sau la redeschidere.');
+    assert.equal(await evalueaza(`document.querySelector('button[name="antet_imagine_stanga"]').closest('.zona-model-raport').querySelector('img').alt`),'antet-demo.png','Imaginea modelului original s-a pierdut la duplicare sau la redeschidere.');
     await completeaza('dialog textarea[name="antet_stanga"]','Modificare locală nesalvată');
     await evalueaza(`(async()=>{const r=await window.go.main.App.ListaModeleRapoarte();await window.go.main.App.SalveazaModelRaport(r.configuratie.modele.find(d=>d.id==='raport-pontaj'));})()`);
     await apasa('Salvează');

@@ -11,7 +11,7 @@ import {ExcluderiPontaj} from './ExcluderiPontaj';
 import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {semnaleazaModificari} from './modificariNesalvate';
-import {ListaModeleRapoarte, SalveazaModelRaport, PregatesteRaport, SalveazaPDFRaport, DeschideRaportSalvat, DeschidePDFPentruTiparire, SalveazaExcelRaport, UnesteRapoarteSectii} from '../wailsjs/go/main/App';
+import {AlegeImagineRaport, ListaModeleRapoarte, SalveazaModelRaport, PregatesteRaport, SalveazaPDFRaport, DeschideRaportSalvat, DeschidePDFPentruTiparire, SalveazaExcelRaport, UnesteRapoarteSectii} from '../wailsjs/go/main/App';
 import {datebaza, main, rapoarte} from '../wailsjs/go/models';
 import {Dialog, denumireDepartament, denumireSectie} from './Formulare';
 import {completeazaRaport, dimensiunePagina, sablonPePagina} from './raportPdfme';
@@ -108,24 +108,32 @@ function EditorModel({initial,configuratie,ocupat:salvareInCurs,eroare,inchide,s
     function seteazaImagine(bloc: 'antet'|'subsol',zona: string,imagine?: DateSimple<rapoarte.Imagine>) {
         setModel(m => { const imagini={...m[bloc].imagini}; if(imagine) imagini[zona]=imagine;else delete imagini[zona];return {...m,[bloc]:{...m[bloc],imagini}}; });
     }
-    async function importaImagine(bloc: 'antet'|'subsol',zona: string,fisier?: File) {
-        if(!fisier || importInCurs.current) return;
-        importInCurs.current=true;setCitireImagine(true);setValidare('');
+    async function importaImagine(bloc: 'antet'|'subsol', zona: string) {
+        if (ocupat || importInCurs.current) return;
+        importInCurs.current = true;
+        setCitireImagine(true);
+        setValidare('');
         try {
-            if(fisier.size>2*1024*1024) throw new Error('rapoarte.imagine_prea_mare');
-            if(!['image/png','image/jpeg'].includes(fisier.type) || fisier.name.length>200) throw new Error('rapoarte.imagine_invalida');
-            const adresa=await new Promise<string>((rezolva,respinge) => { const cititor=new FileReader();cititor.onload=()=>rezolva(String(cititor.result));cititor.onerror=()=>respinge(new Error('rapoarte.imagine_invalida'));cititor.readAsDataURL(fisier); });
-            const imagine=await new Promise<HTMLImageElement>((rezolva,respinge) => { const img=new Image();img.onload=()=>rezolva(img);img.onerror=()=>respinge(new Error('rapoarte.imagine_invalida'));img.src=adresa; });
-            if(imagine.naturalWidth>4096 || imagine.naturalHeight>4096 || imagine.naturalWidth*imagine.naturalHeight>4_000_000) throw new Error('rapoarte.imagine_prea_mare');
-            seteazaImagine(bloc,zona,{nume:fisier.name,date:adresa.slice(adresa.indexOf(',')+1),inaltime_mm:model[bloc].imagini?.[zona]?.inaltime_mm || 15});
-        } catch(e) { setValidare(t(e instanceof Error && e.message.startsWith('rapoarte.') ? e.message : 'rapoarte.imagine_invalida')); }
-        finally { importInCurs.current=false;setCitireImagine(false); }
+            const {imagine, eroare} = await AlegeImagineRaport();
+            if (eroare) { setValidare(t(eroare.cod, eroare.param ?? {})); return; }
+            if (imagine) seteazaImagine(bloc, zona, {
+                ...imagine, inaltime_mm: model[bloc].imagini?.[zona]?.inaltime_mm || imagine.inaltime_mm,
+            });
+        } catch {
+            setValidare(t('rapoarte.imagine_citire'));
+        } finally {
+            importInCurs.current = false;
+            setCitireImagine(false);
+        }
     }
     const zone = (bloc: 'antet'|'subsol') => <div className="zone-raport">{(['stanga','centru','dreapta'] as const).map(z => {
         const imagine=model[bloc].imagini?.[z];
         return <div className="zona-model-raport" key={z}>
             <label>{t(`rapoarte.${z}`)}<textarea name={`${bloc}_${z}`} rows={3} maxLength={1000} value={model[bloc][z]?.[limba] || ''} onChange={e => textBloc(bloc,z,e.target.value)}/></label>
-            <label>{t('rapoarte.imagine_zona',{zona:t(`rapoarte.${z}`)})}<input name={`${bloc}_imagine_${z}`} type="file" accept="image/png,image/jpeg" onChange={e=>{importaImagine(bloc,z,e.target.files?.[0]);e.target.value='';}}/></label>
+            <button type="button" className="buton secundar" name={`${bloc}_imagine_${z}`}
+                onClick={() => void importaImagine(bloc, z)}>
+                {t('rapoarte.alege_imagine')} · {t(`rapoarte.${z}`)}
+            </button>
             {imagine && <div className="imagine-model-raport"><img src={adresaImagine(imagine)} alt={imagine.nume}/><span>{imagine.nume}</span><label>{t('rapoarte.inaltime_imagine')}<input name={`${bloc}_inaltime_${z}`} type="number" min="5" max="35" required value={imagine.inaltime_mm} onChange={e=>seteazaImagine(bloc,z,{...imagine,inaltime_mm:Number(e.target.value)})}/></label><button type="button" className="legatura" onClick={()=>seteazaImagine(bloc,z)}>{t('rapoarte.elimina_imagine',{zona:t(`rapoarte.${z}`)})}</button></div>}
         </div>;
     })}</div>;

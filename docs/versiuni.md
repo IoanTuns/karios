@@ -4,6 +4,10 @@ Istoricul versiunilor aplicației, cea mai nouă prima ([D009](decizii/D009-vers
 
 Pe lângă versiunea aplicației, fiecare raport și fiecare schimbare a bazei de date au versiunea lor; ele se trec în secțiunea versiunii aplicației care le aduce.
 
+## 1.0.43 · 2026-12-29
+
+F16-T81. Import nativ al imaginilor PNG și JPEG în model și redare în antet și subsol. Raport flexibil 32.
+
 ## 1.0.42 · 2026-12-28
 
 - F16-T80. Contractul se aplică în pontaj, planificare, sold, import și rapoarte. Migrarea 0045 urmează migrărilor 0043 și 0044 din main. Versiuni rapoarte Pontaj 26, Detaliat 31, Fișă 25, Absențe 18, Gărzi 18 și Flexibil 31.

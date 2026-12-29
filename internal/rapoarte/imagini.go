@@ -6,6 +6,7 @@ import (
 	"image"
 	_ "image/jpeg"
 	_ "image/png"
+	"io"
 	"strings"
 	"unicode/utf8"
 )
@@ -18,6 +19,22 @@ type Imagine struct {
 	Nume       string `json:"nume"`
 	Date       string `json:"date"`
 	InaltimeMM int64  `json:"inaltime_mm"`
+}
+
+// CitesteImagine validează fișierul înainte ca interfața să înlocuiască sigla curentă.
+func CitesteImagine(nume string, sursa io.Reader) (Imagine, error) {
+	date, err := io.ReadAll(io.LimitReader(sursa, MaxOctetiImagine+1))
+	if err != nil {
+		return Imagine{}, eroare("rapoarte.imagine_citire")
+	}
+	if len(date) > MaxOctetiImagine {
+		return Imagine{}, eroare("rapoarte.imagine_prea_mare")
+	}
+	im := Imagine{Nume: nume, Date: base64.StdEncoding.EncodeToString(date), InaltimeMM: 15}
+	if err := valideazaImagine(im); err != nil {
+		return Imagine{}, err
+	}
+	return im, nil
 }
 
 func dateImagine(i Imagine) ([]byte, image.Config, string, error) {

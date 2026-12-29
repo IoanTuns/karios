@@ -40,6 +40,43 @@ type RaspunsRaport struct {
 	Intrari       map[string]string `json:"intrari"`
 	Eroare        *MesajEroare      `json:"eroare"`
 }
+type RaspunsImagineRaport struct {
+	Imagine *rapoarte.Imagine `json:"imagine"`
+	Eroare  *MesajEroare      `json:"eroare"`
+}
+
+// Selectorul nativ este singura sursă a căii. Interfața primește doar numele și imaginea validată.
+func (a *App) AlegeImagineRaport() RaspunsImagineRaport {
+	if a.ctx == nil {
+		return RaspunsImagineRaport{Eroare: &MesajEroare{Cod: "rapoarte.imagine_citire"}}
+	}
+	limba := a.limba()
+	cale, err := wruntime.OpenFileDialog(a.ctx, wruntime.OpenDialogOptions{
+		Title:   i18n.T(limba, "rapoarte.alege_imagine", nil),
+		Filters: []wruntime.FileFilter{{DisplayName: i18n.T(limba, "rapoarte.filtru_imagini", nil), Pattern: "*.png;*.jpg;*.jpeg"}},
+	})
+	if err != nil {
+		return RaspunsImagineRaport{Eroare: &MesajEroare{Cod: "rapoarte.imagine_citire"}}
+	}
+	return citesteImagineRaport(cale)
+}
+
+func citesteImagineRaport(cale string) RaspunsImagineRaport {
+	if cale == "" {
+		return RaspunsImagineRaport{}
+	}
+	f, err := os.Open(cale)
+	if err != nil {
+		return RaspunsImagineRaport{Eroare: &MesajEroare{Cod: "rapoarte.imagine_citire"}}
+	}
+	defer f.Close()
+	im, err := rapoarte.CitesteImagine(filepath.Base(cale), f)
+	if err != nil {
+		return RaspunsImagineRaport{Eroare: mesajRaport(err)}
+	}
+	return RaspunsImagineRaport{Imagine: &im}
+}
+
 type RaspunsFisierRaport struct {
 	Anulat bool         `json:"anulat"`
 	Cale   string       `json:"cale"`

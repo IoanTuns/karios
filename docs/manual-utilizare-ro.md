@@ -269,6 +269,8 @@ Duratele sunt nominale. Pentru nopțile cu schimbarea orei, vezi opțiunea de ma
 
 ## 10. Rapoarte, Excel și tipărire
 
+În definirea raportului, la antet, apasă „Alege imaginea” pentru poziția dorită. Selectează un fișier JPEG sau PNG de cel mult 2 MiB și verifică previzualizarea PDF. Dacă anulezi selecția sau imaginea este respinsă, sigla anterioară se păstrează.
+
 Dacă pagina este mai lată decât zona de previzualizare, folosește bara de jos pentru a vedea partea dreaptă a raportului. Bara apare și în modul ecran complet când pagina nu încape.
 
 În **Rapoarte**, parametrii sunt grupați în **Model și limbă**, **Date și persoane** și **Paginare**. Alege modelul înaintea parametrilor dependenți de el; anul/luna și filtrele persoanelor rămân în grupul de date. Gruparea nu schimbă orele sau formatul documentului generat.

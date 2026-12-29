@@ -15,4 +15,5 @@ package flexibil
 // 28 preia pontajul efectiv pentru pontaj_detaliat in luna inchisa (D127).
 // 30 afiseaza cele trei zone de subsol si codul formularului.
 // 31 aplică perioada contractului.
-const Versiune = 31
+// 32 include imaginile alese în formularul de raport.
+const Versiune = 32

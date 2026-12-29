@@ -10,6 +10,7 @@ Sistem integrat de diagnoză locală, captare robustă a erorilor pe frontend ș
 
 | ID | Task | Responsabil | Stare | Legături | Note |
 | --- | --- | --- | --- | --- | --- |
+| F16-T81 | Închidere la încărcarea siglei în antet | Codex | gata | I188, [D135](../decizii/D135-import-sigla.md) | Urmează confirmarea de către operator în selectorul Windows. |
 | F16-T80 | Intervalul contractului în fișa angajatului | Codex | gata | I187, [D133](../decizii/D133-interval-contract.md) | Urmează proba cu operatorul pe un contract parțial și o lună închisă. |
 | F16-T79 | Distribuire automată coloane SQL în editorul vizual | Codex | gata | I186, [D134](../decizii/D134-distribuire-coloane.md) | De confirmat în WebView2 pe modelul utilizatorului. |
 | F16-T78 | Derulare orizontală pentru rapoarte late | Codex | gata | I185 | De confirmat în WebView2 cu PDF real la mărire. |
